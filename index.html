@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beatnivo – make beats, mix like a pro</title>
+<meta name="description" content="Beatnivo is a music studio for Windows: drum machine, piano roll, sampler and a real mixer with buses, EQ and loudness metering. Easy to start, deep when you need it.">
+<meta property="og:title" content="Beatnivo – make beats, mix like a pro">
+<meta property="og:description" content="A music studio for Windows that is easy to start and deep when you need it.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d1f; --bg2: #0b1530; --panel: #0e1a38; --line: #1c2b52;
+    --text: #eef3ff; --dim: #a8b6d6; --faint: #7486ad;
+    --accent: #3d9bff; --peach: #8fd6ff; --mint: #4fc3ff; --violet: #1f5cff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  .nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 14.5px; }
+  .nav nav a { text-decoration: none; color: var(--dim); }
+  .nav nav a:hover { color: var(--text); }
+
+  .hero { padding: 84px 0 40px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -20% -10% auto; height: 520px; background: radial-gradient(40% 60% at 30% 40%, color-mix(in srgb, var(--peach) 22%, transparent), transparent 70%), radial-gradient(40% 60% at 70% 30%, color-mix(in srgb, var(--mint) 18%, transparent), transparent 70%), radial-gradient(50% 70% at 50% 70%, color-mix(in srgb, var(--violet) 26%, transparent), transparent 70%); filter: blur(10px); z-index: -1; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--dim); border: 1px solid var(--line); background: var(--bg2); padding: 5px 12px; border-radius: 999px; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+  h1 { font-size: clamp(38px, 6.4vw, 72px); line-height: 1.04; letter-spacing: -0.035em; margin: 22px auto 18px; max-width: 14ch; text-wrap: balance; }
+  h1 span { background: linear-gradient(90deg, #b9e6ff, #3d9bff 55%, #1f5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: clamp(17px, 2vw, 20px); color: var(--dim); max-width: 60ch; margin: 0 auto; text-wrap: balance; }
+  .wave { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1vw, 10px); height: 200px; margin: 56px auto 0; }
+  .wave i { width: clamp(6px, 1.4vw, 14px); height: calc(var(--h) * 1%); border-radius: 99px; background: linear-gradient(180deg, #c8ecff, #3d9bff 55%, #1450ff); box-shadow: 0 0 24px rgba(61,155,255,.35); animation: pulse 2.4s ease-in-out infinite; animation-delay: calc(var(--h) * -40ms); transform-origin: center; }
+  @keyframes pulse { 50% { transform: scaleY(.72); } }
+  @media (prefers-reduced-motion: reduce) { .wave i { animation: none; } }
+
+  section { padding: 84px 0; }
+  .kicker { font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -0.025em; margin: 10px 0 14px; text-wrap: balance; max-width: 22ch; }
+  .sub { color: var(--dim); max-width: 62ch; margin: 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; min-width: 0; }
+  .card h3 { margin: 12px 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--dim); font-size: 15px; }
+  .ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--bg2); border: 1px solid var(--line); }
+  .ico svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  ul.list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+  ul.list li { display: flex; gap: 10px; color: var(--dim); }
+  ul.list li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 10px; border-radius: 50%; background: var(--accent); }
+  ul.list b { color: var(--text); font-weight: 600; }
+
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .mode { border: 1px solid var(--line); border-radius: 10px; padding: 22px; background: var(--bg2); }
+  .mode .tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .mode:nth-child(1) .tag { color: var(--mint); } .mode:nth-child(2) .tag { color: var(--accent); } .mode:nth-child(3) .tag { color: var(--peach); }
+  .mode h3 { margin: 8px 0 6px; font-size: 18px; }
+  .mode p { margin: 0; color: var(--dim); font-size: 15px; }
+
+  .band { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); }
+  .cta { text-align: center; }
+  .cta h2 { margin-left: auto; margin-right: auto; }
+  .cta .sub { margin: 0 auto; }
+
+  footer { padding: 36px 0 calc(36px + env(safe-area-inset-bottom)); color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) { .grid, .modes { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) {
+    .nav nav { display: none; }
+    .grid, .modes { grid-template-columns: 1fr; }
+    .hero { padding-top: 56px; }
+    section { padding: 60px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="logo.svg" alt="">Beatnivo</a>
+    <nav aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#mixer">Mixer</a>
+      <a href="#modes">Work modes</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="status"><i></i>Coming soon for Windows</span>
+      <h1>Make beats. <span>Mix like a pro.</span></h1>
+      <p class="lead">Beatnivo is a music studio for your PC. Start with a beat in minutes, then grow into buses, parametric EQ and loudness metering – in the same app.</p>
+      <div class="wave" aria-hidden="true"><i style="--h:10"></i><i style="--h:18"></i><i style="--h:30"></i><i style="--h:44"></i><i style="--h:58"></i><i style="--h:74"></i><i style="--h:90"></i><i style="--h:74"></i><i style="--h:58"></i><i style="--h:44"></i><i style="--h:30"></i><i style="--h:18"></i><i style="--h:10"></i><i style="--h:18"></i><i style="--h:30"></i><i style="--h:44"></i><i style="--h:58"></i><i style="--h:74"></i><i style="--h:90"></i><i style="--h:74"></i><i style="--h:58"></i><i style="--h:44"></i><i style="--h:30"></i><i style="--h:18"></i><i style="--h:10"></i></div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="kicker">Everything in one place</div>
+      <h2>From the first beat to a finished song</h2>
+      <p class="sub">No plug-ins to hunt for and no setup. Open Beatnivo, pick a sound and start.</p>
+      <div class="grid">
+        <div class="card"><div class="ico" style="color:var(--peach)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>Drum machine</h3><p>Click or paint hits in a step grid, with accents and patterns you reuse across the song.</p></div>
+        <div class="card"><div class="ico" style="color:var(--violet)"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M8 4v10M13 4v10M18 4v10"/></svg></div><h3>Piano roll and synths</h3><p>Draw melodies and chords, or play them on a MIDI keyboard or your computer keyboard.</p></div>
+        <div class="card"><div class="ico" style="color:var(--mint)"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg></div><h3>Sampler</h3><p>Import a sound, select a part, chop it into pads and play it – smart, transient or beat chops.</p></div>
+        <div class="card"><div class="ico" style="color:var(--accent)"><svg viewBox="0 0 24 24"><path d="M6 3v18M12 3v18M18 3v18"/><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="6" width="4" height="3" rx="1"/><rect x="16" y="10" width="4" height="3" rx="1"/></svg></div><h3>A real mixer</h3><p>Buses, sends, compressor, drive and a five-band EQ you shape on a graph.</p></div>
+        <div class="card"><div class="ico" style="color:var(--peach)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><h3>Export anywhere</h3><p>WAV, MP3, one file per track (stems) or MIDI for other music programs.</p></div>
+        <div class="card"><div class="ico" style="color:var(--mint)"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Your work is kept safe</h3><p>Automatic saving to a file, backups, and safe saves that never leave half a song.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mixer" class="band">
+    <div class="wrap">
+      <div class="kicker">Mixing</div>
+      <h2>See what you hear</h2>
+      <p class="sub">Drag the points of the EQ and watch the live spectrum move behind the curve. Every value is also there as an exact number.</p>
+      <ul class="list">
+        <li><span><b>Parametric EQ</b> – low cut, low, mid, high mid and high</span></li>
+        <li><span><b>Buses and sends</b> – group tracks under one fader, share effects</span></li>
+        <li><span><b>Effects in any order</b>, with presets you use in every song</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="kicker">Loudness</div>
+      <h2>Ready for streaming</h2>
+      <p class="sub">The master shows loudness in LUFS, measured the way streaming services do (EBU R128), with a limiter that keeps peaks under your ceiling.</p>
+      <ul class="list">
+        <li><span><b>Momentary, short-term and integrated</b> loudness and peak</span></li>
+        <li><span><b>Spectrum</b> of the whole song while it plays</span></li>
+        <li><span><b>Glue compressor</b> and limiter ceiling on the master</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="modes" class="band">
+    <div class="wrap">
+      <div class="kicker">Three work modes</div>
+      <h2>Simple when you start, deep when you need it</h2>
+      <p class="sub">Switch any time. Your song and its sound never change – only how much the studio shows. Each mode keeps its own layout.</p>
+      <div class="modes">
+        <div class="mode"><div class="tag">Essential</div><h3>For getting started</h3><p>Bigger buttons and tracks, labels on everything, clear next steps and a simple mixer. Built-in lessons show the way.</p></div>
+        <div class="mode"><div class="tag">Studio</div><h3>Every tool, balanced</h3><p>The full sampler, mixer and editors, with panels you arrange and save as workspaces.</p></div>
+        <div class="mode"><div class="tag">Professional</div><h3>Room for the music</h3><p>Compact tracks, exact numbers, your own keyboard shortcuts and named workspaces.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <img src="logo.svg" width="72" height="72" alt="" style="margin:0 auto 18px">
+      <h2>Beatnivo is coming to Windows</h2>
+      <p class="sub">The app is in its final testing. This page will have the download when it is ready.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Beatnivo</span>
+    <span>beatnivo.com</span>
+  </div>
+</footer>
+</body>
+</html>
