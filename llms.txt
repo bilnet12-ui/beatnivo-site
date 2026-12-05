@@ -1,0 +1,47 @@
+# Beatnivo
+
+> Beatnivo is a music studio (DAW) for Windows. It is easy to start with – a first beat in minutes – and deep when you need it: buses, sends, a parametric EQ and loudness metering in the same app. Beatnivo is coming soon; the website is https://beatnivo.com.
+
+## What Beatnivo is
+
+- A desktop app for Windows 10 and 11 (64-bit) for making beats and songs: hip-hop, house, techno, trap, pop, lo-fi and more.
+- Made for beginners and producers alike. Three work modes change how much is shown: Beginner, Studio and Professional.
+- The interface is in English.
+- Works offline. The only online part is the optional Weekly Beat Challenge.
+
+## Main features
+
+- Drum machine: a step grid with accents and patterns you reuse across the song.
+- Piano roll and synths: draw melodies and chords, or play them on a MIDI keyboard or the computer keyboard.
+- Instruments: drum kits, grand piano, electric keys, bass and analog synths, pads, mallets, bells, strings, wind and organ.
+- Sampler: import a sound, chop it onto 16 pads (smart, transient or beat chops) and play it, with note repeat.
+- Audio tracks for loops, recordings and your own sounds.
+- Arrangement timeline with a grid that follows zoom and snap; drop a sound anywhere to make a new track.
+- Mixer: buses, sends, compressor, drive, reverb, delay and a five-band EQ shaped on a graph; automation.
+- Sound Library with built-in sounds and sound packs, including Beatnivo Originals (83 royalty-free sounds, CC0).
+- Stem separation: split a song into vocals, drums, bass and other parts on your own computer.
+- Export to WAV and MP3, one file per track (stems), with loudness metering.
+- Templates for House, Hip-hop, Techno, Pop and Sampling: short starts of 4–8 bars to build on.
+- Nine guided lessons, from "Make your first song" to "Export your song".
+- Light, Dark and Graphite themes; full screen with its own window controls.
+- Autosave, backups, undo and redo.
+
+## Weekly Beat Challenge (community)
+
+- Every week there is a new theme (for example "Summer Vibes" or "Night Drive").
+- Users make a beat in Beatnivo, send it in, and listen to and rate others' beats with 1–5 stars.
+- Results are shown when the week is over. Places 1–3 get points on a global leaderboard.
+- Accounts use a username and a password; only the chosen artist name is shown to others.
+- Users confirm they have the right to share every sound in a beat. Beats can be reported.
+
+## Facts
+
+- Name: Beatnivo (formerly called Musikverkstan during development)
+- Type: digital audio workstation / beat maker
+- Platform: Windows
+- Website: https://beatnivo.com
+- Status: coming soon
+
+## Links
+
+- [Website](https://beatnivo.com/): overview of the app and its features
