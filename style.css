@@ -6,3 +6,52 @@
 /* download note */
 .smartscreen-note{margin-top:18px;max-width:660px;padding:13px 16px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--muted);font-size:14px;line-height:1.55}
 .smartscreen-note b{color:var(--ink)}
+
+/* ---- "Try it right here" arrow that points at the drum machine ---- */
+.try-here{display:flex;align-items:flex-start;gap:6px;margin:16px 0 0;font-size:15px;font-weight:700;color:var(--blue)}
+.try-here span{padding-top:12px}
+.try-arrow{width:130px;height:60px;flex:none;color:var(--blue);animation:nudge 1.6s ease-in-out infinite}
+.try-arrow path:first-child{animation:dash 1.2s linear infinite}
+@keyframes nudge{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-4px)}}
+@keyframes dash{to{stroke-dashoffset:-26}}
+#start-beat span{display:inline-block;transition:transform .2s}
+#start-beat:hover span{transform:translateX(4px)}
+
+/* the Play button glows until the visitor has pressed it once */
+.play{position:relative;transition:transform .1s}
+.play:active{transform:scale(.97)}
+body:not(.has-played) .play{animation:callout 1.8s ease-out infinite}
+@keyframes callout{0%{box-shadow:0 0 0 0 #a6c8f7cc}70%{box-shadow:0 0 0 14px #a6c8f700}100%{box-shadow:0 0 0 0 #a6c8f700}}
+.exercise.spotlight{animation:spotlight 1.6s ease-out}
+@keyframes spotlight{0%{box-shadow:0 0 0 0 #2456b8aa,0 18px 35px #17263d12}40%{box-shadow:0 0 0 10px #2456b855,0 18px 35px #17263d12}100%{box-shadow:0 0 0 0 #2456b800,0 18px 35px #17263d12}}
+
+/* style buttons */
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px}
+.presets-label{font-size:12px;color:#abb3be;margin-right:4px}
+.preset{background:#34373d;color:#e3e7ed;border:1px solid #4a4e55;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+.preset:hover{border-color:#a6c8f7}
+.preset[aria-pressed=true]{background:#a6c8f7;color:#18263c;border-color:#a6c8f7}
+
+/* grid: instrument names are buttons you can click to hear the sound */
+.seq-label{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:#e3e7ed;font-size:12px;white-space:nowrap}
+.seq-label:hover{color:#a6c8f7}
+.seq-row{grid-template-columns:70px repeat(16,minmax(0,1fr))}
+.step{touch-action:none;transition:background .08s,transform .08s}
+.step:hover{border-color:#8d949e}
+.step[data-track="3"][aria-pressed=true]{background:#88c1b2;border-color:#b1ded1}
+.step[data-track="2"][aria-pressed=true]{background:#e6c46e;border-color:#f3dc9f}
+.step[data-track="4"][aria-pressed=true]{background:#b9a3e3;border-color:#d3c5f0}
+.step[data-track="5"][aria-pressed=true]{background:#e58f9c;border-color:#f3b9c2}
+.step.current{transform:scale(1.06)}
+.step.current[aria-pressed=true]{filter:brightness(1.25)}
+.transport{flex-wrap:wrap}
+.swing-control{flex:.7}
+
+@media(max-width:1000px){.seq-row{grid-template-columns:58px repeat(16,minmax(0,1fr))}}
+@media(max-width:760px){
+  /* the drum machine is below the text here, so the arrow points down */
+  .try-arrow{transform:rotate(80deg);width:70px;animation:nudge-down 1.6s ease-in-out infinite}
+  @keyframes nudge-down{0%,100%{transform:rotate(80deg) translate(0,0)}50%{transform:rotate(80deg) translate(8px,0)}}
+}
+@media(max-width:560px){.seq-row{grid-template-columns:52px repeat(8,minmax(0,1fr))}.seq-label{white-space:normal;line-height:1.2}}
+@media(prefers-reduced-motion:reduce){.try-arrow,.try-arrow path,.play,.exercise.spotlight{animation:none!important}}
