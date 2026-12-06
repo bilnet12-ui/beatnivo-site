@@ -1,6 +1,8 @@
 # Beatnivo
 
-> Beatnivo is a music studio (DAW) for Windows. It is easy to start with – a first beat in minutes – and deep when you need it: buses, sends, a parametric EQ and loudness metering in the same app. An early access version for Windows can be downloaded at https://beatnivo.com/#download.
+> Beatnivo is a music studio (DAW) for Windows. It is easy to start with – a first beat in minutes – and deep when you need it: buses, sends, a parametric EQ and loudness metering in the same app. An early access version for Windows can be downloaded at https://beatnivo.com/#release.
+
+The website also offers three written beginner lessons and an interactive browser drum sequencer with synthesized sounds. These are separate from the desktop application.
 
 ## What Beatnivo is
 
@@ -18,7 +20,7 @@
 - Audio tracks for loops, recordings and your own sounds.
 - Arrangement timeline with a grid that follows zoom and snap; drop a sound anywhere to make a new track.
 - Mixer: buses, sends, compressor, drive, reverb, delay and a five-band EQ shaped on a graph; automation.
-- Sound Library with built-in sounds and sound packs, including Beatnivo Originals (described as CC0); users can import their own samples. “Endless Sounds” refers to the expandable creative possibilities, not an unlimited number of included files.
+- Sound Library with built-in sounds and sound packs, including Beatnivo Originals (described as CC0); users can import their own samples. 
 - Stem separation: split a song into vocals, drums, bass and other parts on your own computer.
 - Export to WAV and MP3, one file per track (stems), with loudness metering.
 - Templates for House, Hip-hop, Techno, Pop and Sampling: short starts of 4–8 bars to build on.
@@ -50,3 +52,5 @@
 - [Sound license information](https://beatnivo.com/licenses.html)
 - [YouTube](https://www.youtube.com/@Beatnivo)
 - [TikTok](https://www.tiktok.com/@beatnivo)
+
+- [Beginner music lessons](https://beatnivo.com/learn.html)

@@ -1,14 +1,22 @@
-(()=>{
-const toggle=document.querySelector('.nav-toggle'),nav=document.querySelector('#navigation');
-function closeMenu(){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open menu');nav.classList.remove('open')}
-toggle.addEventListener('click',()=>{if(nav.classList.contains('open'))closeMenu();else{nav.classList.add('open');toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','Close menu')}});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{const wasOpen=nav.classList.contains('open');closeMenu();if(wasOpen&&a.hash){const target=document.querySelector(a.hash),heading=target?.querySelector('h2,h1')||target;if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}}}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();toggle.focus()}});window.matchMedia('(min-width:851px)').addEventListener('change',closeMenu);
-const tabs=[...document.querySelectorAll('.mode-tab')];
-function activate(tab,focus=false){tabs.forEach(t=>{const active=t===tab;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!active});if(focus)tab.focus()}
-tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>activate(tab));tab.addEventListener('keydown',e=>{const next={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];if(next!==undefined){e.preventDefault();activate(tabs[next],true)}})});
-const dialog=document.querySelector('#image-dialog'),large=document.querySelector('#large-preview');let opener;
-document.querySelectorAll('.zoom-image').forEach(a=>a.addEventListener('click',e=>{if(!dialog.showModal||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();opener=a;large.src=a.href;large.alt=a.querySelector('img').alt;dialog.showModal();document.querySelector('.dialog-close').focus()}));
-dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{opener?.focus();large.removeAttribute('src')});
-
+(() => {
+  'use strict';
+  const grid = document.getElementById('sequencer');
+  if (!grid) return;
+  const names = ['Kick','Snare','Hi-hat'];
+  const initial = [[0,4,8,12],[4,12],[0,2,4,6,8,10,12,14]];
+  let pattern = initial.map(row=>Array.from({length:16},(_,i)=>row.includes(i)));
+  const cells = [], play = document.getElementById('play'), tempo = document.getElementById('bpm'), status = document.getElementById('audio-status');
+  const ruler = document.createElement('div'); ruler.className='seq-row'; ruler.setAttribute('aria-hidden','true'); ruler.append(document.createElement('span'));
+  for(let i=0;i<16;i++){const n=document.createElement('span');n.className='seq-num'+(i%4===0?' beat':'');n.textContent=i%4===0?String(i/4+1):'·';ruler.append(n)} grid.append(ruler);
+  names.forEach((name,t)=>{const row=document.createElement('div');row.className='seq-row';const label=document.createElement('span');label.className='seq-label';label.textContent=name;row.append(label);cells[t]=[];for(let i=0;i<16;i++){const b=document.createElement('button');b.type='button';b.className='step'+(i%4===0&&i!==0?' group':'');b.dataset.track=t;b.dataset.step=i+1;b.setAttribute('aria-label',`${name}, step ${i+1}`);b.setAttribute('aria-pressed',String(pattern[t][i]));b.addEventListener('click',()=>{pattern[t][i]=!pattern[t][i];b.setAttribute('aria-pressed',String(pattern[t][i]))});cells[t].push(b);row.append(b)}grid.append(row)});
+  let ctx, master, noise, timer, playing=false, current=0, next=0, starting=false, generation=0; const visuals=new Set();
+  function init(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Audio unavailable');ctx=new Audio();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.2),ctx.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;}
+  function drum(t,when){const gain=ctx.createGain();gain.connect(master);if(t===0){const osc=ctx.createOscillator();osc.frequency.setValueAtTime(130,when);osc.frequency.exponentialRampToValueAtTime(45,when+.14);gain.gain.setValueAtTime(.8,when);gain.gain.exponentialRampToValueAtTime(.001,when+.2);osc.connect(gain);osc.start(when);osc.stop(when+.21)}else{const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();src.buffer=noise;filter.type='highpass';filter.frequency.value=t===1?950:6500;const len=t===1?.12:.045;gain.gain.setValueAtTime(t===1?.48:.24,when);gain.gain.exponentialRampToValueAtTime(.001,when+len);src.connect(filter);filter.connect(gain);src.start(when);src.stop(when+len)}}
+  function mark(i){cells.forEach(row=>row.forEach((b,j)=>b.classList.toggle('current',j===i)))}
+  function schedule(){if(!playing)return;while(next<ctx.currentTime+.09){const i=current;pattern.forEach((row,t)=>{if(row[i])drum(t,next)});const id=setTimeout(()=>{visuals.delete(id);if(playing)mark(i)},Math.max(0,(next-ctx.currentTime)*1000));visuals.add(id);next+=60/Number(tempo.value)/4;current=(current+1)%16}}
+  function stop(){generation++;playing=false;clearInterval(timer);visuals.forEach(clearTimeout);visuals.clear();mark(-1);if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0,ctx.currentTime)}play.setAttribute('aria-pressed','false');play.innerHTML='<span aria-hidden="true">▶</span> Play';status.textContent='Browser exercise · synthesized drum sounds'}
+  play.addEventListener('click',async()=>{if(playing){stop();return}if(starting)return;starting=true;const token=++generation;try{if(!ctx)init();await ctx.resume();if(token!==generation)return;playing=true;master.gain.setValueAtTime(.45,ctx.currentTime);current=0;next=ctx.currentTime+.04;play.setAttribute('aria-pressed','true');play.innerHTML='<span aria-hidden="true">■</span> Stop';status.textContent='Playing your drum pattern';schedule();timer=setInterval(schedule,25)}catch(e){stop();status.textContent='Audio could not start. Try another browser or check your audio settings.'}finally{starting=false}});
+  tempo.addEventListener('input',()=>document.getElementById('bpm-value').textContent=tempo.value);
+  document.getElementById('reset').addEventListener('click',()=>{stop();pattern=initial.map(row=>Array.from({length:16},(_,i)=>row.includes(i)));cells.forEach((row,t)=>row.forEach((b,i)=>b.setAttribute('aria-pressed',String(pattern[t][i]))));tempo.value='100';document.getElementById('bpm-value').textContent='100'});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',stop);
 })();
