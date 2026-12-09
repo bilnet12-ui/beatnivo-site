@@ -76,6 +76,7 @@
     if (!isLocal) frame.addEventListener('load', onLoaded);
     stage.appendChild(frame);
     startedAt = performance.now(); loadedAt = 0;
+    tickLoad();
     loadTimer = setTimeout(function () {
       if (loadedAt) return;
       stop();
@@ -90,6 +91,15 @@
     if (coarse && window.innerWidth < 1024) enterFs();
   }
 
+  var secsEl = $('#loadSecs'), loadTick = null;
+  function tickLoad() {
+    clearInterval(loadTick); secsEl.textContent = '';
+    loadTick = setInterval(function () {
+      if (loadedAt || !frame) { clearInterval(loadTick); return; }
+      var s = Math.round((performance.now() - startedAt) / 1000);
+      if (s >= 3) secsEl.textContent = ' · ' + s + ' s';
+    }, 1000);
+  }
   function stop() {
     flushTime();
     if (frame) { frame.remove(); frame = null; }
@@ -102,7 +112,7 @@
     if (!frame) return;
     flushTime();
     App.track('game_restart', { g: id });
-    loadedAt = 0; startedAt = performance.now(); loadEl.hidden = false;
+    loadedAt = 0; startedAt = performance.now(); loadEl.hidden = false; tickLoad();
     frame.src = src;
     try { frame.focus(); } catch (e) { /* ignore */ }
   });
@@ -116,7 +126,8 @@
     App.track('game_end', { g: id, s: bucket });
     secs = 0;
   }
-  window.addEventListener('pagehide', flushTime);
+  window.addEventListener('pagehide', function () { flushTime(); if (frame) stop(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted && frame) stop(); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { flushTime(); post('pause', true); } else post('pause', false);
   });
@@ -184,8 +195,22 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f' || e.key === 'F') { e.preventDefault(); fsBtn.click(); }
+    if ((e.key === 't' || e.key === 'T') && !isFs()) { e.preventDefault(); theaterBtn.click(); }
     if (e.key === 'Escape' && pseudo) exitFs();
   });
+
+  /* ---------- theater mode: wider game, no sidebar, page stays scrollable ---------- */
+  var theaterBtn = $('#theaterBtn');
+  function setTheater(on, save) {
+    document.body.classList.toggle('theater', on);
+    theaterBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    theaterBtn.title = on ? 'Exit theater mode (T)' : 'Theater mode (T)';
+    if (save) { prefs = store.get('prefs', {}); prefs.theater = on; store.set('prefs', prefs); }
+    if (on) player.scrollIntoView({ block: 'start' });
+    if (frame) { try { frame.focus(); } catch (e) { /* ignore */ } }
+  }
+  theaterBtn.addEventListener('click', function () { setTheater(!document.body.classList.contains('theater'), true); });
+  if (prefs.theater && window.innerWidth >= 1024) setTheater(true, false);
 
   /* ---------- share ---------- */
   $('#shareBtn').addEventListener('click', function () {

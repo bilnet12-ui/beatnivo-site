@@ -1,4 +1,4 @@
-window.BN_ICONS="/assets/icons.a201799acf.svg";
+window.BN_ICONS="/assets/icons.72c40c49d1.svg";
 /* Shared between the Node build and the browser. Plain ES5, no dependencies. */
 (function (root) {
   'use strict';
@@ -23,24 +23,28 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
     var k = m.coop ? 'coop' : m.twoPlayer ? 'twoPlayer' : m.online ? 'online' : m.local ? 'local' : null;
     return k ? MP_LABELS[k] : null;
   }
+  function mpText(g) {
+    var m = g.mp || {};
+    if (m.coop) return 'Co-op' + (m.maxPlayers ? ' 1–' + m.maxPlayers : '');
+    if (m.twoPlayer) return '2 players';
+    if (m.online) return 'Online';
+    if (m.local) return 'Local multiplayer';
+    return '';
+  }
+  function isMulti(g) { var m = g.mp || {}; return !!(m.local || m.online || m.coop || m.twoPlayer); }
   function cardHTML(g, opts) {
     opts = opts || {};
-    var lg = !!opts.large;
-    var img = lg
-      ? '<img src="/media/' + esc(g.id) + '/cover.webp" srcset="/media/' + esc(g.id) + '/thumb.webp 640w, /media/' + esc(g.id) + '/cover.webp 1280w" sizes="(max-width: 700px) 100vw, 50vw" width="1280" height="720"'
-      : '<img src="/media/' + esc(g.id) + '/thumb.webp" srcset="/media/' + esc(g.id) + '/thumb-sm.webp 400w, /media/' + esc(g.id) + '/thumb.webp 640w" sizes="(max-width: 520px) 50vw, 260px" width="640" height="360"';
-    img += (opts.eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" alt="">';
-    var badges = '';
-    if (g.isNew) badges += '<span class="badge badge--new">New</span>';
-    var mp = mpBadge(g);
-    if (mp) badges += '<span class="badge" title="' + esc(mp.long) + '">' + icon(mp.icon) + esc(mp.short) + '</span>';
+    var id = esc(g.id);
+    var img = '<img src="/media/' + id + '/thumb.webp" srcset="/media/' + id + '/thumb-sm.webp 400w, /media/' + id + '/thumb.webp 640w" sizes="(max-width: 560px) 50vw, 280px" width="640" height="360"' +
+      (opts.eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" alt="">';
     var meta = esc(g.catName || '');
-    if (!g.mobile) meta += '<span class="card__desk" title="Needs a keyboard. Best on desktop.">' + icon('monitor') + 'Desktop</span>';
-    return '<article class="card' + (lg ? ' card--lg' : '') + '" data-id="' + esc(g.id) + '"' + (g.video ? ' data-video="' + esc(g.video) + '"' : '') + '>' +
-      '<a class="card__link" href="/game/' + esc(g.id) + '/">' +
-      '<span class="card__media">' + img + (badges ? '<span class="card__badges">' + badges + '</span>' : '') + '</span>' +
-      '<span class="card__body"><span class="card__title">' + esc(g.title) + '</span><span class="card__meta">' + meta + '</span>' +
-      (lg && g.description ? '<span class="card__desc">' + esc(g.description) + '</span>' : '') + '</span></a>' +
+    var mp = mpText(g);
+    if (mp) meta += '<span class="card__dot">·</span>' + esc(mp);
+    if (!g.mobile) meta += '<span class="card__desk" title="Needs a keyboard. Best on desktop.">' + icon('monitor') + '<span class="sr-only">Desktop</span></span>';
+    return '<article class="card" data-id="' + id + '" data-cats="' + esc((g.categories || []).join(' ')) + (isMulti(g) ? ' multiplayer' : '') + '"' + (g.video ? ' data-video="' + esc(g.video) + '"' : '') + '>' +
+      '<a class="card__link" href="/game/' + id + '/">' +
+      '<span class="card__media">' + img + (g.isNew ? '<span class="badge">New</span>' : '') + '</span>' +
+      '<span class="card__body"><span class="card__title">' + esc(g.title) + '</span><span class="card__meta">' + meta + '</span></span></a>' +
       '<button class="card__fav" type="button" aria-pressed="false" aria-label="Add ' + esc(g.title) + ' to favorites" title="Favorite">' + icon('heart') + '</button>' +
       '</article>';
   }
@@ -112,7 +116,7 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
     return res.map(function (r) { return r.g; });
   }
 
-  var api = { esc: esc, icon: icon, cardHTML: cardHTML, mpBadge: mpBadge, MP_LABELS: MP_LABELS, norm: norm, dist: dist, buildIndex: buildIndex, search: search };
+  var api = { esc: esc, icon: icon, cardHTML: cardHTML, mpText: mpText, isMulti: isMulti, mpBadge: mpBadge, MP_LABELS: MP_LABELS, norm: norm, dist: dist, buildIndex: buildIndex, search: search };
   root.BNShared = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -223,7 +227,7 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
   function dynIds(kind) {
     if (kind === 'favorites') return favs();
     if (kind === 'recent') return history().map(function (e) { return e.id; });
-    if (kind === 'continue') return history().filter(function (e) { return hasSave(e.id) && Date.now() - e.last < 30 * 864e5; }).map(function (e) { return e.id; }).slice(0, 6);
+    if (kind === 'continue') return history().filter(function (e) { return Date.now() - e.last < 60 * 864e5; }).map(function (e) { return e.id; }).slice(0, 6);
     if (kind === 'recommended') return recommendedIds();
     if (kind === 'popular') return popularIds();
     return [];
@@ -233,7 +237,7 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
     if (!catalog) return;
     // home sections: hide when empty
     $$('section[data-dyn]').forEach(function (sec) {
-      var kind = sec.getAttribute('data-dyn'), list = catList(dynIds(kind)).slice(0, kind === 'recent' || kind === 'favorites' ? 12 : 8);
+      var kind = sec.getAttribute('data-dyn'), list = catList(dynIds(kind)).slice(0, kind === 'continue' ? 6 : 12);
       sec.hidden = !list.length;
       if (list.length) sec.querySelector('.grid').innerHTML = cardsHTML(list);
     });
@@ -250,27 +254,38 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
   }
   BNApp.renderDynamic = renderDynamic;
 
-  var clr = $('#clearHistory');
-  if (clr) clr.addEventListener('click', function () { store.del('history'); renderDynamic(); toast('History cleared'); });
-
-  /* ---------- multiplayer filter ---------- */
-  $$('.filters [data-mp]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var k = b.getAttribute('data-mp'), shown = 0;
-      $$('.filters [data-mp]').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  /* ---------- in-page filters (event delegation, so they work after client-side navigation) ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#clearHistory')) { store.del('history'); renderDynamic(); toast('History cleared'); return; }
+    var mpb = t.closest('.filters [data-mp]');
+    if (mpb) {
+      var k = mpb.getAttribute('data-mp'), shown = 0;
+      $$('.filters [data-mp]').forEach(function (x) { var on = x === mpb; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       $$('.grid--page .card').forEach(function (c) {
         var g = byId[c.getAttribute('data-id')], ok = !k || (g && g.mp && g.mp[k]);
         c.hidden = !ok; if (ok) shown++;
       });
-      var em = $('#mpEmpty'); if (em) em.hidden = shown > 0;
-    });
+      var em = $('#mpEmpty');
+      if (!shown && !em) { em = document.createElement('p'); em.id = 'mpEmpty'; em.className = 'muted'; em.textContent = 'No games of this type yet.'; $('.grid--page').insertAdjacentElement('beforebegin', em); }
+      if (em) em.hidden = shown > 0;
+      return;
+    }
+    var fb = t.closest('[data-filter]');
+    if (fb) {
+      var f = fb.getAttribute('data-filter');
+      $$('[data-filter]').forEach(function (x) { var on = x === fb; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      $$('#exploreGrid .card').forEach(function (c) { c.hidden = !!f && (' ' + c.getAttribute('data-cats') + ' ').indexOf(' ' + f + ' ') < 0; });
+      var more = $('#exploreMore'); if (more) more.setAttribute('href', '/category/' + (f || 'all') + '/');
+    }
   });
 
   /* ---------- sidebar ---------- */
   var root = document.documentElement, body = document.body;
   var mqDrawer = window.matchMedia('(max-width: 1023px)');
   var prefs = store.get('prefs', {}, isObj);
-  if (prefs.sideCollapsed) body.classList.add('side-collapsed');
+  var onGame = body.classList.contains('is-game');
+  if (prefs.sideCollapsed || onGame) body.classList.add('side-collapsed'); /* game pages start with a slim sidebar */
   var navBtn = $('#navToggle'), scrim = $('#scrim');
   function syncNav() {
     var open = mqDrawer.matches ? body.classList.contains('nav-open') : !body.classList.contains('side-collapsed');
@@ -281,7 +296,7 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
   function closeDrawer() { body.classList.remove('nav-open'); syncNav(); }
   navBtn.addEventListener('click', function () {
     if (mqDrawer.matches) body.classList.toggle('nav-open');
-    else { body.classList.toggle('side-collapsed'); prefs.sideCollapsed = body.classList.contains('side-collapsed'); store.set('prefs', prefs); }
+    else { body.classList.toggle('side-collapsed'); if (!onGame) { prefs.sideCollapsed = body.classList.contains('side-collapsed'); store.set('prefs', prefs); } }
     syncNav();
   });
   if (scrim) scrim.addEventListener('click', closeDrawer);
@@ -382,8 +397,8 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
     var o = opts[i]; if (!o) return;
     if (o.q != null) { input.value = o.q; renderSuggest(); input.focus(); return; }
     saveSearch(input.value);
-    if (o.all) { form.submit(); return; }
-    location.href = o.href;
+    if (o.all) { go('/search/?q=' + encodeURIComponent(input.value.trim())); return; }
+    go(o.href);
   }
   if (form) {
     input.addEventListener('focus', function () { if (catalog) renderSuggest(); });
@@ -396,14 +411,19 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
     });
     input.addEventListener('blur', function () { setTimeout(close, 120); });
     box.addEventListener('mousedown', function (e) { var o = e.target.closest('.opt'); if (!o) return; e.preventDefault(); choose($$('.opt', box).indexOf(o)); });
-    form.addEventListener('submit', function (e) { if (!input.value.trim()) { e.preventDefault(); input.focus(); } });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = input.value.trim(); if (!q) { input.focus(); return; }
+      saveSearch(q); close(); input.blur();
+      go('/search/?q=' + encodeURIComponent(q));
+    });
     document.addEventListener('keydown', function (e) {
       var tag = (e.target.tagName || '').toLowerCase();
       if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); input.focus(); input.select(); }
     });
   }
   function searchPage() {
-    var res = $('#searchResults'); if (!res) return;
+    var res = $('#searchResults'); if (!res || !idx) return;
     var q = (new URLSearchParams(location.search).get('q') || '').slice(0, 60);
     input.value = q;
     var list = q ? S.search(idx, q) : [];
@@ -479,7 +499,118 @@ window.BN_ICONS="/assets/icons.a201799acf.svg";
   syncFavButtons();
   bindVideos();
   fetch('/data/catalog.json', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (data) {
+    if (!data.popular) { boot(data); return; }
     fetch('/data/stats.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       .then(function (stats) { BNApp.stats = stats; boot(data); });
   }).catch(function () { /* the static page still works without the catalog */ });
+
+  /* ---------- fast navigation ----------
+     Listing pages (home, categories, favorites, history, search, info pages) are real static pages with their own URLs,
+     so search engines index them. When a visitor clicks between them we fetch the next page in the background,
+     swap only <main> and update the address bar with the History API. No full reload, no re-download of CSS/JS,
+     no re-fetch of the catalog. Pages are prefetched on hover/touch, so most switches are instant.
+     Game pages always load normally, so leaving a game really stops its sound and processes. */
+  var cache = {}, navSeq = 0;
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  function routable(url) {
+    if (url.origin !== location.origin) return false;
+    if (body.classList.contains('is-game')) return false;
+    var p = url.pathname;
+    if (/^\/(game|play|media|assets|data|api)\//.test(p)) return false;
+    return p === '/' || /\/$/.test(p);
+  }
+  function fetchPage(href) {
+    var key = href.split('#')[0];
+    if (!cache[key]) {
+      cache[key] = fetch(key, { credentials: 'same-origin' }).then(function (r) {
+        if (!r.ok || !/text\/html/.test(r.headers.get('content-type') || '')) throw new Error('nav');
+        return r.text();
+      });
+      cache[key].catch(function () { delete cache[key]; });
+    }
+    return cache[key];
+  }
+  function prefetch(a) {
+    if (!a || !a.href || a.target || a.hasAttribute('download')) return;
+    var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+    if (routable(u) && u.href.split('#')[0] !== location.href.split('#')[0]) fetchPage(u.href).catch(function () { /* fall back to normal navigation */ });
+  }
+  function setMeta(sel, attr, val) { var el = $(sel); if (el && val != null) el.setAttribute(attr, val); }
+  function swap(href, html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var nm = doc.querySelector('main');
+    if (!nm) { location.href = href; return false; }
+    var m = $('main');
+    m.innerHTML = nm.innerHTML;
+    if (nm.hasAttribute('data-404')) m.setAttribute('data-404', '1'); else m.removeAttribute('data-404');
+    document.title = doc.title;
+    var d = doc.querySelector('meta[name="description"]'); setMeta('meta[name="description"]', 'content', d && d.getAttribute('content'));
+    var c = doc.querySelector('link[rel="canonical"]'), cur = $('link[rel="canonical"]');
+    if (c && cur) cur.setAttribute('href', c.getAttribute('href'));
+    var rob = doc.querySelector('meta[name="robots"]'), curRob = $('meta[name="robots"]');
+    if (curRob) curRob.remove();
+    if (rob) document.head.appendChild(rob.cloneNode());
+    var nb = doc.body;
+    body.className = (nb.className || '') + (body.classList.contains('side-collapsed') ? ' side-collapsed' : '');
+    var activeHref = (doc.querySelector('.sidebar .nav__a.is-active') || {}).getAttribute ? doc.querySelector('.sidebar .nav__a.is-active').getAttribute('href') : null;
+    $$('.sidebar .nav__a').forEach(function (a) {
+      var on = a.getAttribute('href') === activeHref;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    return true;
+  }
+  function pageInit() {
+    renderDynamic();
+    searchPage();
+    syncFavButtons();
+    bindVideos();
+  }
+  function go(href, opts) {
+    opts = opts || {};
+    var u; try { u = new URL(href, location.href); } catch (e) { location.href = href; return; }
+    if (!routable(u)) { location.href = u.href; return; }
+    var seq = ++navSeq;
+    if (!opts.pop) { try { window.history.replaceState({ y: window.scrollY }, ''); } catch (e) { /* ignore */ } }
+    var t0 = performance.now();
+    body.classList.add('is-loading');
+    fetchPage(u.href).then(function (html) {
+      if (seq !== navSeq) return;
+      if (!opts.pop) window.history.pushState({ y: 0 }, '', u.href);
+      if (!swap(u.href, html)) return;
+      body.classList.remove('is-loading');
+      closeDrawer();
+      pageInit();
+      window.scrollTo(0, opts.pop && window.history.state && window.history.state.y ? window.history.state.y : 0);
+      var h = $('main h1'); var mainEl = $('main');
+      if (!opts.pop && mainEl) mainEl.focus({ preventScroll: true });
+      if (h && !opts.pop) { /* keep keyboard users oriented */ }
+      BNApp.lastNavMs = Math.round(performance.now() - t0);
+      track('page_view', { nav: 'soft' });
+    }).catch(function () { location.href = u.href; });
+  }
+  BNApp.go = go;
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    var u; try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (!routable(u)) return;
+    if (u.pathname === location.pathname && u.search === location.search && u.hash) return; /* in-page anchor */
+    e.preventDefault();
+    go(u.href);
+  });
+  window.addEventListener('popstate', function () {
+    if (body.classList.contains('is-game')) { location.reload(); return; }
+    go(location.href, { pop: true });
+  });
+  document.addEventListener('pointerover', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) prefetch(a); }, { passive: true });
+  document.addEventListener('touchstart', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) prefetch(a); }, { passive: true });
+  document.addEventListener('focusin', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a) prefetch(a); });
+  /* warm the main menu pages once the browser is idle (they are small HTML files) */
+  (window.requestIdleCallback || function (fn) { setTimeout(fn, 1500); })(function () {
+    if (navigator.connection && navigator.connection.saveData) return;
+    $$('.sidebar .nav__a, .tabs a').slice(0, 14).forEach(prefetch);
+  });
+  try { window.history.replaceState({ y: window.scrollY }, ''); } catch (e) { /* ignore */ }
 })();
