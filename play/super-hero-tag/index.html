@@ -1,0 +1,100 @@
+<!doctype html><html lang="en" data-game="super-hero-tag"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SUPER HERO TAG</title>
+<meta name="description" content="Local 2-4 player tag game on one keyboard.">
+<style>
+:root{--ac:#ffb347;--ac-ink:#1c2644;--tx:#fff;--tx2:rgba(230,236,255,.8);--tx3:rgba(230,236,255,.6);--srf:rgba(22,32,68,.58);--srf-h:rgba(40,54,100,.72);--srf-s:rgba(58,76,136,.88);--pnl:rgba(16,24,52,.88);--ln:rgba(255,255,255,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#141b2d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+.screen.hide{opacity:0;transform:translateX(16px);pointer-events:none;visibility:hidden}
+.side{justify-content:center}
+.side::before,.mid::before{content:'';position:absolute;inset:0;pointer-events:none}
+.side::before{background:radial-gradient(ellipse at center,rgba(10,18,42,.6),rgba(10,18,42,.3) 55%,rgba(10,18,42,.08) 85%)}
+.mid::before{background:radial-gradient(ellipse at center,rgba(10,18,42,.55),rgba(10,18,42,.12) 78%)}
+.pw{position:relative;width:min(470px,100%);margin:auto;color:var(--tx)}.pw.wide{width:min(780px,100%);margin:auto}
+.pw-head{text-align:center}.pw-head h2{margin:0;font:800 26px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;color:var(--tx);text-shadow:0 2px 0 rgba(10,18,42,.45)}
+.pw-head p{margin:5px 0 14px;font:500 13px/1.4 system-ui,sans-serif;color:var(--tx2)}
+.pw-head:not(:has(p)) h2{margin-bottom:14px}
+.pw-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.panel{background:var(--pnl);border:1px solid var(--ln);border-radius:10px;padding:6px 16px;box-shadow:0 12px 32px rgba(6,10,26,.35)}
+.list{display:flex;flex-direction:column;gap:7px}
+.logo{text-align:center;margin:0 0 16px;font:800 64px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;text-shadow:0 3px 0 rgba(10,18,42,.55)}
+.btn{font:700 14px system-ui,sans-serif;height:38px;padding:0 24px;border-radius:8px;border:0;background:var(--ac);color:var(--ac-ink);cursor:pointer;transition:filter .15s,transform .1s,background .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.btn.sec{background:rgba(255,255,255,.14);color:var(--tx)}.btn.sec:hover{background:rgba(255,255,255,.22);filter:none}
+.btn.quiet{background:transparent;color:rgba(255,255,255,.88);padding:0 12px}.btn.quiet:hover{background:rgba(255,255,255,.14);filter:none}
+.btn.lg{height:46px;font-size:17px;padding:0 42px}.btn.sm{height:30px;padding:0 12px;font-size:13px}
+.ib{width:40px;height:40px;border-radius:8px;border:0;background:rgba(22,32,68,.7);color:var(--tx);font:600 24px/1 system-ui;cursor:pointer;display:grid;place-items:center;padding:0;transition:background .15s}.ib:hover{background:var(--srf-h)}
+.gear{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px}.gear svg{transition:transform .25s}.gear:hover svg{transform:rotate(60deg)}
+.btn:focus-visible,.mode:focus-visible,.ib:focus-visible,.seg button:focus-visible,.tg:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}
+.mode{display:grid;grid-template-columns:132px 1fr 18px;gap:13px;align-items:center;text-align:left;font:inherit;color:var(--tx);background:var(--srf);border:0;border-radius:8px;padding:7px 14px 7px 7px;cursor:pointer;position:relative;transition:background .15s}
+.mode::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--ac);transform:scaleY(0);transition:transform .18s}
+.mode:hover{background:var(--srf-h)}.mode[aria-checked="true"]{background:var(--srf-s)}.mode[aria-checked="true"]::before{transform:scaleY(1)}
+.mode canvas{width:132px;height:74px;border-radius:5px;display:block;filter:saturate(.7) brightness(.88);transition:filter .2s}.mode[aria-checked="true"] canvas{filter:none}
+.mode b{display:block;font:800 16px/1.2 system-ui,sans-serif}.mode span{display:block;margin-top:3px;font:500 12.5px/1.4 system-ui,sans-serif;color:var(--tx2)}
+.mode i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);box-sizing:border-box;transition:background .15s,border-color .15s}
+.mode[aria-checked="true"] i{border-color:var(--ac);background:var(--ac);box-shadow:inset 0 0 0 3px #26325a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font:600 14px system-ui,sans-serif;border-top:1px solid var(--ln)}.row:first-child{border-top:0}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:7px;padding:2px}.seg button{border:0;background:transparent;color:var(--tx);font:700 13px system-ui,sans-serif;height:26px;padding:0 12px;border-radius:5px;cursor:pointer;transition:background .15s}.seg button:hover{background:rgba(255,255,255,.12)}.seg button.on{background:var(--ac);color:var(--ac-ink)}
+.tg{position:relative;width:40px;height:22px;border-radius:11px;border:0;background:rgba(255,255,255,.22);font-size:0;color:transparent;cursor:pointer;transition:background .15s;padding:0}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s,background .15s}.tg[aria-pressed="true"]{background:var(--ac)}.tg[aria-pressed="true"]::after{transform:translateX(18px);background:var(--ac-ink)}
+input[type=range]{width:150px;accent-color:var(--ac)}
+.stack{display:flex;flex-direction:column;gap:8px}.stack .btn{width:100%}
+.hide-play .play{display:none}
+.map-card{position:absolute;left:50%;top:50%;box-sizing:border-box;background:var(--srf);border:0;border-radius:8px;padding:7px;cursor:pointer;text-align:center;will-change:transform,opacity;transition:background .15s}
+.map-card.sel{background:var(--srf-s)}.map-card.sel::after{content:'';display:block;width:28px;height:3px;border-radius:2px;background:var(--ac);margin:5px auto 0}
+.chip{display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.1);font:600 11.5px system-ui,sans-serif;color:var(--tx2)}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;display:inline-block;transition:background .15s}.dot.on{background:var(--ac)}
+#map-info{margin-top:12px;text-align:center}#m-title{font:800 18px system-ui,sans-serif;color:var(--tx)}#m-desc{font:500 13px/1.4 system-ui,sans-serif;color:var(--tx2);margin:4px auto 0;max-width:460px}#m-meta{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}#m-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+#lobby{pointer-events:none;flex-direction:column;justify-content:space-between;align-items:center}#lobby .lnav,#lobby .ltitle{pointer-events:auto}
+.ltitle{text-align:center;text-shadow:0 2px 8px rgba(6,10,26,.75)}.ltitle h2{margin:0;font:800 24px/1.1 system-ui,sans-serif;color:var(--tx)}.ltitle p{margin:4px 0 0;font:500 13px system-ui,sans-serif;color:var(--tx2)}
+.lnav{display:flex;gap:8px;margin-bottom:2px}
+#results{align-items:flex-end;justify-content:center}.rbox{max-width:440px;text-align:center;margin-bottom:12px;padding:12px 16px}#rtx{font:700 16px system-ui,sans-serif}.grp{display:flex;gap:8px;justify-content:center;margin-top:10px}
+@media (max-height:600px){#map-carousel{height:170px!important}#m-desc{display:none}#map-info{margin-top:6px}.pw-head p{margin-bottom:8px}.pw-head:not(:has(p)) h2{margin-bottom:8px}.pw-nav{margin-top:8px}.screen{padding:10px}}
+@media (max-width:700px){.mode{grid-template-columns:96px 1fr 18px}.mode canvas{width:96px;height:54px}.logo{font-size:52px}}
+.logo span{display:inline-block;animation:bob 1.6s ease-in-out infinite;transform-origin:50% 90%}
+.logo span:nth-of-type(2){animation-delay:.18s}.logo span:nth-of-type(3){animation-delay:.36s}
+.logo-top{display:block;margin:0 0 14px;font:900 22px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 2px 0 rgba(10,18,42,.55)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg) scale(1,1)}45%{transform:translateY(-12px) rotate(3deg) scale(.95,1.07)}60%{transform:translateY(0) rotate(0) scale(1.08,.9)}}
+.tagline{margin:-6px 0 18px;font:600 14px system-ui,sans-serif;color:var(--tx2);text-shadow:0 2px 6px rgba(6,10,26,.6)}
+.screen:not(.hide) .pw>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.screen:not(.hide) .pw>*:nth-child(2){animation-delay:.06s}.screen:not(.hide) .pw>*:nth-child(3){animation-delay:.12s}.screen:not(.hide) .pw>*:nth-child(4){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mode:hover{transform:translateX(4px)}.mode{transition:background .15s,transform .15s}
+.btn.lg{box-shadow:0 0 0 0 rgba(255,179,71,.6);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,179,71,.55)}70%,100%{box-shadow:0 0 0 14px rgba(255,179,71,0)}}
+.keys{display:block;margin-top:4px;font:600 11px system-ui,sans-serif;color:var(--tx3);letter-spacing:.02em}
+.chipr{display:inline-flex;align-items:center;gap:6px;margin:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);font:700 12px system-ui,sans-serif}
+.chipr i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.rm *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="start" class="screen side"><div class="pw" style="text-align:center"><h1 class="logo" aria-label="SUPER HERO TAG"><b class="logo-top">SUPER HERO</b><span style="color:#ff5468">T</span><span style="color:#4a90ff">A</span><span style="color:#ffc933">G</span></h1><p class="tagline">Run. Jump. Don't be IT.<br><span style="font-size:12px;color:var(--tx3)">Local multiplayer · 2–4 players · one keyboard</span></p><p id="touchnote" class="tagline" style="display:none;color:#ffd23f">This game needs a physical keyboard.</p><button class="btn lg" data-f data-go="players">Start</button></div><button class="ib gear" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2.3" fill="currentColor"/><circle cx="8" cy="17" r="2.3" fill="currentColor"/></svg></button></div>
+<div id="players" class="screen side hide"><div class="pw"><div class="pw-head"><h2>Players</h2><p>Everyone shares one keyboard. Whoever is IT when the timer runs out loses.</p></div><div id="np" class="list" role="radiogroup" aria-label="Players"></div><div class="pw-nav"><button class="btn quiet" data-go="start">Back</button><button class="btn" data-go="maps">Continue</button></div></div></div>
+<div id="maps" class="screen mid hide"><div class="pw wide">
+  <div class="pw-head"><h2>Map</h2><p>Drag, scroll or use the arrow keys.</p></div>
+  <div id="map-carousel" style="position:relative;overflow:hidden;height:250px;user-select:none;touch-action:pan-y;cursor:grab;">
+    <button class="ib" id="m-prev" aria-label="Previous map" style="position:absolute;left:0;top:calc(50% - 20px);z-index:200">‹</button>
+    <div id="m-track" style="position:absolute;inset:0;isolation:isolate"></div>
+    <button class="ib" id="m-next" aria-label="Next map" style="position:absolute;right:0;top:calc(50% - 20px);z-index:200">›</button>
+  </div>
+  <div id="map-info"><div id="m-title"></div><div id="m-desc"></div><div id="m-meta"></div></div>
+  <div id="m-dots"></div>
+  <div class="pw-nav"><button class="btn quiet" data-go="players">Back</button><button class="btn" data-go="power">Continue</button></div>
+</div></div>
+<div id="settings" class="screen side hide"><div class="pw"><div class="pw-head"><h2>Settings</h2></div><div class="panel">
+<div class="row">Match length<div class="seg" id="dur"><button data-v="60">60s</button><button data-v="120">120s</button><button data-v="180">180s</button></div></div>
+<div class="row">Power mode<button class="btn sec sm" id="tmode" title="Change power mode"></button></div>
+<div class="row">Sound<button class="tg" id="ts" aria-label="Sound"></button></div>
+<div class="row">Music<input id="mv" type="range" min="0" max="1" step=".05" aria-label="Music volume"></div>
+<div class="row">Effects<input id="sv" type="range" min="0" max="1" step=".05" aria-label="Effects volume"></div>
+<div class="row">Screen shake<button class="tg" id="tk" aria-label="Screen shake"></button></div>
+<div class="row">Reduced motion<button class="tg" id="tr" aria-label="Reduced motion"></button></div></div>
+<div class="pw-nav"><button class="btn quiet" id="sback">Back</button><button class="btn play" id="play">Play</button></div></div></div>
+<div id="power" class="screen side hide"><div class="pw"><div class="pw-head"><h2>Power mode</h2><p>How should this match play?</p></div><div id="pm" class="list" role="radiogroup" aria-label="Power mode"></div><div class="pw-nav"><button class="btn quiet" data-go="maps">Back</button><button class="btn" id="pcont">Continue</button></div></div></div>
+<div id="lobby" class="screen hide"><div class="ltitle"><h2>Choose your hero</h2><p>Browse and confirm with your keys, or click the arrows and Confirm.</p></div><div class="lnav"><button class="btn quiet" data-go="power">Back</button><button class="btn" id="lcont" disabled>Continue</button></div></div>
+<div id="pause" class="screen side hide"><div class="pw" style="width:min(300px,100%)"><div class="pw-head"><h2>Paused</h2></div><div class="stack"><button class="btn" data-f id="rs">Resume</button><button class="btn sec" id="rt">Restart match</button><button class="btn sec" id="s2">Settings</button><button class="btn sec" data-go="start" id="mm1">Main menu</button></div></div></div>
+<div id="results" class="screen hide"><div class="panel rbox"><div id="rtx"></div><div id="wn"></div><div class="grp"><button class="btn" data-f id="pa">Restart</button><button class="btn sec" data-go="start" id="mm2">Home screen</button></div></div></div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="../_sdk/bn-compat.js"></script>
+<script data-bn-game="./bn-inline-1.js" type="text/plain"></script></body></html>

@@ -1,0 +1,6 @@
+CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+808 and Bass was made for Musikverkstan. Every sound was synthesised from scratch (no recordings or samples from others were used).
+The sounds are dedicated to the public domain under CC0 1.0: you may copy, change, sell and share
+them, in music or as samples, without asking and without credit.

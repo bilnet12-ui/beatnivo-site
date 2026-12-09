@@ -62,7 +62,7 @@
     try { frame.focus(); } catch (e) { /* ignore */ }
   }
 
-  function start() {
+  function start(auto) {
     if (frame) return;
     errEl.hidden = true;
     ov.hidden = true; loadEl.hidden = false; player.classList.add('is-on');
@@ -88,7 +88,7 @@
     $('#restartBtn').disabled = false;
     App.recordPlay(id, 0, true);
     App.track('game_start', { g: id });
-    if (coarse && window.innerWidth < 1024) enterFs();
+    if (coarse && window.innerWidth < 1024 && auto !== true) enterFs(); /* full screen needs a tap, so only on a real Play press */
   }
 
   var secsEl = $('#loadSecs'), loadTick = null;
@@ -108,6 +108,9 @@
   }
 
   $('#playBtn').addEventListener('click', start);
+  /* Clicking a game is the choice to play it, so it starts straight away. Desktop-only games on touch devices
+     keep the Play screen with its keyboard warning. Browsers keep game sound off until the first tap or key press. */
+  if (!(coarse && player.getAttribute('data-mobile') === '0') && !/[?&]noplay\b/.test(location.search)) start(true);
   $('#restartBtn').addEventListener('click', function () {
     if (!frame) return;
     flushTime();

@@ -1,0 +1,10 @@
+{
+  "name": "Beatnivo",
+  "short_name": "Beatnivo",
+  "description": "Make beats and songs in your browser.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "background_color": "#16171b",
+  "theme_color": "#16171b",
+  "icons": [{ "src": "img/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
