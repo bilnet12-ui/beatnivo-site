@@ -1,0 +1,22 @@
+diff --git a/game/render/PixiApp.ts b/game/render/PixiApp.ts
+index af754a1..6d683db 100644
+--- a/game/render/PixiApp.ts
++++ b/game/render/PixiApp.ts
+@@ -1,3 +1,4 @@
++import 'pixi.js/unsafe-eval'; // Beatnivo: no eval/new Function, works under a strict CSP
+ /**
+  * PixiJS Application wrapper with lifecycle management
+  * Handles initialization, cleanup, and React integration
+diff --git a/next.config.ts b/next.config.ts
+index 1e85524..dfa806d 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
+ // GitHub Pages serves this project page under /cimulity. basePath is applied
+ // only for production builds so `npm run dev` stays at localhost:3000/.
+ const isProd = process.env.NODE_ENV === "production";
+-const basePath = isProd ? "/cimulity" : "";
++const basePath = isProd ? "/play/cimulity" : "";
+ 
+ const nextConfig: NextConfig = {
+   output: "export",

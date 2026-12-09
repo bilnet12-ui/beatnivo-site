@@ -1,0 +1,74 @@
+diff --git a/src/app/About.jsx b/src/app/About.jsx
+index cd626d7..3f62dcc 100644
+--- a/src/app/About.jsx
++++ b/src/app/About.jsx
+@@ -78,9 +78,11 @@ export default function About({ onWorkshop }) {
+           <a className="primary-button" href={GITHUB_URL} target="_blank" rel="noreferrer">
+             View on GitHub <b aria-hidden="true">↗</b>
+           </a>
+-          <button className="secondary-button" type="button" onClick={onWorkshop}>
+-            Open Theme Workshop
+-          </button>
++          {onWorkshop && (
++            <button className="secondary-button" type="button" onClick={onWorkshop}>
++              Open Theme Workshop
++            </button>
++          )}
+           <a className="about-link" href={SUGGESTIONS_URL} target="_blank" rel="noreferrer">
+             Make a suggestion
+           </a>
+diff --git a/src/app/App.jsx b/src/app/App.jsx
+index cdb2882..ee1368a 100644
+--- a/src/app/App.jsx
++++ b/src/app/App.jsx
+@@ -12,6 +12,9 @@ import {
+ import GameView from '../game/GameView.jsx'
+ import ThemeWorkshop from '../themeWorkshop/ThemeWorkshop.jsx'
+ import { themeApi } from '../themeWorkshop/themeApi.js'
++
++// Beatnivo: static build without the account and Theme Workshop server.
++const STATIC_ONLY = import.meta.env.VITE_STATIC_ONLY === '1'
+ import About from './About.jsx'
+ import Tutorial from './Tutorial.jsx'
+ import { createAudioManager } from '../game/audio/audioManager.js'
+@@ -199,9 +202,11 @@ function ShellHeader({
+         <button type="button" onClick={onSettings}>
+           Controls
+         </button>
+-        <button type="button" onClick={onWorkshop}>
+-          Theme workshop
+-        </button>
++        {!STATIC_ONLY && (
++          <button type="button" onClick={onWorkshop}>
++            Theme workshop
++          </button>
++        )}
+       </nav>
+       {devMode && <span className="dev-mode-badge">DEV PLAYTEST</span>}
+       <div className="total-score">
+@@ -947,7 +952,7 @@ function PathProtocolApp() {
+   })
+   const [started, setStarted] = useState(false)
+   const [themeChoiceRequired, setThemeChoiceRequired] = useState(
+-    () => window.localStorage.getItem(CAMPAIGN_THEME_KEY) === null,
++    () => !STATIC_ONLY && window.localStorage.getItem(CAMPAIGN_THEME_KEY) === null,
+   )
+   const [publicThemes, setPublicThemes] = useState([
+     {
+@@ -1079,6 +1084,7 @@ function PathProtocolApp() {
+ 
+   useEffect(() => {
+     let cancelled = false
++    if (STATIC_ONLY) return undefined
+     themeApi
+       .list()
+       .then(({ themes }) => {
+@@ -1431,7 +1437,7 @@ function PathProtocolApp() {
+       {screen === 'tutorial' && (
+         <Tutorial onFieldGuide={() => navigate('instructions')} />
+       )}
+-      {screen === 'about' && <About onWorkshop={() => navigate('workshop')} />}
++      {screen === 'about' && <About onWorkshop={STATIC_ONLY ? null : () => navigate('workshop')} />}
+       {screen === 'settings' && (
+         <Settings
+           settings={progress.settings}

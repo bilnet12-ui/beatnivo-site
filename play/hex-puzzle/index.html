@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" data-game="hex-puzzle">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Hex Puzzle – Pure JS (Enhanced)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <style>
+    :root {
+      --bg1: #0b1224;
+      --bg2: #020617;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel2: rgba(0, 0, 0, 0.35);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #e5e7eb;
+      --muted: rgba(229, 231, 235, 0.85);
+      --good: #22c55e;
+      --bad: #ef4444;
+      --accent: #38bdf8;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: radial-gradient(1200px 800px at 50% 0%, #1e293b 0%, var(--bg2) 55%);
+      touch-action: none;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* ===== HUD ===== */
+    #hud {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 10px 14px;
+      border-radius: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      /* ✅ FIX */
+      overflow-x: auto;
+      /* ✅ FIX */
+      max-width: calc(100vw - 16px);
+      z-index: 10;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    #hud::-webkit-scrollbar {
+      display: none;
+    }
+
+
+
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      font-weight: 800;
+      white-space: nowrap;
+      /* ✅ prevents wrapping */
+    }
+
+
+    .pill strong {
+      font-size: 19px;
+      color: #fff;
+      letter-spacing: 0.2px;
+    }
+
+    .target {
+      opacity: 0.95;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    #time {
+      color: #fff;
+    }
+
+    #msg {
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    /* score bump animation */
+    .bump {
+      animation: bump 220ms ease;
+    }
+
+    @keyframes bump {
+      0% {
+        transform: scale(1);
+      }
+
+      55% {
+        transform: scale(1.18);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* ===== Overlay / Popup ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 18px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .popup {
+      width: min(420px, 92vw);
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.96), rgba(2, 6, 23, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+      transform-origin: center;
+      animation: pop 260ms ease;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0.88);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .popup h2 {
+      margin: 6px 0 14px;
+      font-size: 26px;
+      letter-spacing: 0.2px;
+      text-align: center;
+    }
+
+    .popup p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-weight: 650;
+      text-align: center;
+    }
+
+
+    .popup .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 12px 0 18px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 950;
+      font-size: 16px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #061017;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.22);
+    }
+
+    /* space between Next and Play Again buttons */
+    #nextBtn {
+      margin-bottom: 12px;
+    }
+
+    .btn.secondary {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.18);
+    }
+
+    @media (max-width: 420px) {
+      #hud {
+        font-size: 15px;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+
+      .pill strong {
+        font-size: 16px;
+      }
+    }
+
+    body:not(.playing) #hud {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="hud">
+    <div class="pill">Score: <strong id="score">0</strong></div>
+    <div class="pill">⏱ <strong id="time">60</strong>s</div>
+    <div class="pill target">🎯 Target: <strong id="target">500</strong></div>
+    <div id="msg"></div>
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <!-- HOW TO PLAY -->
+  <div id="howOverlay" class="overlay show">
+    <div class="popup">
+      <h2>How to Play</h2>
+      <p>Drag a shape from the tray and drop it on the board. Fill any full line (any colors) to clear it and earn bonus
+        points.</p>
+      <div class="row">
+        <div class="chip">⏱ 60 seconds</div>
+        <div class="chip">🎯 Score 500</div>
+        <div class="chip">✨ Clear lines</div>
+      </div>
+      <button id="startBtn" class="btn">Start Game</button>
+
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultOverlay" class="overlay">
+    <div class="popup">
+      <h2 id="resultTitle">Result</h2>
+      <p id="resultText">...</p>
+
+      <button id="nextBtn" class="btn secondary" style="display:none">
+        Next
+      </button>
+
+      <button id="replayBtn" class="btn">Play Again</button>
+    </div>
+  </div>
+
+
+  <script src="../_sdk/bn-sdk.js"></script>
+<script src="../_sdk/bn-compat.js"></script>
+<script src="../_sdk/bn-synth-audio.js"></script>
+<script data-bn-game="./bn-inline-1.js" type="text/plain"></script>
+</body>
+
+</html>
