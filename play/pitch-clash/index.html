@@ -5,16 +5,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pitch Clash</title>
 <link rel="stylesheet" href="../_sdk/game.css">
+<style>
+body{background:#101D3D}
+.ov{background:radial-gradient(ellipse at center,rgba(16,29,61,.45),rgba(8,14,32,.86))}
+.panel{background:#101D3D;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);width:min(430px,100%)}
+.panel h1{font-size:28px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.panel p{color:#c4cde4}
+.b{background:#FFCA42;color:#101D3D;border-radius:10px;font-weight:700}
+.b:hover{background:#ffd666}
+.b.alt{background:#2459F5;color:#fff}
+.keys{color:#8f9cc0}
+kbd{background:#1d2c57;color:#e7ecfa}
+.seg{display:inline-flex;background:#0a1430;border-radius:10px;padding:3px;margin-top:12px;gap:2px}
+.seg button{appearance:none;border:0;background:none;color:#a9b5d6;font:600 13px system-ui,sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button.on{background:#38D9C5;color:#101D3D}
+.tag{font:700 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#38D9C5;margin-bottom:6px}
+@media (max-height:320px){.seg{margin-top:6px}.seg button{padding:5px 8px;font-size:12px}.tag{display:none}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="ov" id="menu">
   <div class="panel">
+    <div class="tag">Beatnivo Original</div>
     <h1>Pitch Clash</h1>
-    <p>Fast one-on-one football. Two-minute matches, keepers on both lines, first to outscore wins.</p>
-    <div class="row"><button class="b" id="m1">Play vs CPU</button><button class="b alt" id="m2">2 players, 1 keyboard</button></div>
+    <p>One on one, two minutes, a packed stadium. Hold shoot to wind up a harder strike, tap it for a quick poke. The ball comes off the boards, so the sides are fair game.</p>
+    <div class="row"><button class="b" id="m1">Play vs CPU</button><button class="b alt" id="m2">2 players</button></div>
+    <div class="seg" id="diff" role="group" aria-label="CPU difficulty"><button data-d="0">Easy</button><button data-d="1" class="on">Normal</button><button data-d="2">Hard</button></div>
     <div class="keys" id="rec"></div>
-    <div class="keys">Player 1: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, <kbd>Space</kbd> shoot<br>Player 2: <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move, <kbd>Enter</kbd> shoot<br>Against the CPU you can also use the arrow keys.</div>
+    <div class="keys" id="help">Player 1: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> run, <kbd>Space</kbd> shoot<br>Player 2: <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> run, <kbd>Enter</kbd> shoot<br>Against the CPU the arrow keys work too.</div>
   </div>
 </div>
 <div class="ov" id="done" hidden>
