@@ -323,7 +323,7 @@
     const img = el('img');
     img.src = 'img/app-icon.png';
     img.alt = '';
-    brand.append(img, el('span', null, 'Beatnivo'));
+    brand.append(img, el('span', null, 'DJ Mixa'));
     nav.append(brand);
     // 1.15: one clear way back to the song that is open, always in the same place
     if (S.P && S.P.tracks) {
