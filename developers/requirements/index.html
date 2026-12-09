@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Technical requirements | Beatnivo Developers</title>
+<meta name="description" content="Technical requirements for HTML5 games on Beatnivo: packaging, the sandbox, loading, screen, input, sound, saves, performance, content and rights.">
+<link rel="canonical" href="https://beatnivo.com/developers/requirements/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#2459F5">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="Beatnivo Games">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Technical requirements | Beatnivo Developers">
+<meta property="og:description" content="Technical requirements for HTML5 games on Beatnivo: packaging, the sandbox, loading, screen, input, sound, saves, performance, content and rights.">
+<meta property="og:url" content="https://beatnivo.com/developers/requirements/">
+<meta property="og:image" content="https://beatnivo.com/og-default.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/developers/_dev/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/developers/_dev/dev.css">
+<script src="/developers/_dev/dev.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="menubtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="logo" href="/developers/" aria-label="Beatnivo Developers home"><img src="/developers/_dev/logo.png" width="32" height="32" alt=""><span class="logo__name">Beatnivo</span><span class="logo__dev">Developers</span></a>
+  <nav class="top__nav" aria-label="Sections"><a href="/developers/quickstart/">Quickstart</a><a href="/developers/sdk/">SDK reference</a><a href="/developers/requirements/" aria-current="page">Requirements</a><a href="/developers/submit/">Submit a game</a><a href="/developers/faq/">FAQ</a></nav>
+  <div class="top__end"><a class="top__games" href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg><span>Play games</span></a></div>
+</header>
+<div class="shell"><nav class="side" id="side" aria-label="Developer docs"><div class="side__h">Get started</div><a href="/developers/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Overview</a><a href="/developers/quickstart/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3a12 12 0 0 1 12-9 12 12 0 0 1-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/></svg>Quickstart</a><a href="/developers/test-bench/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/><path d="M7 15h10"/></svg>Test bench</a><div class="side__h">SDK</div><a href="/developers/sdk/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg>SDK reference</a><div class="side__h">Publishing</div><a href="/developers/requirements/" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Technical requirements</a><a href="/developers/submit/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Submit a game</a><a href="/developers/faq/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>FAQ</a><div class="side__h">Beatnivo</div><a href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg>Play games</a><a href="/about/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About Beatnivo</a></nav><main class="main" id="main"><article class="doc">
+<p class="eyebrow">Publishing</p>
+<h1>Technical requirements</h1>
+<p class="lead">What every game on Beatnivo has to meet before it goes live. Most of it is what players expect anyway: the game loads fast, works with the controls they have, stays quiet when muted and does not reach outside its frame.</p>
+
+<div class="call call--ok"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><div><span class="call__t">Fast check</span><p>Load your build in the <a href='/developers/test-bench/'>test bench</a>. If it loads, plays, saves and stops its sound when you press Mute and Pause there, you have covered most of this page.</p></div></div>
+
+<h2 id="package">Package</h2>
+<div class="tbl"><table>
+<thead><tr><th>Requirement</th><th>Details</th></tr></thead>
+<tbody>
+<tr><td>One folder</td><td>A folder with <code>index.html</code> at the top level, sent as a ZIP file. We host it at <code>/play/&lt;your-game-id&gt;/</code>.</td></tr>
+<tr><td>Relative paths</td><td>Load every file with a relative path, such as <code>assets/hero.png</code>. Paths that start with <code>/</code> point at Beatnivo, not your game.</td></tr>
+<tr><td>Self-contained</td><td>Include every script, font, image, sound and data file. No CDNs, web fonts from other sites, external analytics, trackers or ad scripts.</td></tr>
+<tr><td>Size</td><td>Aim for under 20 MB for everything the first screen needs. The whole build may be up to 100 MB, with no single file larger than 50 MB.</td></tr>
+<tr><td>File names</td><td>Lower case without spaces is safest. Names are case-sensitive on our servers.</td></tr>
+<tr><td>No build step on our side</td><td>Send the exported, ready-to-run build, not source code that needs compiling.</td></tr>
+<tr><td>Licenses</td><td>A <code>LICENSE</code> or <code>CREDITS</code> file listing your own license and every third-party asset with its author and license.</td></tr>
+</tbody></table></div>
+
+<h2 id="sandbox">The sandbox</h2>
+<p>Every game runs in an <code>&lt;iframe&gt;</code> with <code>sandbox="allow-scripts allow-pointer-lock"</code> and <code>allow="autoplay; gamepad"</code>. That keeps players safe: a game cannot read Beatnivo's pages, storage or cookies, or other games' saves. It also means some browser features behave differently than on a normal web page.</p>
+<div class="split">
+  <div class="panel">
+    <h3>Works</h3>
+    <ul class="checks">
+      <li>JavaScript, WebAssembly, Canvas 2D, WebGL and WebGL 2</li>
+      <li>Web Audio and <code>&lt;audio&gt;</code>, after a click or key press</li>
+      <li>Keyboard, mouse, touch, pointer lock and gamepads</li>
+      <li>Loading your own files with <code>fetch</code>, XHR, images and media</li>
+      <li>Saves through <code>BN.save</code>, or <code>localStorage</code> with the compatibility layer</li>
+      <li>Full screen, through the game page's button</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>Does not work</h3>
+    <ul class="checks checks--no">
+      <li><code>localStorage</code>, <code>IndexedDB</code> and cookies, without the compatibility layer</li>
+      <li><code>alert()</code>, <code>confirm()</code> and <code>prompt()</code></li>
+      <li>Pop-ups, new tabs and links that leave the game</li>
+      <li>Form submission, downloads and service workers</li>
+      <li><code>requestFullscreen()</code> on your own elements</li>
+      <li><code>SharedArrayBuffer</code> and threads that need cross-origin isolation</li>
+    </ul>
+  </div>
+</div>
+<div class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><span class="call__t">Using images in WebGL</span><p>Inside the sandbox every file counts as coming from another origin. Set <code>crossOrigin = 'anonymous'</code> on images and video you upload to WebGL textures. Our servers send the headers that allow it, and the compatibility layer does it for you.</p></div></div>
+
+<h2 id="loading">Loading</h2>
+<ul>
+<li>Call <code>BN.loaded()</code>, or <code>BN.loadingProgress(1)</code>, as soon as the game can be played. <strong>After 20 seconds without it, the player sees a loading error.</strong></li>
+<li>Report progress with <code>BN.loadingProgress(p)</code> if loading takes more than a second or two.</li>
+<li>Load the rest in the background after the first screen, such as later levels and music.</li>
+<li>Show your own title or menu screen right away. Do not autoplay a long intro.</li>
+</ul>
+
+<h2 id="display">Screen and layout</h2>
+<ul>
+<li>Fill the whole frame and follow <code>resize</code>. The frame is usually 16:9 on desktop, changes in theater mode and full screen, and can be any shape on phones.</li>
+<li>Never show page scrollbars. Set <code>overflow: hidden</code> on <code>html</code> and <code>body</code>.</li>
+<li>Keep text readable at 1280 &times; 720 and larger. Respect <code>devicePixelRatio</code>, but cap it at 2 for performance.</li>
+<li>Do not add your own full-screen button. The game page has one.</li>
+<li>If your game is designed for portrait screens, say so in the manifest.</li>
+</ul>
+
+<h2 id="input">Input</h2>
+<ul>
+<li>Desktop games must be fully playable with a keyboard, a mouse, or both. List every control in the manifest; we show them on the game page.</li>
+<li>Prevent the browser defaults for keys you use, such as arrows and space. The SDK does this for arrows and space already.</li>
+<li>The frame might not have focus when your game starts. Use <code>BN.focus(element)</code>, or let the first click focus the game.</li>
+<li>Do not use <code>Escape</code> as a key. The browser uses it to leave full screen.</li>
+<li><strong>Mobile:</strong> if you mark your game as mobile-ready, it must be fully playable with touch, in both orientations or with a clear message to rotate. Games that are not mobile-ready are labeled as desktop games, and phone players are offered a similar game that works on their device.</li>
+<li>Two players on one keyboard: use keys far apart, such as <code>WASD</code> and the arrow keys, and avoid combinations that some keyboards cannot register together.</li>
+</ul>
+
+<h2 id="audio">Sound</h2>
+<ul>
+<li>Start sound only after the first click, tap or key press. Browsers block audio before that.</li>
+<li>Follow <code>BN.muted</code> and <code>BN.onMute</code>. When the player mutes, every sound stops, music included.</li>
+<li>Stop sound and the game loop on <code>BN.onPause</code>, for example when the tab is hidden.</li>
+<li>Keep music at a moderate volume and avoid sudden loud sounds.</li>
+</ul>
+
+<h2 id="saves">Saves and scores</h2>
+<ul>
+<li>Save progress with <code>BN.save</code> so it survives a reload. We check this in review.</li>
+<li>Keep the save small: under 2 MB of JSON for all keys together.</li>
+<li>Report finished runs with <code>BN.score</code> if your game has a score, time or win count.</li>
+<li>Never store personal data such as names, e-mail addresses or locations.</li>
+</ul>
+
+<h2 id="performance">Performance and stability</h2>
+<ul>
+<li>Run smoothly, ideally at 60 frames per second, on a five-year-old laptop and a mid-range phone if mobile-ready.</li>
+<li>No errors in the browser console during normal play.</li>
+<li>No memory growth over a 30-minute session.</li>
+<li>Pause when hidden, so the game does not burn battery in a background tab.</li>
+<li>Test in Chrome, Firefox and Safari, or tell us which browsers you have tested.</li>
+</ul>
+
+<h2 id="content">Content and rights</h2>
+<ul>
+<li>You own, or have a license for, every part of the game: code, art, models, music, sound and fonts. Open source assets must allow redistribution, and their license terms must be followed, including attribution.</li>
+<li>The game must suit a general audience. No sexual content, graphic gore, hate, harassment, real-money gambling, or content that encourages self-harm or dangerous acts.</li>
+<li>No in-game purchases, external links, links to app stores, or your own ads.</li>
+<li>No collection of personal data, chat between players, or user-generated content that others can see, unless we have reviewed and agreed to it first.</li>
+<li>Do not copy other games' names, characters, art or levels. Games inspired by a genre are welcome.</li>
+<li>A small, unobtrusive logo or credit for your studio on the title screen is fine.</li>
+</ul>
+
+<h2 id="rounds">Rounds and future ad breaks</h2>
+<ul>
+<li>Call <code>BN.gameplayStart()</code> and <code>BN.gameplayStop()</code> around real play.</li>
+<li>If you add <code>BN.commercialBreak</code>, call it only at natural pauses, such as before a new round, and always wait for its callback.</li>
+<li>Do not offer rewarded features while <code>BN.rewardedBreak</code> returns <code>false</code>, which it always does while ads are off.</li>
+</ul>
+
+<h2 id="checklist">Final checklist</h2>
+<ul class="checks">
+<li><code>index.html</code> at the top of the ZIP, all paths relative</li>
+<li>The SDK is included and <code>BN.loaded()</code> fires within 20 seconds</li>
+<li>No requests to other websites</li>
+<li>Saves with <code>BN.save</code>, and they survive a reload</li>
+<li>Sound follows Mute and Pause in the test bench</li>
+<li>Playable with keyboard and mouse; with touch too if mobile-ready</li>
+<li>No console errors and no scrollbars</li>
+<li>Credits and licenses for every asset are in the build</li>
+</ul>
+<nav class="pager" aria-label="Next and previous"><a href="/developers/sdk/"><small>Previous</small>SDK reference</a><a class="nx" href="/developers/submit/"><small>Next</small>Submit a game</a></nav>
+</article></main><aside class="toc" id="toc" hidden><p class="toc__h">On this page</p></aside></div>
+<footer class="foot"><span>Beatnivo Developers. Docs for SDK v2.</span><nav aria-label="Footer"><a href="/">Games</a><a href="/about/">About</a><a href="/licenses/">Licenses</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
+</body>
+</html>

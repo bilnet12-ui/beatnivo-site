@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quickstart | Beatnivo Developers</title>
+<meta name="description" content="Add the Beatnivo SDK to your HTML5 game: loading, rounds, levels, saves, scores, mute, pause and ad breaks, with code examples.">
+<link rel="canonical" href="https://beatnivo.com/developers/quickstart/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#2459F5">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="Beatnivo Games">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quickstart | Beatnivo Developers">
+<meta property="og:description" content="Add the Beatnivo SDK to your HTML5 game: loading, rounds, levels, saves, scores, mute, pause and ad breaks, with code examples.">
+<meta property="og:url" content="https://beatnivo.com/developers/quickstart/">
+<meta property="og:image" content="https://beatnivo.com/og-default.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/developers/_dev/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/developers/_dev/dev.css">
+<script src="/developers/_dev/dev.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="menubtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="logo" href="/developers/" aria-label="Beatnivo Developers home"><img src="/developers/_dev/logo.png" width="32" height="32" alt=""><span class="logo__name">Beatnivo</span><span class="logo__dev">Developers</span></a>
+  <nav class="top__nav" aria-label="Sections"><a href="/developers/quickstart/" aria-current="page">Quickstart</a><a href="/developers/sdk/">SDK reference</a><a href="/developers/requirements/">Requirements</a><a href="/developers/submit/">Submit a game</a><a href="/developers/faq/">FAQ</a></nav>
+  <div class="top__end"><a class="top__games" href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg><span>Play games</span></a></div>
+</header>
+<div class="shell"><nav class="side" id="side" aria-label="Developer docs"><div class="side__h">Get started</div><a href="/developers/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Overview</a><a href="/developers/quickstart/" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3a12 12 0 0 1 12-9 12 12 0 0 1-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/></svg>Quickstart</a><a href="/developers/test-bench/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/><path d="M7 15h10"/></svg>Test bench</a><div class="side__h">SDK</div><a href="/developers/sdk/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg>SDK reference</a><div class="side__h">Publishing</div><a href="/developers/requirements/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Technical requirements</a><a href="/developers/submit/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Submit a game</a><a href="/developers/faq/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>FAQ</a><div class="side__h">Beatnivo</div><a href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg>Play games</a><a href="/about/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About Beatnivo</a></nav><main class="main" id="main"><article class="doc">
+<p class="eyebrow">Get started</p>
+<h1>Quickstart</h1>
+<p class="lead">Take a web game from an empty folder to one that loads, plays rounds, saves progress and reports scores on Beatnivo. It takes about ten minutes, and you can follow along with the starter template.</p>
+
+<div class="btns">
+  <a class="btn" href="/developers/_dev/beatnivo-starter.zip" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>Download the starter template</a>
+  <a class="btn btn--ghost" href="/developers/test-bench/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/><path d="M7 15h10"/></svg>Open the test bench</a>
+</div>
+<p class="muted small-note">The template is the Note Drop demo game: an <code>index.html</code>, a <code>game.js</code> that uses the main SDK calls, and a copy of <code>bn-sdk.js</code>. MIT licensed, so you can build on it freely.</p>
+
+<h2 id="folder">1. Set up your folder</h2>
+<p>A Beatnivo game is a folder of static files with an <code>index.html</code> at the top. Everything the game needs lives inside the folder, and every path is relative.</p>
+<pre data-lang="text"><code>my-game/
+  index.html        the page Beatnivo loads in the game frame
+  game.js           your code (any number of files and folders)
+  assets/           images, sound, fonts, data
+  bn-sdk.js         a local copy of the SDK, for testing on your own machine
+  LICENSE.txt       your license, plus licenses for any third-party assets</code></pre>
+<div class="call call--tip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><div><span class="call__t">Using an engine?</span><p>Export a web build as usual and add the SDK script tag to the exported <code>index.html</code>. The <a href='/developers/faq/#engines'>FAQ</a> has notes for Unity, Godot, Phaser and others.</p></div></div>
+
+<h2 id="include">2. Include the SDK</h2>
+<p>Add the SDK before your own scripts, and set <code>data-game</code> on the <code>&lt;html&gt;</code> element to your game's id: lower case, numbers and dashes.</p>
+<pre data-lang="html" data-file="index.html"><code>&lt;!doctype html&gt;
+&lt;html lang="en" data-game="my-game"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+  &lt;title&gt;My Game&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;canvas id="game"&gt;&lt;/canvas&gt;
+
+  &lt;!-- On Beatnivo your game lives at /play/my-game/, so the SDK is one folder up --&gt;
+  &lt;script src="../_sdk/bn-sdk.js"&gt;&lt;/script&gt;
+  &lt;script src="game.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>While you build on your own machine, point the tag at your local copy, <code>bn-sdk.js</code>. When we publish the game we point it at the shared copy, so you always get the latest SDK. Outside Beatnivo the SDK runs in <em>standalone mode</em>: saves go to <code>localStorage</code>, and the platform calls do nothing.</p>
+
+<h2 id="loading">3. Report loading and say when you're ready</h2>
+<p>Beatnivo shows a loading indicator until your game calls <code>BN.loaded()</code>. If that has not happened after <strong>20 seconds</strong>, the player sees an error, so this is the one call every game needs.</p>
+<pre data-lang="js" data-file="game.js"><code>var assets = ['player.png', 'tiles.png', 'music.mp3'];
+var done = 0;
+
+assets.forEach(function (file) {
+  loadAsset(file).then(function () {
+    done++;
+    BN.loadingProgress(done / assets.length);  // 0 to 1, shown as a percentage
+    if (done === assets.length) start();
+  });
+});
+
+function start() {
+  // BN.ready waits until saved data and the mute setting have arrived
+  BN.ready(function () {
+    bestScore = BN.load('best', 0);
+    showTitleScreen();
+    BN.loaded();                               // the game is playable
+  });
+}</code></pre>
+<div class="call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><p><code>BN.loadingProgress(1)</code> also counts as loaded, so a game that reports progress all the way to 1 does not have to call <code>BN.loaded()</code> as well. Calling both is harmless.</p></div></div>
+
+<h2 id="rounds">4. Mark rounds, levels and highlights</h2>
+<p>Tell the platform when real play is happening. This is how Beatnivo knows when it is safe to interrupt, and what the anonymous statistics measure.</p>
+<pre data-lang="js" data-file="game.js"><code>function startRound() {
+  BN.gameplayStart();
+  BN.levelStart(level);
+}
+
+function finishLevel() {
+  BN.levelComplete(level);
+  level++;
+  BN.levelStart(level);
+}
+
+function gameOver() {
+  BN.gameplayStop();
+  BN.score(score, 'Score', true);   // true: higher is better
+  if (score &gt; bestScore) {
+    bestScore = score;
+    BN.save('best', bestScore);
+    BN.happyTime();                 // a new record is a highlight
+  }
+}</code></pre>
+<p>For a racing or puzzle game where lower is better, pass <code>false</code>: <code>BN.score(seconds, 'Best time', false)</code>.</p>
+
+<h2 id="saves">5. Save progress</h2>
+<p>Games run in a sandbox without their own storage, so <code>localStorage</code> and cookies are not available. Save through the SDK instead. Values can be anything JSON can hold, up to about 2 MB per game.</p>
+<pre data-lang="js" data-file="game.js"><code>BN.save('progress', { level: 4, coins: 120, unlocked: ['red', 'blue'] });
+
+var progress = BN.load('progress', { level: 1, coins: 0, unlocked: [] });</code></pre>
+<div class="call call--tip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><div><span class="call__t">Porting a game that already uses localStorage?</span><p>Add the <a href='/developers/sdk/#compat'>compatibility layer</a>. It gives the game a working <code>localStorage</code> that is saved through the SDK, without changing your code.</p></div></div>
+
+<h2 id="sound">6. Follow mute and pause</h2>
+<p>Players can mute every game from the game page, and the platform pauses your game when the tab is hidden. Sound must stop in both cases.</p>
+<pre data-lang="js" data-file="game.js"><code>BN.onMute(function (muted) {
+  music.volume = muted ? 0 : 0.6;
+});
+
+BN.onPause(function (paused) {
+  if (paused) pauseGameLoop(); else resumeGameLoop();
+});
+
+// Start audio only after the first click or key press
+canvas.addEventListener('pointerdown', function () { if (!BN.muted) music.play(); }, { once: true });</code></pre>
+
+<h2 id="breaks">7. Add a break between rounds</h2>
+<p>Beatnivo does not show ads today, and every ad call finishes at once. Adding the calls now means your game is ready if that ever changes, with no new build. Only call them at natural pauses, never during play.</p>
+<pre data-lang="js" data-file="game.js"><code>function onPlayAgainClicked() {
+  BN.commercialBreak(function () {
+    startRound();                   // always called: right away while ads are off
+  });
+}</code></pre>
+
+<h2 id="test">8. Test it in the Beatnivo sandbox</h2>
+<p>Serve your folder with any local web server and open the <a href="/developers/test-bench/">test bench</a>. It loads your game in the same sandboxed frame our game pages use, logs every SDK message and ticks off an integration checklist.</p>
+<pre data-lang="bash"><code># from inside my-game/, any static server works
+npx serve .
+# or
+python3 -m http.server 8080</code></pre>
+<p>Then paste <code>http://localhost:8080/</code> into the test bench. If your browser blocks local addresses from a website, upload the build anywhere with HTTPS, such as GitHub Pages, and use that address instead.</p>
+
+<h2 id="next">9. Next steps</h2>
+<ul>
+  <li>Check the <a href="/developers/requirements/">technical requirements</a>, especially file size, input and content.</li>
+  <li>Read the <a href="/developers/sdk/">SDK reference</a> for helpers such as the fixed-size canvas, keyboard state and touch buttons.</li>
+  <li>When your game is ready, <a href="/developers/submit/">prepare a submission</a>.</li>
+</ul>
+<nav class="pager" aria-label="Next and previous"><a href="/developers/"><small>Previous</small>Overview</a><a class="nx" href="/developers/sdk/"><small>Next</small>SDK reference</a></nav>
+</article></main><aside class="toc" id="toc" hidden><p class="toc__h">On this page</p></aside></div>
+<footer class="foot"><span>Beatnivo Developers. Docs for SDK v2.</span><nav aria-label="Footer"><a href="/">Games</a><a href="/about/">About</a><a href="/licenses/">Licenses</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
+</body>
+</html>
