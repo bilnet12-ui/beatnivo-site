@@ -1,4 +1,4 @@
-window.BN_ICONS="/assets/icons.72c40c49d1.svg";
+window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.json?v=2890a2e7f5";
 /* Shared between the Node build and the browser. Plain ES5, no dependencies. */
 (function (root) {
   'use strict';
@@ -35,7 +35,8 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";
   function cardHTML(g, opts) {
     opts = opts || {};
     var id = esc(g.id);
-    var img = '<img src="/media/' + id + '/thumb.webp" srcset="/media/' + id + '/thumb-sm.webp 400w, /media/' + id + '/thumb.webp 640w" sizes="(max-width: 560px) 50vw, 280px" width="640" height="360"' +
+    var v = g.mv ? '?v=' + esc(g.mv) : '';
+    var img = '<img src="/media/' + id + '/thumb.webp' + v + '" srcset="/media/' + id + '/thumb-sm.webp' + v + ' 400w, /media/' + id + '/thumb.webp' + v + ' 640w" sizes="(max-width: 560px) 50vw, 280px" width="640" height="360"' +
       (opts.eager ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" alt="">';
     var meta = esc(g.catName || '');
     var mp = mpText(g);
@@ -375,7 +376,7 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";
         opts.push({ href: '/category/' + slug + '/' }); i++;
       });
       games.forEach(function (g) {
-        html += '<div class="opt" role="option" id="opt' + i + '" data-href="/game/' + g.id + '/"><img src="/media/' + g.id + '/thumb-sm.webp" alt="" width="64" height="36"><span><b>' + hl(g.title, q) + '</b><small>' + S.esc(g.catName) + (g.mobile ? '' : ' · Desktop') + '</small></span></div>';
+        html += '<div class="opt" role="option" id="opt' + i + '" data-href="/game/' + g.id + '/"><img src="/media/' + g.id + '/thumb-sm.webp' + (g.mv ? '?v=' + g.mv : '') + '" alt="" width="64" height="36"><span><b>' + hl(g.title, q) + '</b><small>' + S.esc(g.catName) + (g.mobile ? '' : ' · Desktop') + '</small></span></div>';
         opts.push({ href: '/game/' + g.id + '/' }); i++;
       });
       if (!opts.length) html = '<div class="suggest__empty">No games match “' + S.esc(q) + '”. Press Enter to see suggestions.</div>';
@@ -498,7 +499,7 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";
   }
   syncFavButtons();
   bindVideos();
-  fetch('/data/catalog.json', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (data) {
+  fetch(window.BN_CATALOG || '/data/catalog.json', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (data) {
     if (!data.popular) { boot(data); return; }
     fetch('/data/stats.json', { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       .then(function (stats) { BNApp.stats = stats; boot(data); });
