@@ -86,7 +86,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:5px;backgr
 .zone h3{margin:0 0 2px;font-size:14.5px;font-weight:900;display:flex;justify-content:space-between;gap:6px}
 .zone h3 span{font-size:12px;color:var(--soft);font-weight:700}
 .zone .zl{font-size:12px;color:var(--soft);margin:0 0 8px;font-weight:600}
-.fishes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.fishes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .fc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;background:#0b1530;min-width:0}
 .fc canvas{width:44px;height:28px}
 .fc span{font-size:10px;font-weight:700;text-align:center;line-height:1.15;color:var(--ink);overflow:hidden;text-overflow:ellipsis;max-width:100%}

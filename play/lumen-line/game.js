@@ -29,30 +29,45 @@ const SPECIES = [
   { id: 'mintfin', name: 'Mintfin', z: 0, shape: 'fish', col: '#38D9C5', fin: '#1E9E8E', v: 4, d: [3, 62], w: 7, s: 10 },
   { id: 'sunperch', name: 'Sun Perch', z: 0, shape: 'fish', col: '#FFCA42', fin: '#FF9F2E', v: 6, d: [10, 70], w: 5, s: 12, stripes: '#E39A1A' },
   { id: 'puffer', name: 'Pebble Puffer', z: 0, shape: 'puffer', col: '#FF9E7F', fin: '#FF795F', v: 9, d: [18, 80], w: 3, s: 11 },
+  { id: 'goby', name: 'Bubble Goby', z: 0, shape: 'fish', col: '#A6F0E4', fin: '#5FC9B8', v: 3, d: [2, 50], w: 8, s: 8 },
+  { id: 'sandsnout', name: 'Sandsnout', z: 0, shape: 'eel', col: '#E8C27A', fin: '#C99A4A', v: 5, d: [5, 65], w: 4, s: 10 },
+  { id: 'rippleray', name: 'Ripple Ray', z: 0, shape: 'ray', col: '#7FB8FF', fin: '#4F8BE0', v: 7, d: [12, 70], w: 3, s: 12 },
   { id: 'crown', name: 'Crown Snapper', z: 0, shape: 'fish', col: '#FF795F', fin: '#FFCA42', v: 40, d: [25, 75], w: 0.45, s: 19, trophy: true },
 
   { id: 'ribbon', name: 'Ribbon Eel', z: 1, shape: 'eel', col: '#FF9F2E', fin: '#FFCA42', v: 14, d: [48, 150], w: 6, s: 14 },
   { id: 'cbass', name: 'Coral Bass', z: 1, shape: 'fish', col: '#FF7F8F', fin: '#E0506A', v: 18, d: [55, 165], w: 6, s: 13, stripes: '#E0506A' },
   { id: 'squidlet', name: 'Glass Squidlet', z: 1, shape: 'squid', col: '#CFEFFF', fin: '#8FC8F0', v: 24, d: [75, 175], w: 4, s: 12, glow: '#BFE9FF' },
   { id: 'lray', name: 'Lantern Ray', z: 1, shape: 'ray', col: '#2DB8A8', fin: '#38D9C5', v: 30, d: [95, 185], w: 3, s: 16, glow: '#38D9C5' },
+  { id: 'kelpwrasse', name: 'Kelp Wrasse', z: 1, shape: 'fish', col: '#7BD66A', fin: '#38D9C5', v: 16, d: [50, 140], w: 6, s: 12, stripes: '#4FB44A' },
+  { id: 'tidepuffer', name: 'Tide Puffer', z: 1, shape: 'puffer', col: '#FFCA42', fin: '#FF9F2E', v: 21, d: [60, 160], w: 4, s: 12 },
+  { id: 'dusksquid', name: 'Dusk Squid', z: 1, shape: 'squid', col: '#B48CFF', fin: '#8A62E0', v: 27, d: [90, 180], w: 3, s: 13, glow: '#C8B5FF' },
   { id: 'sovereign', name: 'Reef Sovereign', z: 1, shape: 'fish', col: '#2459F5', fin: '#FFCA42', v: 120, d: [100, 165], w: 0.4, s: 24, trophy: true, stripes: '#FFCA42' },
 
   { id: 'hatchet', name: 'Hatchet Gleam', z: 2, shape: 'fish', col: '#C9D6F5', fin: '#8B9CCB', v: 45, d: [158, 300], w: 6, s: 12, glow: '#BFE9FF', tall: true },
   { id: 'velvet', name: 'Velvet Cod', z: 2, shape: 'fish', col: '#6C59D9', fin: '#4A3BB0', v: 60, d: [168, 320], w: 5, s: 15, glow: '#9C8CFF' },
   { id: 'viper', name: 'Neon Viperfish', z: 2, shape: 'fish', col: '#1E3A7A', fin: '#38D9C5', v: 75, d: [195, 335], w: 4, s: 15, glow: '#38D9C5', teeth: true, long: true },
   { id: 'bloomfin', name: 'Bloomfin', z: 2, shape: 'fish', col: '#FF6FAE', fin: '#FFCA42', v: 90, d: [215, 340], w: 3, s: 13, glow: '#FF9FD0' },
+  { id: 'gloomskate', name: 'Gloomskate', z: 2, shape: 'ray', col: '#3B4A8C', fin: '#9C8CFF', v: 52, d: [165, 320], w: 5, s: 17, glow: '#9C8CFF' },
+  { id: 'inkling', name: 'Inkling', z: 2, shape: 'squid', col: '#2A2F60', fin: '#FF795F', v: 68, d: [180, 330], w: 4, s: 12, glow: '#FF795F' },
+  { id: 'spinebelly', name: 'Spinebelly', z: 2, shape: 'puffer', col: '#5B6FB0', fin: '#38D9C5', v: 82, d: [200, 340], w: 3, s: 13, glow: '#38D9C5' },
   { id: 'leviathan', name: 'Drift Leviathan', z: 2, shape: 'eel', col: '#2459F5', fin: '#38D9C5', v: 350, d: [235, 320], w: 0.35, s: 30, trophy: true, glow: '#38D9C5' },
 
   { id: 'angler', name: 'Lumen Angler', z: 3, shape: 'angler', col: '#3A2F6B', fin: '#5B4BA8', v: 140, d: [318, 500], w: 6, s: 15, glow: '#FFCA42' },
   { id: 'dragonet', name: 'Starlit Dragonet', z: 3, shape: 'eel', col: '#1B2B66', fin: '#FFCA42', v: 170, d: [328, 520], w: 5, s: 16, glow: '#FFCA42' },
   { id: 'octo', name: 'Pearl Octo', z: 3, shape: 'squid', col: '#F1E6FF', fin: '#C8B5F0', v: 210, d: [360, 540], w: 4, s: 15, glow: '#F1E6FF' },
   { id: 'comet', name: 'Comet Eel', z: 3, shape: 'eel', col: '#FF795F', fin: '#FFCA42', v: 260, d: [400, 545], w: 3, s: 17, glow: '#FF795F' },
+  { id: 'bristle', name: 'Bristlemouth', z: 3, shape: 'fish', col: '#24305E', fin: '#38D9C5', v: 155, d: [320, 520], w: 6, s: 13, glow: '#38D9C5', teeth: true, long: true },
+  { id: 'ghostnaut', name: 'Ghost Nautilus', z: 3, shape: 'nautilus', col: '#DDE6FF', fin: '#9C8CFF', v: 190, d: [340, 530], w: 4, s: 13, glow: '#DDE6FF' },
+  { id: 'abysspuff', name: 'Abyss Puffer', z: 3, shape: 'puffer', col: '#3A2F6B', fin: '#FFCA42', v: 230, d: [380, 540], w: 3, s: 14, glow: '#FFCA42' },
   { id: 'glowmaw', name: 'Glowmaw', z: 3, shape: 'angler', col: '#2A1E5C', fin: '#38D9C5', v: 900, d: [420, 520], w: 0.3, s: 28, trophy: true, glow: '#38D9C5' },
 
   { id: 'obsidian', name: 'Obsidian Grouper', z: 4, shape: 'fish', col: '#2E3450', fin: '#38D9C5', v: 380, d: [518, 800], w: 6, s: 17, glow: '#38D9C5', stripes: '#38D9C5' },
   { id: 'ember', name: 'Ember Squid', z: 4, shape: 'squid', col: '#FF795F', fin: '#FFCA42', v: 460, d: [540, 800], w: 5, s: 16, glow: '#FF795F' },
   { id: 'nautilus', name: 'Crystal Nautilus', z: 4, shape: 'nautilus', col: '#BFF5EE', fin: '#38D9C5', v: 560, d: [580, 800], w: 4, s: 14, glow: '#BFF5EE' },
   { id: 'voidray', name: 'Void Ray', z: 4, shape: 'ray', col: '#1A1446', fin: '#2459F5', v: 700, d: [640, 800], w: 3, s: 22, glow: '#5B8CFF' },
+  { id: 'magmaeel', name: 'Magma Eel', z: 4, shape: 'eel', col: '#3A1A14', fin: '#FF795F', v: 420, d: [525, 800], w: 5, s: 19, glow: '#FF795F' },
+  { id: 'trenchang', name: 'Trench Angler', z: 4, shape: 'angler', col: '#141A33', fin: '#FF795F', v: 520, d: [560, 800], w: 4, s: 17, glow: '#FF795F' },
+  { id: 'prismpuff', name: 'Prism Puffer', z: 4, shape: 'puffer', col: '#BFF5EE', fin: '#2459F5', v: 620, d: [600, 800], w: 3, s: 15, glow: '#BFF5EE' },
   { id: 'monarch', name: 'Pale Monarch', z: 4, shape: 'fish', col: '#F4F6FB', fin: '#FFCA42', v: 2500, d: [700, 800], w: 0.3, s: 34, trophy: true, glow: '#FFCA42', stripes: '#FFCA42' }
 ];
 const SP = {}; SPECIES.forEach((s) => { SP[s.id] = s; });
@@ -139,7 +154,7 @@ function spawnWorld(maxM) {
   const end = (maxM + 6) * M;
   while (y < end) {
     const m = y / M;
-    const n = rnd() < 0.3 ? 2 : 1;
+    const n = rnd() < 0.45 ? 2 : 1;
     for (let k = 0; k < n; k++) {
       const pool = SPECIES.filter((s) => m >= s.d[0] && m <= s.d[1]);
       let tot = 0; pool.forEach((s) => { tot += s.w; });
@@ -456,7 +471,7 @@ function drawIcon(c, s, known) {
   g.clearRect(0, 0, c.width, c.height);
   const k = c.height / 30;
   const span = s.shape === 'eel' ? 2.6 : s.shape === 'ray' ? 2.8 : s.shape === 'angler' ? 2.6 : 2.7;
-  const sc = Math.min((c.width * 0.86) / (s.s * span), (c.height * 0.8) / (s.s * (s.shape === 'ray' ? 2.2 : 1.7)));
+  const sc = Math.min((c.width * 0.86) / (s.s * span), (c.height * 0.8) / (s.s * (s.shape === 'ray' ? 1.2 : 1.7)));
   const sp = known ? s : Object.assign({}, s, { col: '#26386d', fin: '#1d2c58', stripes: null, trophy: false, glow: '#26386d' });
   drawCreature(g, sp, c.width / 2 + (s.shape === 'fish' ? s.s * sc * 0.15 : 0), c.height / 2 + (s.shape === 'angler' ? 3 * k : 0), 1, 0.3, sc / 1, false);
 }
