@@ -30,13 +30,39 @@ const MOVES = {
   kick:  { s: 9, a: 4, r: 16, dmg: 11, kb: [560, -240], box: [18, -66, 62, 30], pose: 'kick', wind: 'chamber', hs: 7 },
   airp:  { s: 4, a: 5, r: 9, dmg: 6, kb: [260, -160], box: [10, -92, 48, 32], pose: 'cross', wind: 'pull', hs: 4, air: true },
   dive:  { s: 5, a: 22, r: 10, dmg: 9, kb: [380, -220], box: [6, -46, 48, 44], pose: 'dive', wind: 'chamber', hs: 6, air: true },
-  staff: { s: 6, a: 5, r: 12, dmg: 10, kb: [470, -230], box: [4, -116, 100, 76], pose: 'staff', wind: 'staffUp', hs: 7 },
-  shoot: { s: 5, a: 1, r: 12, dmg: 0, pose: 'shoot', wind: 'pull', proj: 'bolt' },
+  staff: { s: 6, a: 5, r: 12, dmg: 10, kb: [470, -230], box: [4, -116, 100, 76], pose: 'staff', wind: 'staffUp', hs: 7, wpn: 1 },
+  sword: { s: 4, a: 4, r: 9, dmg: 12, kb: [430, -210], box: [4, -112, 88, 66], pose: 'staff', wind: 'staffUp', hs: 7, wpn: 1 },
+  hammer: { s: 15, a: 5, r: 20, dmg: 19, kb: [780, -440], box: [-6, -140, 104, 142], pose: 'slam', wind: 'staffUp', hs: 12, wpn: 1 },
+  toss:  { s: 6, a: 1, r: 12, dmg: 0, pose: 'cross', wind: 'pullBig', proj: 'weapon', wpn: 1 },
+  beamS: { s: 18, a: 1, r: 18, dmg: 0, pose: 'shoot', wind: 'shoot', proj: 'weapon', wpn: 1 },
+  shoot: { s: 5, a: 1, r: 12, dmg: 0, pose: 'shoot', wind: 'pull', proj: 'weapon', wpn: 1 },
   dash:  { s: 8, a: 14, r: 16, dmg: 16, kb: [660, -300], box: [-10, -104, 70, 84], pose: 'dashS', wind: 'crouch', hs: 9, sp: 1 },
   rise:  { s: 5, a: 16, r: 18, dmg: 17, kb: [220, -920], box: [-4, -144, 56, 116], pose: 'upper', wind: 'crouch', hs: 9, sp: 1 },
   wave:  { s: 12, a: 1, r: 20, dmg: 0, pose: 'slam', wind: 'staffUp', proj: 'wave', sp: 1 },
   flare: { s: 10, a: 1, r: 18, dmg: 0, pose: 'shoot', wind: 'pullBig', proj: 'flare', sp: 1 }
 };
+/* Weapons come from prize boxes. Tier: 0 common, 1 rare, 2 epic, 3 legendary. */
+const WEAPONS = {
+  staff:     { name: 'Staff', tier: 0, uses: 10, move: 'staff', reach: 105 },
+  blaster:   { name: 'Blaster', tier: 0, uses: 7, move: 'shoot', proj: 'bolt', range: 700 },
+  sword:     { name: 'Sword', tier: 1, uses: 9, move: 'sword', reach: 95 },
+  boomerang: { name: 'Boomerang', tier: 1, uses: 5, move: 'toss', proj: 'boomer', range: 560 },
+  hammer:    { name: 'Hammer', tier: 2, uses: 5, move: 'hammer', reach: 100 },
+  bomb:      { name: 'Bombs', tier: 2, uses: 3, move: 'toss', proj: 'bomb', range: 460 },
+  beam:      { name: 'Beam Cannon', tier: 3, uses: 2, move: 'beamS', proj: 'beam', range: 1200 }
+};
+const TIERS = [
+  { name: 'COMMON', color: '#38D9C5', w: 44 },
+  { name: 'RARE', color: '#5C86FF', w: 30 },
+  { name: 'EPIC', color: '#FF795F', w: 19 },
+  { name: 'LEGENDARY', color: '#FFCA42', w: 7 }
+];
+function rollWeapon() {
+  let r = Math.random() * TIERS.reduce((a, t) => a + t.w, 0), tier = 0;
+  for (let i = 0; i < TIERS.length; i++) { r -= TIERS[i].w; if (r <= 0) { tier = i; break; } }
+  const list = Object.keys(WEAPONS).filter((k) => WEAPONS[k].tier === tier);
+  return pick(list);
+}
 /* Poses: absolute segment angles, 0 = straight down, PI/2 = forward, PI = up. */
 const P = {
   idle:    { lean: 0.12, aF1: 0.9, aF2: 2.6, aB1: 0.5, aB2: 2.3, lF1: 0.35, lF2: 0.05, lB1: -0.3, lB2: -0.05 },
@@ -70,10 +96,11 @@ const canvas = $('stage');
 const stage = BN.stage(canvas, W, H);
 const g = stage.ctx;
 const params = BN.params;
+const ARM = (params.get('arm') || '').split(',').filter(Boolean);
 const CLEAN = !!params.get('clean'), AUTOPLAY = !!params.get('autoplay'), COVER = !!params.get('cover');
 
 /* ---------------- save data ---------------- */
-let save = { prefs: { mode: 'cpu', diff: 'normal', p1: 0, p2: 3, arena: 0, rounds: 3, items: 'on', mute: false }, stats: { wins: 0, losses: 0, streak: 0, best: 0 } };
+let save = { prefs: { mode: 'pvp', diff: 'normal', p1: 0, p2: 3, arena: 0, rounds: 3, items: 'on', mute: false }, stats: { wins: 0, losses: 0, streak: 0, best: 0 } };
 function loadSave() {
   const d = BN.load('chalkline', null);
   if (d && typeof d === 'object') {
@@ -81,7 +108,8 @@ function loadSave() {
     save.stats = Object.assign(save.stats, d.stats || {});
   }
   const p = save.prefs;
-  if (!['cpu', 'pvp'].includes(p.mode)) p.mode = 'cpu';
+  if (!['cpu', 'pvp'].includes(p.mode)) p.mode = 'pvp';
+  if (!['off', 'on', 'lots'].includes(p.items)) p.items = 'on';
   if (!AI[p.diff]) p.diff = 'normal';
   if (!ROSTER[p.p1]) p.p1 = 0; if (!ROSTER[p.p2]) p.p2 = 3;
   if (!ARENAS[p.arena]) p.arena = 0;
@@ -155,7 +183,7 @@ function setInput(F, now) {
 }
 
 /* ---------------- state ---------------- */
-const state = { phase: 'menu', mode: 'demo', diff: 'normal', arena: ARENAS[0], rounds: 3, items: true, round: 1, t: 0, timer: 60, fighters: [], projs: [], parts: [], texts: [], crates: [], crateT: 8, slow: 0, shake: 0, banner: null, paused: false, roundWinner: null, matchStats: null };
+const state = { loose: [], reveals: [], phase: 'menu', mode: 'demo', diff: 'normal', arena: ARENAS[0], rounds: 3, items: true, round: 1, t: 0, timer: 60, fighters: [], projs: [], parts: [], texts: [], crates: [], crateT: 8, slow: 0, shake: 0, banner: null, paused: false, roundWinner: null, matchStats: null };
 let bgCanvas = null, bgArena = null;
 
 function makeFighter(idx, ri, x, f, ctrl) {
@@ -172,7 +200,7 @@ function startMatch(mode) {
   state.diff = p.diff;
   state.arena = ARENAS[p.arena];
   state.rounds = mode === 'demo' ? 99 : +p.rounds;
-  state.items = mode === 'demo' ? true : p.items === 'on';
+  state.items = mode === 'demo' ? 'on' : (p.items === 'off' ? false : p.items);
   let a = p.p1, b = p.p2;
   if (mode === 'demo') { a = Math.floor(Math.random() * 4); b = (a + 1 + Math.floor(Math.random() * 3)) % 4; state.arena = AUTOPLAY ? ARENAS[0] : pick(ARENAS); }
   const sp = state.arena.spawn;
@@ -193,8 +221,8 @@ function startRound() {
     F.pose = Object.assign({}, P.idle);
     F.band = [];
   });
-  state.projs = []; state.crates = []; state.parts = []; state.texts = [];
-  state.crateT = rnd(6, 9);
+  state.projs = []; state.crates = []; state.parts = []; state.texts = []; state.loose = []; state.reveals = [];
+  state.crateT = state.items === 'lots' ? rnd(2.5, 4) : rnd(4, 6);
   state.timer = 60; state.slow = 0; state.t = 0;
   state.phase = 'intro';
   const final = state.fighters.every((F) => F.wins === need() - 1);
@@ -207,9 +235,16 @@ function platAt(x, y) { for (const p of state.arena.plats) if (x >= p[0] - 4 && 
 function platBelow(x, y) { let best = null; for (const p of state.arena.plats) if (x >= p[0] && x <= p[1] && p[2] >= y - 4 && (!best || p[2] < best[2])) best = p; return best; }
 
 /* ---------------- fighter logic ---------------- */
+function useWeapon(F) {
+  const w = WEAPONS[F.weapon];
+  startMove(F, w.move);
+  F.wfire = F.weapon;
+  F.ammo--;
+  if (F.ammo <= 0) { F.lastWeapon = F.weapon; F.weapon = null; }
+}
 function startMove(F, id) {
   const m = MOVES[id];
-  F.state = 'attack'; F.move = m; F.moveId = id; F.st = 0; F.hitDone = false; F.buffer = null;
+  F.state = 'attack'; F.move = m; F.moveId = id; F.st = 0; F.hitDone = false; F.buffer = null; F.moveSerial = (F.moveSerial || 0) + 1;
   if (m.sp) { F.meter = 0; sfx.special(); state.texts.push({ text: F.r.sname.toUpperCase(), x: F.x, y: F.y - 150, t: 0, color: F.r.color }); }
   else if (!m.proj) sfx.whiff();
   if (id === 'rise') { F.vy = -260; F.ground = null; }
@@ -235,9 +270,10 @@ function update(F, O) {
     else if (F.moveId === 'dash') F.vx *= 0.8;
     if (F.moveId === 'rise' && act && F.st < m.s + 8) { F.vy = -720 * r.jump; F.vx = F.f * 160; spawnTrail(F); }
     if (F.moveId === 'dive' && F.st >= m.s && F.st < m.s + m.a) { F.vx = F.f * 520; F.vy = 760; }
-    if (F.moveId === 'kick' || F.moveId === 'hook' || F.moveId === 'staff') if (F.st === m.s) F.vx += F.f * 120;
+    if (['kick', 'hook', 'staff', 'sword', 'hammer'].includes(F.moveId)) if (F.st === m.s) F.vx += F.f * 120;
+    if (F.moveId === 'hammer' && F.st === m.s) { state.shake = 9; dust(F.x + F.f * 60, F.y, 8); }
     if (m.proj && F.st === m.s) fire(F, m.proj);
-    if (act && m.dmg) tryHit(F, O, m);
+    if (act && m.dmg) { tryHit(F, O, m); hitBoxes(F, m); }
     if ((F.moveId === 'jab' || F.moveId === 'cross') && inp.punchP && F.st > 2) F.buffer = m.next;
     if (grounded && !['dash', 'rise', 'dive'].includes(F.moveId)) F.vx *= 0.82;
     if (F.moveId === 'dive' && grounded && F.st < m.s + m.a) { F.st = m.s + m.a; F.vx *= 0.3; dust(F.x, F.y, 6); }
@@ -269,8 +305,7 @@ function update(F, O) {
       if (F.ground && inp.down && !inp.jumpP && !inp.punchP && F.guard > 0) { F.state = 'block'; F.st = 0; }
       else if (inp.specialP && F.meter >= 100) startMove(F, r.special);
       else if (inp.punchP) {
-        if (F.weapon === 'staff') startMove(F, 'staff');
-        else if (F.weapon === 'blaster') startMove(F, 'shoot');
+        if (F.weapon) useWeapon(F);
         else if (!F.ground) startMove(F, 'airp');
         else startMove(F, inp.down ? 'upper' : 'jab');
       } else if (inp.kickP) startMove(F, F.ground ? 'kick' : 'dive');
@@ -354,7 +389,7 @@ function applyHit(A, B, dmg, kb, hs, dir, hx, hy) {
   A.hitstop = B.hitstop = hs || 4;
   state.shake = Math.max(state.shake, big ? 10 : 4);
   sfx.hit(big); sparks(hx, hy, big ? C.sun : C.ink, big ? 16 : 9); if (big) ring(hx, hy, A.r.color);
-  if (big && B.weapon) { B.weapon = null; B.ammo = 0; }
+  if (dmg >= 12 && B.weapon && B.hp > 0) { dropLoose(B.weapon, B.ammo, B.x, B.y - 80, dir); B.weapon = null; B.ammo = 0; state.texts.push({ text: 'DISARMED', x: B.x, y: B.y - 150, t: 0, color: C.coral, small: true }); }
   if (B.hp <= 0) { B.hp = 0; knockout(B, A, dir); }
 }
 function knockout(B, A, dir) {
@@ -371,13 +406,60 @@ function endRound(winner) {
 }
 function fire(F, type) {
   const hx = F.x + F.f * 46, hy = F.y - 84;
-  if (type === 'bolt') { state.projs.push({ type, x: hx, y: hy, vx: F.f * 950, vy: 0, owner: F, dmg: 7, kb: [260, -120], r: 7, life: 0.9 }); F.ammo--; if (F.ammo <= 0) F.weapon = null; sfx.shot(); }
+  if (type === 'weapon') type = WEAPONS[F.wfire] ? WEAPONS[F.wfire].proj : 'bolt';
+  if (type === 'bolt') { state.projs.push({ type, x: hx, y: hy, vx: F.f * 950, vy: 0, owner: F, dmg: 7, kb: [260, -120], r: 7, life: 0.9 }); sfx.shot(); }
+  else if (type === 'boomer') { state.projs.push({ type, x: hx, y: hy, vx: F.f * 820, vy: 0, f: F.f, owner: F, dmg: 9, kb: [380, -280], r: 14, life: 2.4, hits: [], back: false }); sfx.whiff(); }
+  else if (type === 'bomb') { state.projs.push({ type, x: hx, y: hy - 10, vx: F.f * 520, vy: -560, owner: F, dmg: 16, kb: [600, -520], r: 11, life: 1.8 }); sfx.whiff(); }
+  else if (type === 'beam') {
+    state.projs.push({ type, x: hx, y: hy, x2: F.f > 0 ? W + 40 : -40, owner: F, life: 0.45, max: 0.45, hit: false, f: F.f });
+    state.shake = 16; sfx.special(); sfx.noise(0.4, 0.5);
+    F.vx -= F.f * 380;
+  }
   else if (type === 'flare') { state.projs.push({ type, x: hx, y: hy + 4, vx: F.f * 640, vy: 0, owner: F, dmg: 15, kb: [520, -400], r: 17, life: 1.6 }); }
   else if (type === 'wave') { state.projs.push({ type, x: F.x + F.f * 30, y: F.y, vx: F.f * 600, vy: 0, owner: F, dmg: 14, kb: [280, -760], r: 26, life: 1.1, ground: F.ground }); state.shake = 8; dust(F.x + F.f * 30, F.y, 10); }
 }
+function explode(p) {
+  p.life = 0; state.shake = Math.max(state.shake, 14); sfx.hit(true); sfx.noise(0.3, 0.6);
+  for (let i = 0; i < 30; i++) { const a = rnd(0, TAU), s = rnd(150, 700); state.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(0.2, 0.5), max: 0.5, color: pick([C.sun, C.coral, '#fff']), size: rnd(3, 6), type: 'line' }); }
+  state.parts.push({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.35, max: 0.35, color: C.sun, size: 40, type: 'ring' });
+  for (const F of state.fighters) {
+    if (F.ko || F.gone || F.inv > 0) continue;
+    const d = Math.hypot(F.x - p.x, F.y - 55 - p.y);
+    if (d < 120) applyHit(p.owner, F, p.dmg * (1 - d / 240), p.kb, 8, F.x >= p.x ? 1 : -1, F.x, F.y - 60);
+  }
+  for (const c of state.crates) if (Math.hypot(c.x - p.x, c.y - 15 - p.y) < 120) hitCrate(c, p.owner, 2);
+}
 function updateProjs() {
   for (const p of state.projs) {
-    p.life -= DT; p.x += p.vx * DT; p.y += p.vy * DT;
+    p.life -= DT;
+    if (p.type === 'beam') {
+      if (!p.hit) {
+        p.hit = true;
+        for (const F of state.fighters) {
+          if (F === p.owner || F.ko || F.gone || F.inv > 0) continue;
+          const ahead = p.f > 0 ? F.x > p.x - 10 : F.x < p.x + 10;
+          if (ahead && Math.abs(F.y - 60 - p.y) < 62) applyHit(p.owner, F, 22, [820, -320], 12, p.f, F.x, p.y);
+        }
+        for (const c of state.crates) if ((p.f > 0 ? c.x > p.x : c.x < p.x) && Math.abs(c.y - 15 - p.y) < 50) hitCrate(c, p.owner, 2);
+      }
+      continue;
+    }
+    if (p.type === 'boomer') {
+      p.vx -= p.f * 1250 * DT;
+      if (!p.back && Math.sign(p.vx) !== p.f) { p.back = true; p.hits = []; }
+      if (p.back) { const o = p.owner; p.vy = clamp((o.y - 80 - p.y) * 4, -500, 500); if (Math.abs(o.x - p.x) < 30 && Math.abs(o.y - 80 - p.y) < 60) { p.life = 0; continue; } }
+    }
+    if (p.type === 'bomb') {
+      p.vy += 1500 * DT;
+      const oy = p.y;
+      p.x += p.vx * DT; p.y += p.vy * DT;
+      if (p.vy > 0) for (const pl of state.arena.plats) if (p.x >= pl[0] && p.x <= pl[1] && oy <= pl[2] && p.y >= pl[2]) { p.y = pl[2] - 2; explode(p); }
+      if (p.life <= 0 && p.y < H) explode(p);
+      if (Math.random() < 0.7) state.parts.push({ x: p.x, y: p.y - 12, vx: rnd(-30, 30), vy: rnd(-80, -20), life: 0.2, max: 0.2, color: C.sun, size: 3, type: 'dot' });
+      for (const F of state.fighters) if (p.life > 0 && F !== p.owner && !F.ko && !F.gone && Math.abs(F.x - p.x) < 24 && p.y > F.y - 116 && p.y < F.y) explode(p);
+      continue;
+    }
+    p.x += p.vx * DT; p.y += p.vy * DT;
     if (p.type === 'wave') {
       if (!p.ground || p.x < p.ground[0] || p.x > p.ground[1]) p.life = 0;
       if (Math.random() < 0.6) state.parts.push({ x: p.x, y: p.y, vx: rnd(-40, 40), vy: rnd(-300, -100), life: 0.4, max: 0.4, color: C.mint, size: rnd(3, 6), type: 'spark' });
@@ -386,40 +468,83 @@ function updateProjs() {
       if (F === p.owner || F.ko || F.gone || F.inv > 0 || p.life <= 0) continue;
       const top = p.type === 'wave' ? F.y - 50 : F.y - 116;
       if (Math.abs(F.x - p.x) < 20 + p.r && p.y > top - p.r && p.y < F.y + p.r + (p.type === 'wave' ? 2 : 0) && (p.type !== 'wave' || F.ground === p.ground)) {
+        if (p.type === 'boomer') { if (p.hits.includes(F)) continue; p.hits.push(F); }
         applyHit(p.owner, F, p.dmg * p.owner.r.power, p.kb, 6, Math.sign(p.vx) || 1, p.x, p.type === 'wave' ? F.y - 30 : p.y);
-        p.life = 0;
+        if (p.type !== 'boomer') p.life = 0;
       }
     }
   }
   for (let i = 0; i < state.projs.length; i++) for (let j = i + 1; j < state.projs.length; j++) {
     const a = state.projs[i], b = state.projs[j];
-    if (a.owner !== b.owner && a.type !== 'wave' && b.type !== 'wave' && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r) { a.life = b.life = 0; sparks((a.x + b.x) / 2, a.y, C.sun, 12); sfx.block(); }
+    if (a.owner !== b.owner && !['wave', 'beam', 'bomb'].includes(a.type) && !['wave', 'beam', 'bomb'].includes(b.type) && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r) { a.life = b.life = 0; sparks((a.x + b.x) / 2, a.y, C.sun, 12); sfx.block(); }
   }
-  state.projs = state.projs.filter((p) => p.life > 0 && p.x > -60 && p.x < W + 60);
+  for (const p of state.projs) if (p.life > 0 && p.type !== 'beam' && p.type !== 'wave') for (const c of state.crates) if (!c.open && c.landed && Math.abs(c.x - p.x) < 20 + p.r && Math.abs(c.y - 15 - p.y) < 22 + p.r) { hitCrate(c, p.owner, 1); if (p.type === 'bomb') explode(p); else if (p.type !== 'boomer') p.life = 0; }
+  state.projs = state.projs.filter((p) => p.life > 0 && (p.type === 'beam' || (p.x > -60 && p.x < W + 60 && p.y < H + 80)));
 }
+/* ---------------- prize boxes ---------------- */
 function updateCrates() {
-  if (!state.items || state.phase !== 'fight') return;
-  state.crateT -= DT;
-  if (state.crateT <= 0 && state.crates.length === 0) {
-    const pl = pick(state.arena.plats);
-    state.crates.push({ x: rnd(pl[0] + 30, pl[1] - 30), y: -40, vy: 0, type: Math.random() < 0.5 ? 'staff' : 'blaster', t: 0, landed: false });
-    state.crateT = rnd(10, 15);
-  }
-  for (const c of state.crates) {
-    c.t += DT;
-    if (!c.landed) { const oy = c.y; c.vy = Math.min(c.vy + 900 * DT, 420); c.y += c.vy * DT; const p = platBelow(c.x, oy); if (p && c.y >= p[2]) { c.y = p[2]; c.landed = true; dust(c.x, c.y, 5); } if (c.y > H + 50) c.t = 99; }
-    for (const F of state.fighters) {
-      if (F.ko || F.gone || c.t > 20) continue;
-      if (Math.abs(F.x - c.x) < 34 && F.y > c.y - 40 && F.y - 110 < c.y) {
-        F.weapon = c.type; F.ammo = c.type === 'blaster' ? 6 : 10; c.t = 99; sfx.pickup();
-        state.texts.push({ text: c.type === 'staff' ? 'STAFF' : 'BLASTER', x: F.x, y: F.y - 150, t: 0, color: C.sun, small: true });
-      }
+  if (state.phase === 'fight' && state.items) {
+    const lots = state.items === 'lots', max = lots ? 2 : 1;
+    state.crateT -= DT;
+    if (state.crateT <= 0 && state.crates.filter((c) => !c.open).length < max) {
+      const pl = pick(state.arena.plats);
+      state.crates.push({ x: rnd(pl[0] + 40, pl[1] - 40), y: -40, vy: 0, t: 0, landed: false, hp: 2, shake: 0, open: false });
+      state.crateT = lots ? rnd(3.5, 5.5) : rnd(7, 10);
+      sfx.tone(660, 0.12, 'triangle', 0.18, 990);
     }
   }
-  state.crates = state.crates.filter((c) => c.t < 14);
+  for (const c of state.crates) {
+    c.t += DT; if (c.shake > 0) c.shake -= DT;
+    if (!c.landed) { const oy = c.y; c.vy = Math.min(c.vy + 900 * DT, 380); c.y += c.vy * DT; const p = platBelow(c.x, oy); if (p && c.y >= p[2]) { c.y = p[2]; c.landed = true; dust(c.x, c.y, 6); sfx.land(); } if (c.y > H + 50) c.t = 99; }
+  }
+  state.crates = state.crates.filter((c) => c.t < 18 && !c.done);
+  /* reveal: the weapon spins above the open box, then flies to the fighter who opened it */
+  for (const r of state.reveals) {
+    r.t += DT;
+    if (r.t > 0.9 && !r.given) {
+      r.given = true;
+      const F = r.F;
+      if (F && !F.ko && !F.gone && state.phase === 'fight') giveWeapon(F, r.weapon, WEAPONS[r.weapon].uses);
+      else dropLoose(r.weapon, WEAPONS[r.weapon].uses, r.x, r.y - 40, 0);
+    }
+  }
+  state.reveals = state.reveals.filter((r) => r.t < 1.3);
+  /* weapons lying on the ground: walk over them with empty hands */
+  for (const l of state.loose) {
+    l.t += DT;
+    if (!l.landed) { const oy = l.y; l.vy += 1400 * DT; l.x += l.vx * DT; l.y += l.vy * DT; const p = platBelow(l.x, oy); if (p && l.y >= p[2] && l.vy > 0) { l.y = p[2]; l.landed = true; } if (l.y > H + 60) l.t = 99; }
+    if (l.t < 0.4) continue;
+    for (const F of state.fighters) if (!F.weapon && !F.ko && !F.gone && Math.abs(F.x - l.x) < 34 && F.y > l.y - 40 && F.y - 110 < l.y) { giveWeapon(F, l.weapon, l.ammo); l.t = 99; }
+  }
+  state.loose = state.loose.filter((l) => l.t < 10);
 }
-/* the staff wears out with use */
-function useStaff(F) { if (F.weapon === 'staff' && F.state === 'attack' && F.moveId === 'staff' && F.st === 1) { F.ammo--; if (F.ammo <= 0) F.weapon = null; } }
+function giveWeapon(F, w, ammo) {
+  F.weapon = w; F.ammo = ammo; sfx.pickup();
+  state.texts.push({ text: WEAPONS[w].name.toUpperCase(), x: F.x, y: F.y - 150, t: 0, color: TIERS[WEAPONS[w].tier].color, small: true });
+}
+function dropLoose(w, ammo, x, y, dir) { state.loose.push({ weapon: w, ammo, x, y, vx: dir * 160, vy: -420, t: 0, landed: false }); }
+function hitCrate(c, F, n) {
+  if (c.open || !c.landed) return;
+  c.hp -= n; c.shake = 0.25; sfx.block(); sparks(c.x, c.y - 16, C.sun, 6);
+  if (c.hp <= 0) {
+    c.open = true; c.done = true;
+    const w = rollWeapon(), tier = TIERS[WEAPONS[w].tier];
+    state.reveals.push({ x: c.x, y: c.y, t: 0, weapon: w, F, given: false });
+    for (let i = 0; i < 22; i++) { const a = rnd(Math.PI, TAU), s = rnd(200, 560); state.parts.push({ x: c.x, y: c.y - 16, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(0.4, 0.8), max: 0.8, color: pick([tier.color, '#fff', C.sun]), size: rnd(3, 5), type: 'spark' }); }
+    state.parts.push({ x: c.x, y: c.y - 16, vx: 0, vy: 0, life: 0.4, max: 0.4, color: tier.color, size: 20, type: 'ring' });
+    state.texts.push({ text: tier.name, x: c.x, y: c.y - 120, t: 0, color: tier.color });
+    sfx.tone(520, 0.1, 'square', 0.2, 780); setTimeout(() => sfx.tone(780 + WEAPONS[w].tier * 120, 0.25, 'triangle', 0.25, 1560), 120);
+  }
+}
+/* melee attacks also break prize boxes */
+function hitBoxes(F, m) {
+  if (F.boxHit === F.st - 1 || F.boxHitMove === F.moveSerial) return;
+  const bx = F.f > 0 ? F.x + m.box[0] : F.x - m.box[0] - m.box[2], by = F.y + m.box[1];
+  for (const c of state.crates) {
+    if (c.open || !c.landed) continue;
+    if (bx < c.x + 20 && bx + m.box[2] > c.x - 20 && by < c.y && by + m.box[3] > c.y - 34) { hitCrate(c, F, m.dmg >= 10 ? 2 : 1); F.boxHitMove = F.moveSerial; break; }
+  }
+}
 
 /* ---------------- animation ---------------- */
 function targetPose(F) {
@@ -529,18 +654,20 @@ function think(F, O) {
     A.t = cfg.react * rnd(0.7, 1.3);
     const plan = {};
     let target = O;
-    const crate = state.crates.find((c) => c.landed);
-    if (crate && !F.weapon && Math.abs(crate.x - F.x) < Math.abs(O.x - F.x) * 0.9) target = crate;
+    const crate = state.crates.find((c) => c.landed && !c.open) || state.loose.find((l) => l.landed);
+    if (crate && !F.weapon && Math.abs(crate.x - F.x) + Math.abs(crate.y - F.y) < (Math.abs(O.x - F.x) + Math.abs(O.y - F.y)) * 1.3) target = crate;
     const dx = target.x - F.x, dy = target.y - F.y, adx = Math.abs(dx);
     const odx = O.x - F.x, ody = O.y - F.y, oadx = Math.abs(odx);
     const threat = (O.state === 'attack' && O.move && !O.move.proj && oadx < 140) || state.projs.some((p) => p.owner === O && Math.sign(p.vx) === Math.sign(F.x - p.x) && Math.abs(p.x - F.x) < 260 && Math.abs(p.y - (F.y - 60)) < 70);
-    const reach = F.weapon === 'staff' ? 105 : 68;
+    const W8 = F.weapon && WEAPONS[F.weapon], reach = W8 && W8.reach ? W8.reach : 68;
+    if (target !== O && target.hp && Math.abs(dx) < 46 && Math.abs(dy) < 40) { plan.punch = 1; if (Math.sign(dx) !== F.f && Math.abs(dx) > 4) plan[dx > 0 ? 'right' : 'left'] = 1; }
+    else
     if (O.ko || O.gone) { /* idle */ }
     else if (threat && grounded && Math.random() < cfg.block) {
       const proj = state.projs.some((p) => p.owner === O);
       if (proj && Math.random() < 0.5) plan.jump = 1; else { plan.down = 1; A.hold = 0.35; }
-    } else if (F.weapon === 'blaster' && Math.abs(ody) < 50 && oadx < 700 && Math.random() < cfg.agg) {
-      plan.punch = 1;
+    } else if (W8 && W8.range && Math.abs(ody) < (F.weapon === 'bomb' ? 140 : 50) && oadx < W8.range && oadx > (F.weapon === 'bomb' ? 120 : 0) && Math.random() < cfg.agg) {
+      plan.punch = 1; if (Math.sign(odx) !== F.f) plan[odx > 0 ? 'right' : 'left'] = 1;
     } else if (oadx < reach && Math.abs(ody) < 70 && target === O) {
       if (Math.random() < cfg.agg) {
         if (F.meter >= 100 && Math.random() < cfg.spec) plan.special = 1;
@@ -606,12 +733,12 @@ function step() {
     if (state.phase !== 'fight') F.inp = {};
   }
   update(A, B); update(B, A);
-  for (const F of state.fighters) useStaff(F);
   /* keep the fighters from standing inside each other */
   if (!A.ko && !B.ko && !A.gone && !B.gone && Math.abs(A.x - B.x) < 30 && Math.abs(A.y - B.y) < 60) {
     const push = (30 - Math.abs(A.x - B.x)) / 2 * (A.x < B.x ? -1 : 1) || 1;
     A.x += push * 0.5; B.x -= push * 0.5;
   }
+  if (ARM.length) state.fighters.forEach((F, i) => { if (!F.weapon && !F.ko && WEAPONS[ARM[i % ARM.length]]) { F.weapon = ARM[i % ARM.length]; F.ammo = 99; } });
   updateProjs(); updateCrates(); updateParts(DT);
   for (const F of state.fighters) {
     F.shownHp = lerp(F.shownHp, Math.max(F.hp, 0), 0.06);
@@ -764,17 +891,24 @@ function drawAccessory(c, F, hx, hy, layer) {
   }
 }
 function drawWeapon(c, J, F) {
-  const [x, y] = J.hF, f = F.f;
-  if (F.weapon === 'staff') {
-    const ang = Math.atan2(J.hF[1] - J.eF[1], J.hF[0] - J.eF[0]);
-    c.strokeStyle = C.deep; c.lineWidth = 9; c.beginPath(); c.moveTo(x - Math.cos(ang) * 30, y - Math.sin(ang) * 30); c.lineTo(x + Math.cos(ang) * 62, y + Math.sin(ang) * 62); c.stroke();
-    c.strokeStyle = C.sun; c.lineWidth = 5; c.stroke();
-    c.fillStyle = C.coral; c.beginPath(); c.arc(x + Math.cos(ang) * 62, y + Math.sin(ang) * 62, 5, 0, TAU); c.fill();
-  } else {
-    c.fillStyle = C.deep; c.fillRect(f > 0 ? x - 4 : x - 26, y - 9, 30, 14);
-    c.fillStyle = C.mint; c.fillRect(f > 0 ? x - 2 : x - 24, y - 7, 26, 10);
-    c.fillStyle = C.sun; c.fillRect(f > 0 ? x + 18 : x - 24, y - 5, 6, 6);
-  }
+  const [x, y] = J.hF;
+  const ang = Math.atan2(J.hF[1] - J.eF[1], J.hF[0] - J.eF[0]);
+  const gun = F.weapon === 'blaster' || F.weapon === 'beam';
+  drawIcon(c, F.weapon, x, y, 1, gun ? (F.f > 0 ? 0 : Math.PI) : ang, F.f);
+}
+/* Weapon art. Drawn around the grip at (x, y), pointing along ang. */
+function drawIcon(c, w, x, y, s, ang, f) {
+  f = f || 1;
+  c.save(); c.translate(x, y); c.rotate(ang || 0); c.scale(s, s); c.lineCap = 'round'; c.lineJoin = 'round';
+  const line = (x1, y1, x2, y2, wd, col) => { c.strokeStyle = C.deep; c.lineWidth = wd + 4; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = col; c.lineWidth = wd; c.stroke(); };
+  if (w === 'staff') { line(-30, 0, 62, 0, 5, C.sun); c.fillStyle = C.coral; c.beginPath(); c.arc(62, 0, 5, 0, TAU); c.fill(); }
+  else if (w === 'sword') { line(-8, 0, 6, 0, 5, '#8A6A3A'); line(0, -9, 0, 9, 4, C.sun); line(8, 0, 66, 0, 6, '#DDE6FF'); c.strokeStyle = '#ffffffaa'; c.lineWidth = 2; c.beginPath(); c.moveTo(12, -1); c.lineTo(60, -1); c.stroke(); }
+  else if (w === 'hammer') { line(-14, 0, 52, 0, 5, '#B98A4E'); c.fillStyle = C.deep; roundRect(c, 44, -20, 30, 40, 6); c.fill(); c.fillStyle = C.coral; roundRect(c, 47, -17, 24, 34, 4); c.fill(); c.fillStyle = '#ffffff55'; c.fillRect(50, -14, 5, 28); }
+  else if (w === 'boomerang') { c.strokeStyle = C.deep; c.lineWidth = 11; c.beginPath(); c.moveTo(-4, -18); c.lineTo(12, 0); c.lineTo(-4, 18); c.stroke(); c.strokeStyle = '#5C86FF'; c.lineWidth = 7; c.stroke(); c.strokeStyle = C.mint; c.lineWidth = 2; c.beginPath(); c.moveTo(-2, -15); c.lineTo(10, -2); c.stroke(); }
+  else if (w === 'bomb') { c.fillStyle = C.deep; c.beginPath(); c.arc(8, 0, 13, 0, TAU); c.fill(); c.fillStyle = '#2B3B6E'; c.beginPath(); c.arc(8, 0, 10, 0, TAU); c.fill(); c.fillStyle = '#ffffff55'; c.beginPath(); c.arc(4, -4, 3, 0, TAU); c.fill(); c.strokeStyle = C.sun; c.lineWidth = 2; c.beginPath(); c.moveTo(14, -9); c.quadraticCurveTo(20, -18, 24, -14); c.stroke(); c.fillStyle = C.coral; c.beginPath(); c.arc(24, -14, 3 + Math.sin(state.t * 30), 0, TAU); c.fill(); }
+  else if (w === 'blaster') { c.scale(1, f); c.fillStyle = C.deep; c.fillRect(-4, -9, 32, 14); c.fillRect(-2, 2, 9, 12); c.fillStyle = C.mint; c.fillRect(-2, -7, 28, 10); c.fillRect(0, 3, 5, 9); c.fillStyle = C.sun; c.fillRect(22, -5, 6, 6); }
+  else if (w === 'beam') { c.scale(1, f); c.fillStyle = C.deep; roundRect(c, -16, -14, 58, 24, 7); c.fill(); c.fillRect(-4, 6, 10, 14); c.fillStyle = C.sun; roundRect(c, -13, -11, 52, 18, 5); c.fill(); c.fillStyle = C.coral; c.fillRect(30, -9, 9, 14); c.fillStyle = '#fff'; c.fillRect(-6, -8, 26, 3); c.fillStyle = C.sun; c.fillRect(-2, 8, 6, 10); }
+  c.restore();
 }
 function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
@@ -824,6 +958,15 @@ function drawParts() {
 }
 function drawProjs() {
   for (const p of state.projs) {
+    if (p.type === 'beam') {
+      const a = clamp(p.life / p.max, 0, 1), x1 = p.x, x2 = p.x2, w = 46 * a + 6;
+      g.save(); g.globalAlpha = 0.35 * a; g.fillStyle = C.sun; g.fillRect(Math.min(x1, x2), p.y - w, Math.abs(x2 - x1), w * 2);
+      g.globalAlpha = a; g.fillStyle = C.sun; g.fillRect(Math.min(x1, x2), p.y - w * 0.45, Math.abs(x2 - x1), w * 0.9);
+      g.fillStyle = '#fff'; g.fillRect(Math.min(x1, x2), p.y - w * 0.18, Math.abs(x2 - x1), w * 0.36); g.restore();
+      continue;
+    }
+    if (p.type === 'boomer') { drawIcon(g, 'boomerang', p.x, p.y, 1, state.t * 22, 1); continue; }
+    if (p.type === 'bomb') { drawIcon(g, 'bomb', p.x - 8, p.y, 1, state.t * 8, 1); continue; }
     if (p.type === 'bolt') { g.fillStyle = p.owner.r.color; g.fillRect(p.x - 14, p.y - 3, 28, 6); g.fillStyle = '#fff'; g.fillRect(p.x - 8, p.y - 1.5, 16, 3); }
     else if (p.type === 'flare') { const r = p.r + Math.sin(state.t * 30) * 2; g.fillStyle = '#FF795F55'; g.beginPath(); g.arc(p.x, p.y, r + 8, 0, TAU); g.fill(); g.fillStyle = C.coral; g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fill(); g.fillStyle = C.sun; g.beginPath(); g.arc(p.x + Math.sign(p.vx) * 4, p.y, r * 0.5, 0, TAU); g.fill(); }
     else { g.fillStyle = '#38D9C5aa'; g.beginPath(); g.moveTo(p.x - 26, p.y); g.quadraticCurveTo(p.x, p.y - 70 - Math.sin(state.t * 30) * 8, p.x + 26, p.y); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(p.x - 16, p.y - 4); g.quadraticCurveTo(p.x, p.y - 48, p.x + 16, p.y - 4); g.stroke(); }
@@ -831,12 +974,36 @@ function drawProjs() {
 }
 function drawCrates() {
   for (const c of state.crates) {
-    if (c.t > 11 && Math.floor(c.t * 8) % 2) continue;
-    const y = c.y - 30 + (c.landed ? Math.sin(state.t * 4) * 2 : 0);
-    if (!c.landed) { g.strokeStyle = '#ffffff55'; g.lineWidth = 2; g.beginPath(); g.moveTo(c.x - 14, y); g.lineTo(c.x, y - 34); g.lineTo(c.x + 14, y); g.stroke(); g.fillStyle = C.coral; g.beginPath(); g.arc(c.x, y - 40, 18, Math.PI, TAU); g.fill(); }
-    g.fillStyle = C.deep; roundRect(g, c.x - 18, y - 2, 36, 32, 5); g.fill();
-    g.fillStyle = C.sun; roundRect(g, c.x - 15, y + 1, 30, 26, 4); g.fill();
-    g.fillStyle = C.mid; g.font = '900 16px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(c.type === 'staff' ? '/' : '»', c.x, y + 20);
+    if (c.t > 15 && Math.floor(c.t * 8) % 2) continue;
+    const sh = c.shake > 0 ? Math.sin(c.t * 90) * 4 : 0;
+    const x = c.x + sh, y = c.y - 34 + (c.landed ? 0 : 0);
+    if (!c.landed) { g.strokeStyle = '#ffffff66'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 18, y); g.lineTo(x, y - 36); g.lineTo(x + 18, y); g.stroke(); g.fillStyle = C.mint; g.beginPath(); g.arc(x, y - 42, 22, Math.PI, TAU); g.fill(); g.fillStyle = '#ffffff55'; g.fillRect(x - 2, y - 64, 4, 22); }
+    else { g.fillStyle = `rgba(255,202,66,${0.18 + 0.1 * Math.sin(state.t * 5)})`; g.beginPath(); g.arc(x, y + 16, 34, 0, TAU); g.fill(); }
+    g.fillStyle = C.deep; roundRect(g, x - 21, y - 3, 42, 38, 6); g.fill();
+    g.fillStyle = C.blue; roundRect(g, x - 18, y, 36, 32, 5); g.fill();
+    g.fillStyle = C.sun; g.fillRect(x - 4, y, 8, 32); g.fillRect(x - 18, y + 9, 36, 6);
+    g.fillStyle = C.deep; roundRect(g, x - 9, y + 5, 18, 16, 4); g.fill();
+    g.fillStyle = '#fff'; g.font = '900 14px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('?', x, y + 18);
+    if (c.hp === 1) { g.strokeStyle = C.deep; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 14, y + 4); g.lineTo(x - 6, y + 14); g.lineTo(x - 12, y + 24); g.stroke(); }
+  }
+  for (const r of state.reveals) {
+    const w = WEAPONS[r.weapon], tier = TIERS[w.tier];
+    const k = clamp(r.t / 0.9, 0, 1);
+    let x = r.x, y = r.y - 60 - Math.min(r.t, 0.35) * 120;
+    if (r.t > 0.9 && r.F) { const q = clamp((r.t - 0.9) / 0.3, 0, 1); x = lerp(x, r.F.x, q); y = lerp(y, r.F.y - 80, q); }
+    const show = r.t < 0.5 ? Object.keys(WEAPONS)[Math.floor(r.t * 18) % 7] : r.weapon;
+    g.save(); g.globalAlpha = r.t > 1.1 ? clamp((1.3 - r.t) / 0.2, 0, 1) : 1;
+    g.fillStyle = r.t < 0.5 ? '#ffffff22' : tier.color + '55'; g.beginPath(); g.arc(x, y, 34 + (r.t >= 0.5 ? 6 * Math.sin(state.t * 12) : 0), 0, TAU); g.fill();
+    if (r.t >= 0.5) { g.strokeStyle = tier.color; g.lineWidth = 3; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + state.t * 2; g.beginPath(); g.moveTo(x + Math.cos(a) * 40, y + Math.sin(a) * 40); g.lineTo(x + Math.cos(a) * 54, y + Math.sin(a) * 54); g.stroke(); } }
+    drawIcon(g, show, x - 18, y, 0.75, show === 'boomerang' || show === 'bomb' ? 0 : -0.5, 1);
+    g.restore();
+    void k;
+  }
+  for (const l of state.loose) {
+    if (l.t > 8 && Math.floor(l.t * 8) % 2) continue;
+    const bob = l.landed ? Math.sin(state.t * 5 + l.x) * 3 : 0;
+    g.fillStyle = TIERS[WEAPONS[l.weapon].tier].color + '40'; g.beginPath(); g.ellipse(l.x, l.y - 4, 26, 7, 0, 0, TAU); g.fill();
+    drawIcon(g, l.weapon, l.x - 18, l.y - 18 + bob, 0.7, l.landed ? -0.3 : l.t * 12, 1);
   }
 }
 function drawHud() {
@@ -893,7 +1060,15 @@ function bar(F, x, right) {
   g.font = '800 11px system-ui,sans-serif'; g.fillStyle = full ? C.sun : '#8EA2D6';
   g.fillText(full ? 'SPECIAL READY: ' + F.r.sname.toUpperCase() : 'SPECIAL', x + d * (mw + 10), my + 9);
   if (F.guard < 100) { g.fillStyle = C.mint; g.fillRect(right ? x - mw * F.guard / 100 : mx, my + 14, mw * F.guard / 100, 3); }
-  if (F.weapon) { g.fillStyle = C.sun; g.fillText((F.weapon === 'staff' ? 'STAFF ' : 'BLASTER ') + F.ammo, x + d * (mw + 10), my + 26); }
+  if (F.weapon) {
+    const w = WEAPONS[F.weapon], tc = TIERS[w.tier].color, bx = right ? x - 44 : x;
+    g.fillStyle = C.mid; roundRect(g, bx, my + 20, 44, 34, 8); g.fill(); g.strokeStyle = tc; g.lineWidth = 2; g.stroke();
+    drawIcon(g, F.weapon, bx + (F.weapon === 'bomb' || F.weapon === 'boomerang' ? 14 : 6), my + 37, F.weapon === 'staff' || F.weapon === 'sword' || F.weapon === 'hammer' ? 0.42 : 0.6, F.weapon === 'bomb' || F.weapon === 'boomerang' ? 0 : -0.35, 1);
+    g.textAlign = right ? 'right' : 'left'; g.font = '900 13px system-ui,sans-serif'; g.fillStyle = tc;
+    const tx = right ? bx - 8 : bx + 52;
+    g.fillText(w.name.toUpperCase(), tx, my + 33);
+    for (let i = 0; i < Math.min(F.ammo, 10); i++) { g.fillStyle = '#fff'; g.fillRect(right ? tx - 6 - i * 9 : tx + i * 9, my + 40, 6, 6); }
+  }
 }
 function render() {
   if (bgArena !== state.arena) { bgCanvas = buildBackground(state.arena); bgArena = state.arena; }
@@ -912,7 +1087,7 @@ function render() {
 function stageCover() {
   save.prefs.p1 = 0; save.prefs.p2 = 3; save.prefs.arena = 0;
   startMatch('cpu');
-  state.phase = 'fight'; state.banner = null; state.items = false;
+  state.phase = 'fight'; state.banner = null; state.items = false; state.loose = []; state.reveals = [];
   const [A, B] = state.fighters;
   Object.assign(A, { x: 560, y: 520, ground: null, f: 1, state: 'attack', move: MOVES.dive, moveId: 'dive', st: 10 });
   A.pose = Object.assign({}, P.dive, { lF1: 1.15, lF2: 1.2, lB1: -0.5, lB2: -1.5, lean: -0.42 });
@@ -924,7 +1099,7 @@ function stageCover() {
   for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), d = rnd(20, 90); state.parts.push({ x: J.fF[0] + 10 + Math.cos(a) * d * 0.5, y: J.fF[1] + Math.sin(a) * d * 0.5, vx: Math.cos(a) * d * 22, vy: Math.sin(a) * d * 22, life: 0.33, max: 0.35, color: pick([C.sun, C.ink, C.sun, C.coral]), size: rnd(3, 6), type: 'line' }); }
   state.parts.push({ x: J.fF[0] + 6, y: J.fF[1], vx: 0, vy: 0, life: 0.18, max: 0.3, color: C.sun, size: 16, type: 'ring' });
   for (let i = 1; i <= 4; i++) state.parts.push({ x: A.x - i * 34, y: A.y - 60 - i * 26, vx: 0, vy: 0, life: 0.22 - i * 0.04, max: 0.22, type: 'ghost', F: A, pose: Object.assign({}, A.pose) });
-  state.crates.push({ x: 860, y: 450, landed: true, type: 'staff', t: 0 });
+  state.crates.push({ x: 860, y: 450, landed: true, t: 0, hp: 2, shake: 0, open: false });
   state.projs.push({ type: 'flare', x: 1000, y: 260, vx: -1, vy: 0, owner: B, r: 17, life: 1 });
   state.paused = true;
 }
@@ -989,7 +1164,7 @@ function refreshMenu() {
     const r = ROSTER[p[key]]; $(nm).innerHTML = `${r.name}<small>${r.desc}</small>`;
   }
   const s = save.stats;
-  $('record').textContent = s.wins || s.losses ? `Record vs CPU: ${s.wins} wins · ${s.losses} losses · best streak ${s.best}` : 'Tip: down + punch is an uppercut. Kick in the air for a dive kick.';
+  $('record').textContent = s.wins || s.losses ? `Record vs CPU: ${s.wins} wins · ${s.losses} losses · best streak ${s.best}` : 'Tip: hit a prize box twice to open it and grab a random weapon.';
 }
 function showMenu() {
   state.paused = false;
