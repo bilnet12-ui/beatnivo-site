@@ -135,12 +135,12 @@ const sfx = {
 };
 
 /* ---------------- input ---------------- */
-const held = new Set();
+const held = new Set(), tapped = new Set();
 const GAME_CODES = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Slash', 'Comma', 'Period', 'Minus']);
 window.addEventListener('keydown', (e) => {
   if (GAME_CODES.has(e.code) && state.phase !== 'menu') e.preventDefault();
   if (e.repeat) return;
-  held.add(e.code);
+  held.add(e.code); tapped.add(e.code);
   if ((e.code === 'Escape' || e.code === 'KeyP') && state.mode !== 'demo') togglePause();
 });
 window.addEventListener('keyup', (e) => held.delete(e.code));
@@ -163,7 +163,7 @@ function padState(i) {
 let padPausePrev = false;
 function readHuman(F, map, padIndex, useTouch) {
   const now = {};
-  for (const k of BTN.concat(['up'])) now[k] = !!(map[k] && map[k].some((c) => held.has(c)));
+  for (const k of BTN.concat(['up'])) now[k] = !!(map[k] && map[k].some((c) => held.has(c) || tapped.has(c)));
   const pad = padState(padIndex);
   if (pad) {
     for (const k of BTN.concat(['up'])) now[k] = now[k] || pad[k];
@@ -732,6 +732,7 @@ function step() {
     else readHuman(F, MAPSOLO, 0, true);
     if (state.phase !== 'fight') F.inp = {};
   }
+  tapped.clear();
   update(A, B); update(B, A);
   /* keep the fighters from standing inside each other */
   if (!A.ko && !B.ko && !A.gone && !B.gone && Math.abs(A.x - B.x) < 30 && Math.abs(A.y - B.y) < 60) {
@@ -1222,8 +1223,8 @@ BN.ready(() => {
   $('quitBtn').onclick = () => { BN.gameplayStop(); showMenu(); };
   $('againBtn').onclick = play;
   $('menuBtn').onclick = showMenu;
-  $('pauseBtn').onclick = () => togglePause();
-  $('muteBtn').onclick = () => { save.prefs.mute = !save.prefs.mute; persist(); updateMuteBtn(); };
+  $('pauseBtn').onclick = (e) => { e.currentTarget.blur(); togglePause(); };
+  $('muteBtn').onclick = (e) => { e.currentTarget.blur(); save.prefs.mute = !save.prefs.mute; persist(); updateMuteBtn(); };
   BN.onPause((p) => { if (p && state.mode !== 'demo' && state.phase !== 'over' && !state.paused) togglePause(true); });
   if (AUTOPLAY || COVER) {
     $('menu').hidden = true;
