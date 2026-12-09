@@ -1,4 +1,4 @@
-window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.json?v=2890a2e7f5";
+window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.json?v=a56a862721";
 /* Shared between the Node build and the browser. Plain ES5, no dependencies. */
 (function (root) {
   'use strict';
