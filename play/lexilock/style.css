@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (max-height:640px){.top{height:38px}.modes button{height:30px}.sub{margin-top:5px}:root{--kh:46px}.card{padding:16px}.card h1{font-size:38px}}
 @media (max-height:520px){:root{--kh:38px}.kb{gap:5px}.legend{gap:5px;padding:8px}.rules{margin:6px 0 8px}}
 /* landscape phone: board left, keyboard right */
-@media (orientation:landscape) and (max-height:500px){
+@media (orientation:landscape) and (max-height:500px), (pointer:fine) and (min-width:900px) and (max-height:820px) and (min-aspect-ratio:7/5){
   .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
   .app>*{max-width:none}
   .top{grid-column:2;grid-row:1}.modes{grid-column:2;grid-row:2}.sub{grid-column:2;grid-row:3}.timer{grid-column:2;grid-row:4}
@@ -144,4 +144,15 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .kb{grid-column:2;grid-row:5;align-self:end}
   .toast{left:75%;top:96px}
 }
+.deskhint{display:none;text-align:center;font-size:12px;font-weight:700;color:#6f80ad;margin:2px 0 6px;flex:none}
+.deskhint kbd{font:inherit;background:#ffffff12;border:1px solid #ffffff1f;border-radius:5px;padding:1px 6px;color:var(--soft)}
+/* computer with mouse: smaller on-screen keys so the board can grow, and a keyboard hint */
+@media (pointer:fine) and (min-width:700px) and (min-height:560px){:root{--kh:46px}.k{max-width:44px}.k.wide{max-width:66px}.deskhint{display:block}}
 .clean .tools,.clean .toast{visibility:hidden}
+/* computer in a wide, short window: centre the two columns */
+@media (pointer:fine) and (min-width:900px) and (max-height:820px) and (min-aspect-ratio:7/5){
+  .app{max-width:1040px;margin:0 auto;column-gap:36px;padding-top:24px;padding-bottom:24px;grid-template-rows:1fr auto auto auto auto auto auto 1fr}
+  .top{grid-row:2}.modes{grid-row:3}.sub{grid-row:4}.timer{grid-row:5}
+  .boardwrap{grid-row:1/9}.deskhint{grid-column:2;grid-row:6;margin:22px 0 10px}.kb{grid-row:7;align-self:start}
+  .toast{left:75%;top:150px}
+}

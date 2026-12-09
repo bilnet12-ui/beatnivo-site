@@ -135,7 +135,7 @@ function fit() {
   const h = wrap.clientHeight - 16, w = wrap.clientWidth;
   const byH = h / (g.rows * 1.12 + 0.36);
   const byW = w / (g.n * 1.1 + 0.26 + 0.44 + 0.1);
-  const t = Math.max(26, Math.min(66, byH, byW));
+  const t = Math.max(26, Math.min(matchMedia('(pointer:fine)').matches ? 76 : 66, byH, byW));
   document.documentElement.style.setProperty('--t', t.toFixed(1) + 'px');
 }
 
@@ -396,7 +396,13 @@ BN.ready(() => {
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { if (!$('helpOv').hidden) { $('helpClose').click(); } else if (!$('resOv').hidden) $('resAlt').click(); return; }
-    if (anyOverlay()) return;
+    if (anyOverlay()) {
+      // Enter or Space presses the main button of an open window, unless a button already has focus
+      if ((e.key === 'Enter' || e.key === ' ') && !(document.activeElement && document.activeElement.tagName === 'BUTTON')) {
+        e.preventDefault(); (!$('helpOv').hidden ? $('helpClose') : $('resMain')).click();
+      }
+      return;
+    }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Enter' || k === 'Backspace' || /^[a-z]$/.test(k)) {
       e.preventDefault(); input(k);
