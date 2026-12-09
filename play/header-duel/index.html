@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-game="header-duel">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Header Duel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020617;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e5e7eb;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #game-wrapper {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      background: linear-gradient(#0f172a, #020617);
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.9);
+    }
+
+    #overlay {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.85;
+      pointer-events: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 12;
+    }
+
+    /* ===== MOBILE CONTROLS ===== */
+    #controls {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 0 20px rgba(15, 23, 42, 0.8);
+      z-index: 10;
+    }
+
+    .ctrl-btn {
+      min-width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: radial-gradient(circle at 30% 20%, #1f2937, #020617);
+      color: #e5e7eb;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.93) translateY(1px);
+      background: radial-gradient(circle at 30% 20%, #111827, #000);
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+
+    @media (min-width: 900px) {
+      .ctrl-btn {
+        min-width: 56px;
+        height: 56px;
+        font-size: 22px;
+      }
+    }
+
+    /* ===== Overlays ===== */
+    .overlayScreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #020617, #000);
+      z-index: 30;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 32px 36px;
+      text-align: center;
+      color: #fff;
+      max-width: 340px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .panel h1 {
+      margin: 0 0 14px;
+      font-size: 32px;
+    }
+
+    .panel p {
+      font-size: 15px;
+      opacity: 0.9;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .btns {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .panel button {
+      padding: 12px 30px;
+      font-size: 16px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #020617;
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+    }
+
+    .panel button.secondary {
+      background: linear-gradient(135deg, #64748b, #475569);
+      color: #fff;
+      box-shadow: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="game-wrapper">
+    <canvas id="game"></canvas>
+    <div id="overlay"></div>
+
+    <!-- MOBILE CONTROLS -->
+    <div id="controls">
+      <button class="ctrl-btn" data-action="left">◀</button>
+      <button class="ctrl-btn" data-action="right">▶</button>
+      <button class="ctrl-btn" data-action="jump">⬆</button>
+      <button class="ctrl-btn" data-action="kick">⚽</button>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY / START -->
+  <div id="startOverlay" class="overlayScreen">
+    <div class="panel">
+      <h1 id="startTitle">⚽ HEADER DUEL</h1>
+      <p id="startDesc">
+        Move: ◀ ▶ or A / D
+        Jump: ↑ / W
+        Kick: Space / ⚽
+
+        Score more goals in 60 seconds to win!
+      </p>
+      <div class="btns">
+        <button data-bn-h0="">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div id="winOverlay" class="overlayScreen" style="display:none">
+    <div class="panel">
+      <h1 id="winTitle">🎉 YOU WIN</h1>
+      <p id="winDesc">Great match! Ready for the next one?</p>
+      <div class="btns">
+        <button data-bn-h1="">Replay</button>
+        <button class="secondary" data-bn-h2="">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOSE -->
+  <div id="loseOverlay" class="overlayScreen" style="display:none">
+    <div class="panel">
+      <h1 id="loseTitle">GAME OVER</h1>
+      <p id="loseDesc">Try again and beat the CPU!</p>
+      <div class="btns">
+        <button data-bn-h3="">Replay</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../_sdk/bn-sdk.js"></script>
+<script src="../_sdk/bn-compat.js"></script>
+<script src="../_sdk/bn-synth-audio.js"></script>
+<script data-bn-game="./bn-inline-1.js" type="text/plain"></script>
+<script data-bn-game="./bn-handlers.js" type="text/plain"></script>
+
+</body>
+
+</html>

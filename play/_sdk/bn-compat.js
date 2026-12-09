@@ -6,7 +6,8 @@
  *  - Sound: every AudioContext routes through a master gain that follows the platform's mute and
  *    pause; <audio>/<video> elements follow mute.
  *  - Fullscreen: element.requestFullscreen() asks the platform to toggle its own full screen.
- *  - The real game script is only started once saved data has arrived.
+ *  - The real game scripts (every script[data-bn-game], in order) only start once saved data has arrived.
+ *  - Load listeners added late still fire, history/cookie calls do not throw, no pop-ups or service workers.
  */
 (function () {
   'use strict';
@@ -89,6 +90,43 @@
   Element.prototype.requestFullscreen = askFs;
   Element.prototype.webkitRequestFullscreen = askFs;
 
+  /* ---------- APIs that throw in an opaque-origin sandbox ---------- */
+  ['pushState', 'replaceState'].forEach(function (name) {
+    var orig = History.prototype[name];
+    History.prototype[name] = function (state, title, url) {
+      try { return orig.call(this, state, title, url); } catch (e) {
+        try { return orig.call(this, state, title); } catch (e2) { /* ignore */ }
+      }
+    };
+  });
+  try { document.cookie; } catch (e) {
+    var jar = {};
+    Object.defineProperty(Document.prototype, 'cookie', { configurable: true,
+      get: function () { return Object.keys(jar).map(function (k) { return k + '=' + jar[k]; }).join('; '); },
+      set: function (v) { var kv = String(v).split(';')[0]; var i = kv.indexOf('='); if (i > 0) jar[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); } });
+  }
+  try { Object.defineProperty(Navigator.prototype, 'serviceWorker', { configurable: true, get: function () { return undefined; } }); } catch (e) { /* ignore */ }
+  /* No pop-ups or navigation away from the game. */
+  window.open = function () { return null; };
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (u.host !== location.host || u.protocol !== location.protocol) e.preventDefault();
+  }, true);
+
+  /* ---------- load events: the game scripts run after the page has loaded ----------
+     Listeners for DOMContentLoaded/load that are added after those events fired are called once. */
+  function lateEvents(target, origAdd) {
+    target.addEventListener = function (type, fn, opts) {
+      origAdd.call(this, type, fn, opts);
+      var late = (type === 'DOMContentLoaded' && document.readyState !== 'loading') ||
+        (type === 'load' && this === window && document.readyState === 'complete');
+      if (late && fn) setTimeout(function () { var ev = new Event(type); if (typeof fn === 'function') fn.call(target, ev); else if (fn.handleEvent) fn.handleEvent(ev); }, 0);
+    };
+  }
+  var docAdd = Document.prototype.addEventListener, winAdd = window.addEventListener;
+
   /* ---------- start the game after saved data has arrived ---------- */
   function domReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   BN.ready(function () { domReady(start); });
@@ -96,12 +134,26 @@
     if (needsShim('localStorage')) Object.defineProperty(window, 'localStorage', { configurable: true, get: (function (s) { return function () { return s; }; })(makeStorage('localStorage')) });
     if (needsShim('sessionStorage')) Object.defineProperty(window, 'sessionStorage', { configurable: true, get: (function (s) { return function () { return s; }; })(makeStorage(null)) });
     applyVolume();
-    var tpl = document.querySelector('script[data-bn-game]');
-    var s = document.createElement('script');
-    if (tpl.getAttribute('data-type')) s.type = tpl.getAttribute('data-type');
-    s.src = tpl.getAttribute('data-bn-game');
-    s.onload = function () { BN.loaded(); };
-    s.onerror = function () { BN.error('game script failed to load'); };
-    document.body.appendChild(s);
+    lateEvents(document, docAdd);
+    lateEvents(window, winAdd);
+    var list = Array.prototype.slice.call(document.querySelectorAll('script[data-bn-game]'));
+    var hadOnload = window.onload;
+    (function next(i) {
+      if (i >= list.length) {
+        if (typeof window.onload === 'function' && window.onload !== hadOnload && document.readyState === 'complete') {
+          try { window.onload(new Event('load')); } catch (e) { console.error(e); }
+        }
+        BN.loaded();
+        return;
+      }
+      var tpl = list[i];
+      var s = document.createElement('script');
+      if (tpl.getAttribute('data-type')) s.type = tpl.getAttribute('data-type');
+      s.src = tpl.getAttribute('data-bn-game');
+      s.async = false;
+      s.onload = function () { next(i + 1); };
+      s.onerror = function () { BN.error('game script failed to load: ' + s.src); };
+      tpl.parentNode.insertBefore(s, tpl.nextSibling);
+    })(0);
   }
 })();

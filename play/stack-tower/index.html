@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-game="stack-tower">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Stack Tower 3D – Neon</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      touch-action: none;
+      font-family: system-ui, sans-serif;
+      background: radial-gradient(circle at top, #0ea5e9 0%, #020617 55%);
+    }
+
+    #ui {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #e5e7eb;
+      font-size: 20px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px 22px;
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      z-index: 10;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #020617, #000);
+      z-index: 20;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 32px 36px;
+      text-align: center;
+      color: #fff;
+      max-width: 320px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .panel h1 {
+      margin: 0 0 14px;
+      font-size: 34px
+    }
+
+    .panel p {
+      font-size: 16px;
+      opacity: 0.9
+    }
+
+    .btns {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 24px
+    }
+
+    button {
+      padding: 12px 30px;
+      font-size: 16px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #020617;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #64748b, #475569);
+      color: #fff;
+      box-shadow: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="ui">Score: <span id="score">0</span> / 20</div>
+
+  <!-- START -->
+  <div id="startOverlay" class="overlay">
+    <div class="panel">
+      <h1>STACK TOWER</h1>
+      <p>
+        Tap to drop the block<br>
+        Perfect alignment gives glow<br>
+        Reach 20 to win
+      </p>
+      <div class="btns">
+        <button data-bn-h0="">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div id="winOverlay" class="overlay" style="display:none">
+    <div class="panel">
+      <h1>🎉 YOU WIN</h1>
+      <p>Neon perfection!</p>
+      <div class="btns">
+        <button data-bn-h1="">Replay</button>
+        <button class="secondary" data-bn-h2="">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOSE -->
+  <div id="loseOverlay" class="overlay" style="display:none">
+    <div class="panel">
+      <h1>GAME OVER</h1>
+      <p>Try again</p>
+      <div class="btns">
+        <button data-bn-h3="">Replay</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../_sdk/bn-sdk.js"></script>
+<script src="../_sdk/bn-compat.js"></script>
+<script src="../_sdk/bn-synth-audio.js"></script>
+<script data-bn-game="./three.min.js" type="text/plain"></script>
+
+  <script data-bn-game="./bn-inline-1.js" type="text/plain"></script>
+<script data-bn-game="./bn-handlers.js" type="text/plain"></script>
+
+</body>
+
+</html>
