@@ -1,6 +1,6 @@
 {
-  "name": "Beatnivo",
-  "short_name": "Beatnivo",
+  "name": "DJ Mixa",
+  "short_name": "DJ Mixa",
   "description": "Make beats and songs in your browser.",
   "start_url": "./index.html",
   "display": "fullscreen",

@@ -71,7 +71,7 @@
     function nameStep() {
       step = 1;
       show((p) => {
-        p.append(logo(), el('h1', 'ob-h1', 'Welcome to Beatnivo.'), el('p', 'ob-sub', 'Your music starts here.'));
+        p.append(logo(), el('h1', 'ob-h1', 'Welcome to DJ Mixa.'), el('p', 'ob-sub', 'Your music starts here.'));
         const form = el('form', 'ob-form');
         const lab = el('label', 'ob-label', 'What should we call you?');
         lab.htmlFor = 'obName';
