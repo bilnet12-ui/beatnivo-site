@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-game="rooftop-run">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rooftop Run</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="hl"></span><span id="hr"></span></div>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Rooftop Run</h1>
+    <p>Sprint across the city at dusk. Clear gaps, vault crates and slide under pipes. The pace keeps rising.</p>
+    <div class="row"><button class="b" id="go">Run</button></div>
+    <div class="keys" id="best"></div>
+    <div class="keys" id="help"><kbd>Space</kbd> / <kbd>↑</kbd> jump (press again in the air for a second jump) &nbsp; <kbd>↓</kbd> slide</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt">You fell</h1>
+    <div class="stat" id="ds"></div>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="again">Run again</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

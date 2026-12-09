@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-game="flowline">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Flowline</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+<style>body{background:#14171b}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Flowline</h1>
+    <p>Rotate the pipe pieces until water from the pump reaches every tile. 40 handcrafted-by-algorithm levels, growing from 4×4 to 9×9.</p>
+    <div class="row"><button class="b" id="go">Play</button></div>
+    <div class="keys" id="prog"></div>
+    <div class="keys" id="help">Click a tile to rotate it, right-click to rotate back. Keyboard: arrow keys to move, <kbd>Space</kbd> to rotate, <kbd>R</kbd> to restart the level.</div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

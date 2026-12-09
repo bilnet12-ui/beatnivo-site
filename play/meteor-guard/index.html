@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-game="meteor-guard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Meteor Guard</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+<style>body{background:#0b0d14}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="hl"></span><span id="hr"></span></div>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Meteor Guard</h1>
+    <p>Protect the outpost from incoming rock. Large meteors split when hit. Survive the waves for as long as you can.</p>
+    <div class="row"><button class="b" id="go">Defend</button></div>
+    <div class="keys" id="best"></div>
+    <div class="keys" id="help">Aim with the mouse and click to fire, or use <kbd>←</kbd> <kbd>→</kbd> and <kbd>Space</kbd>.</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt">Outpost lost</h1>
+    <div class="stat" id="ds"></div>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="again">Try again</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

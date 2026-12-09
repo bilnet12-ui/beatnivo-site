@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-game="outpost-command">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Outpost Command</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+<style>body{background:#171a17}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="hl"></span><span id="hr"></span></div>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Outpost Command</h1>
+    <p>Grow your outposts, send squads to capture neutral and rival bases, and take the whole map. Rivals get smarter every sector.</p>
+    <div class="row"><button class="b" id="go">Start</button></div>
+    <div class="keys" id="prog"></div>
+    <div class="keys" id="help">Click one of your yellow outposts, then click a target to send half of its squad. Drag from outpost to outpost works too. Hold <kbd>Shift</kbd> while selecting to pick several sources.</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt"></h1>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="next">Next sector</button><button class="b alt" id="retry">Replay</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

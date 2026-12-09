@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-platform="standalone" data-game="chaos-cooking">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="Chaos Cooking: a co-op kitchen game for 1 to 4 cooks on one keyboard." />
+    <meta name="theme-color" content="#fc6c26" />
+    <title>Chaos Cooking</title>
+    <link rel="stylesheet" href="./game.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='22' fill='%23ffb627' stroke='%232b2d42' stroke-width='4'/%3E%3Crect x='14' y='8' width='36' height='16' rx='8' fill='%23fff' stroke='%232b2d42' stroke-width='4'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <div id="canvas-host" aria-hidden="true"></div>
+      <div id="ui-root"></div>
+    </div>
+    <noscript>Chaos Cooking needs JavaScript to run.</noscript>
+    <script src="../_sdk/bn-sdk.js"></script>
+    <script src="../_sdk/bn-compat.js"></script>
+    <script data-bn-game="./game.js" data-type="module" type="text/plain"></script>
+  </body>
+</html>

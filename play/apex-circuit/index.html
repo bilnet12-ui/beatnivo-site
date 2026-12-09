@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-game="apex-circuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Apex Circuit</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud"><span id="hl"></span><span id="hr"></span></div>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Apex Circuit</h1>
+    <p>Three laps against three rival drivers. Stay on the asphalt, cut nothing, and take the apex.</p>
+    <div class="row" id="tracks"></div>
+    <div class="keys" id="best"></div>
+    <div class="keys"><kbd>↑</kbd> / <kbd>W</kbd> throttle &nbsp; <kbd>↓</kbd> / <kbd>S</kbd> brake &nbsp; <kbd>←</kbd> <kbd>→</kbd> steer</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt">Finished</h1>
+    <div class="stat" id="ds"></div>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="again">Race again</button><button class="b alt" id="tomenu">Change track</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

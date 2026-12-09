@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-game="harbor-tycoon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Harbor Tycoon</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+<style>
+body { display: flex; touch-action: manipulation; }
+#view { position: relative; flex: 1 1 auto; min-width: 0; }
+#view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#side { flex: 0 0 340px; background: #16191d; border-left: 1px solid #262a30; display: flex; flex-direction: column; overflow: hidden; }
+.top { padding: 14px 16px 10px; border-bottom: 1px solid #262a30; }
+.money { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.rate { color: #9aa1ab; font-size: 13px; margin-top: 2px; }
+.goal { margin-top: 10px; font-size: 12px; color: #9aa1ab; }
+.bar { height: 5px; background: #262a30; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #f2b33d; width: 0; }
+#list { overflow-y: auto; padding: 8px; flex: 1; touch-action: pan-y; }
+.up { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 10px; border-radius: 8px; background: #1c2025; margin-bottom: 6px; border: 1px solid transparent; }
+.up h3 { margin: 0; font-size: 14px; }
+.up p { margin: 0; grid-column: 1; font-size: 12px; color: #9aa1ab; }
+.up .b { grid-row: 1 / span 2; grid-column: 2; min-width: 96px; padding: 9px 10px; font-size: 13px; }
+.up .b:disabled { background: #2b3037; color: #6b727c; cursor: default; }
+.lvl { color: #f2b33d; font-weight: 600; margin-left: 4px; font-size: 12px; }
+#unload { margin: 10px 16px 14px; }
+#toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: #1c2025; border: 1px solid #2b3037; border-radius: 8px; padding: 8px 14px; font-size: 13px; z-index: 6; }
+#toast[hidden] { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  body { flex-direction: column; }
+  #view { flex: 0 0 38%; }
+  #side { flex: 1 1 auto; border-left: 0; border-top: 1px solid #262a30; }
+}
+</style>
+</head>
+<body>
+<div id="view"><canvas id="c"></canvas><div id="toast" hidden></div></div>
+<aside id="side">
+  <div class="top">
+    <div class="money" id="money">$0</div>
+    <div class="rate" id="rate"></div>
+    <div class="goal"><span id="goalt"></span><div class="bar"><i id="goalb"></i></div></div>
+  </div>
+  <div id="list"></div>
+  <button class="b" id="unload">Unload cargo by hand</button>
+</aside>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

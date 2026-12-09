@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-game="pitch-clash">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pitch Clash</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Pitch Clash</h1>
+    <p>Fast one-on-one football. Two-minute matches, keepers on both lines, first to outscore wins.</p>
+    <div class="row"><button class="b" id="m1">Play vs CPU</button><button class="b alt" id="m2">2 players, 1 keyboard</button></div>
+    <div class="keys" id="rec"></div>
+    <div class="keys">Player 1: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, <kbd>Space</kbd> shoot<br>Player 2: <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move, <kbd>Enter</kbd> shoot<br>Against the CPU you can also use the arrow keys.</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt">Full time</h1>
+    <div class="stat" id="ds"></div>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="again">Rematch</button><button class="b alt" id="tomenu">Menu</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

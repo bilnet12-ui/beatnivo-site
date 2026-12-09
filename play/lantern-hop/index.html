@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-game="lantern-hop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lantern Hop</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+<style>body{background:#121726}.lv{min-width:52px}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><span id="hl"></span><span id="hr"></span></div>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Lantern Hop</h1>
+    <p>Guide Wick through the night woods to the lantern at the end of each level. Collect embers, avoid thorns, hop on beetles.</p>
+    <div class="row" id="levels"></div>
+    <div class="keys" id="help"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> move &nbsp; <kbd>Space</kbd> / <kbd>↑</kbd> jump (hold for higher) &nbsp; <kbd>R</kbd> restart</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt">Level complete</h1>
+    <div class="stat" id="ds"></div>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="next">Next level</button><button class="b alt" id="tomenu">Levels</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

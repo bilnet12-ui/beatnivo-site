@@ -1,0 +1,39 @@
+/* Shared base styles for Beatnivo first-party games (MIT) */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0f12; color: #e8eaed;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-user-select: none; user-select: none;
+  touch-action: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: absolute; display: block; }
+.ov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 5;
+  background: rgba(10, 12, 15, .72); padding: 16px; }
+.ov[hidden] { display: none; }
+.panel { background: #1a1d22; border: 1px solid #2b3037; border-radius: 10px; padding: 22px 24px; width: min(380px, 100%);
+  text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.panel h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+.panel p { margin: 0 0 14px; color: #a9afb8; font-size: 14px; line-height: 1.45; }
+.panel .stat { font-size: 28px; font-weight: 700; color: #fff; margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
+.panel .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.b { appearance: none; border: 0; border-radius: 7px; padding: 11px 18px; font: 600 14px/1 system-ui, sans-serif;
+  background: #f2b33d; color: #17130a; cursor: pointer; min-width: 120px; }
+.b:hover { background: #ffc457; }
+.b.alt { background: #2b3037; color: #e8eaed; }
+.b.alt:hover { background: #363c45; }
+.b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.keys { font-size: 12px; color: #858c96; margin-top: 12px; line-height: 1.6; }
+kbd { background: #2b3037; border-radius: 4px; padding: 1px 6px; font: 600 11px system-ui, sans-serif; color: #d8dbe0; }
+.hud { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none;
+  font-weight: 700; font-size: 15px; z-index: 3; text-shadow: 0 1px 2px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+.bn-pad { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 4; }
+.bn-btn { position: absolute; bottom: 16px; width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+  background: rgba(20, 22, 26, .45); color: #fff; font: 700 20px system-ui, sans-serif; touch-action: none; }
+.bn-btn.on { background: rgba(242, 179, 61, .55); }
+.clean .hud { display: none !important; }
+/* small embedded frames: keep menus inside the game area */
+@media (max-height: 320px) {
+  .ov { padding: 6px; }
+  .panel { padding: 10px 12px; }
+  .panel h1 { font-size: 16px; margin-bottom: 6px; }
+  .panel p, .panel .keys { display: none; }
+  .panel .stat { font-size: 20px; margin: 2px 0 8px; }
+  .b { padding: 8px 12px; min-width: 0; font-size: 13px; }
+}

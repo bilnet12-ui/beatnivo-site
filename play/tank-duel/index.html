@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-game="tank-duel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tank Duel</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ov" id="menu">
+  <div class="panel">
+    <h1>Tank Duel</h1>
+    <p>Two tanks, one arena. Shells ricochet off walls, so watch your angles. First to five rounds wins.</p>
+    <div class="row"><button class="b" id="m2">2 players, 1 keyboard</button><button class="b alt" id="m1">Play vs CPU</button></div>
+    <div class="keys">Yellow: <kbd>W</kbd><kbd>S</kbd> drive, <kbd>A</kbd><kbd>D</kbd> turn, <kbd>Space</kbd> fire<br>Blue: <kbd>↑</kbd><kbd>↓</kbd> drive, <kbd>←</kbd><kbd>→</kbd> turn, <kbd>Enter</kbd> fire</div>
+  </div>
+</div>
+<div class="ov" id="done" hidden>
+  <div class="panel">
+    <h1 id="dt"></h1>
+    <div class="stat" id="ds"></div>
+    <div class="row"><button class="b" id="again">Play again</button><button class="b alt" id="tomenu">Menu</button></div>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
