@@ -1,4 +1,4 @@
-window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.json?v=5d33221ce3";
+window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.json?v=46c3355759";
 /* Shared between the Node build and the browser. Plain ES5, no dependencies. */
 (function (root) {
   'use strict';
@@ -237,8 +237,11 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.
     if (kind === 'continue') return history().filter(function (e) { return Date.now() - e.last < 60 * 864e5; }).map(function (e) { return e.id; }).slice(0, 6);
     if (kind === 'recommended') return recommendedIds();
     if (kind === 'popular') return popularIds();
+    if (kind === 'new') return catalog.games.slice().sort(function (a, b) { return (b.addedAt || '').localeCompare(a.addedAt || ''); }).map(function (g) { return g.id; });
     return [];
   }
+  function touchSmall() { return window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024; }
+  BNApp.touchSmall = touchSmall;
   function cardsHTML(list) { return list.map(function (g) { return S.cardHTML(g); }).join(''); }
   function renderDynamic() {
     if (!catalog) return;
@@ -254,6 +257,20 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.
       el.innerHTML = cardsHTML(list);
       var empty = $('[data-dyn-empty="' + kind + '"]'); if (empty) empty.hidden = list.length > 0;
     });
+    // touch devices: swap desktop-only games in "You might also like" for ones that work on this device
+    var rel = $('.gp__more .grid');
+    if (rel && touchSmall()) {
+      var pl = $('#player'), cur = pl ? pl.getAttribute('data-id') : '';
+      var cats = byId[cur] ? byId[cur].categories : [];
+      var shown = $$('.card', rel).map(function (c) { return c.getAttribute('data-id'); });
+      var keep = shown.filter(function (id) { return byId[id] && byId[id].mobile; });
+      if (keep.length < shown.length) {
+        var share = function (g) { return g.categories.filter(function (c) { return cats.indexOf(c) >= 0; }).length + (g.original ? 0.5 : 0); };
+        var extra = catalog.games.filter(function (g) { return g.mobile && g.id !== cur && keep.indexOf(g.id) < 0; })
+          .sort(function (a, b) { return share(b) - share(a); }).map(function (g) { return g.id; });
+        rel.innerHTML = cardsHTML(catList(keep.concat(extra).slice(0, shown.length)));
+      }
+    }
     // sidebar entries
     $$('.sidebar li[data-dyn]').forEach(function (li) { li.hidden = !dynIds(li.getAttribute('data-dyn')).length; });
     syncFavButtons();
@@ -455,8 +472,12 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.
 
   /* ---------- privacy-friendly analytics ---------- */
   var queue = [];
+  function statsOptOut() { return store.get('nostats', false) === true; }
   function analyticsOn() {
-    if (!catalog || !catalog.analytics || !catalog.analytics.enabled || !catalog.analytics.endpoint) return false;
+    var a = catalog && catalog.analytics;
+    if (!a || !a.enabled) return false;
+    if (a.provider === 'goatcounter' ? !/^[a-z0-9-]{2,50}$/.test(a.code || '') : !a.endpoint) return false;
+    if (statsOptOut()) return false;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return false;
     if (/^(localhost|127\.|192\.168\.)/.test(location.hostname) && !/[?&]bn_track=1/.test(location.search)) return false;
     return true;
@@ -471,9 +492,26 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.
     if (!catalog) { queue.push(ev); return; }
     send(ev);
   }
+  /* GoatCounter: no cookies, no local storage, no fingerprinting. Page views are counted per path,
+     everything else is counted as an event named "kind/game", e.g. "game_start/tank-duel". */
+  function gcSend(ev) {
+    var a = catalog.analytics, view = ev.e === 'page_view';
+    var name = view ? ev.p : ev.e + (ev.g ? '/' + ev.g : '') + (ev.s ? '/' + ev.s + 's' : '') +
+      (ev.ms != null ? '/' + (ev.ms < 1000 ? 'under-1s' : ev.ms < 3000 ? '1-3s' : ev.ms < 8000 ? '3-8s' : 'over-8s') : '') + (ev.l != null ? '/' + ev.l : '');
+    var q = 'p=' + encodeURIComponent(name.slice(0, 200)) + '&s=' + encodeURIComponent(window.screen.width) +
+      '&b=0&rnd=' + Math.random().toString(36).slice(2, 8);
+    if (view) {
+      q += '&t=' + encodeURIComponent(document.title.slice(0, 120));
+      if (document.referrer && document.referrer.indexOf(location.origin) !== 0) q += '&r=' + encodeURIComponent(document.referrer.split('?')[0].slice(0, 200));
+    } else q += '&e=true&t=' + encodeURIComponent(ev.e);
+    var url = 'https://' + a.code + '.goatcounter.com/count?' + q;
+    if (navigator.sendBeacon) navigator.sendBeacon(url); else fetch(url, { method: 'POST', keepalive: true, credentials: 'omit', mode: 'no-cors' });
+  }
+  var SKIP_GC = { page_load: 1, search: 1 };
   function send(ev) {
     if (!analyticsOn()) return;
     try {
+      if (catalog.analytics.provider === 'goatcounter') { if (!SKIP_GC[ev.e]) gcSend(ev); return; }
       var data = JSON.stringify(ev);
       if (navigator.sendBeacon) navigator.sendBeacon(catalog.analytics.endpoint, new Blob([data], { type: 'text/plain' }));
       else fetch(catalog.analytics.endpoint, { method: 'POST', body: data, keepalive: true, credentials: 'omit' });
@@ -488,6 +526,37 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.
     }, 0);
   });
 
+  /* ---------- privacy notice: we set no cookies; statistics are anonymous and can be turned off ---------- */
+  function statsToggleSync() {
+    var off = statsOptOut();
+    $$('[data-stats-toggle]').forEach(function (b) {
+      b.textContent = off ? 'Turn statistics on' : 'Turn statistics off';
+      b.setAttribute('aria-pressed', off ? 'true' : 'false');
+    });
+    $$('[data-stats-state]').forEach(function (el) { el.textContent = off ? 'Statistics are off in this browser.' : 'Statistics are on in this browser.'; });
+  }
+  function setStats(on) { if (on) store.del('nostats'); else store.set('nostats', true); statsToggleSync(); }
+  BNApp.setStats = setStats;
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-stats-toggle]');
+    if (t) { setStats(statsOptOut()); toast(statsOptOut() ? 'Statistics turned off' : 'Statistics turned on'); }
+  });
+  function privacyNotice() {
+    if (store.get('notice', 0) >= 1 || $('.pnote')) return;
+    if (body.classList.contains('is-game') && window.innerWidth < 1024) return; /* never cover a game on a phone */
+    var bar = document.createElement('div');
+    bar.className = 'pnote'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Privacy');
+    bar.innerHTML = '<p><b>No cookies here.</b> Favorites and saves stay in your browser. We count visits and game starts anonymously, without cookies, to learn which games work. <a href="/privacy/">Privacy</a></p>' +
+      '<div class="pnote__b"><button type="button" class="btn btn--ghost" data-pn="off">Turn off statistics</button><button type="button" class="btn" data-pn="ok">OK</button></div>';
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pn]'); if (!b) return;
+      if (b.getAttribute('data-pn') === 'off') { setStats(false); toast('Statistics turned off'); }
+      store.set('notice', 1);
+      bar.parentNode.removeChild(bar);
+    });
+    document.body.appendChild(bar);
+  }
+
   /* ---------- 404 tracking ---------- */
   if ($('main[data-404]')) track('not_found', {});
 
@@ -498,6 +567,8 @@ window.BN_ICONS="/assets/icons.72c40c49d1.svg";window.BN_CATALOG="/data/catalog.
     idx = S.buildIndex(data.games, data.cats);
     BNApp.catalog = data; BNApp.byId = byId;
     queue.splice(0).forEach(send);
+    if (analyticsOn()) privacyNotice();
+    statsToggleSync();
     renderDynamic();
     searchPage();
     ready.splice(0).forEach(function (fn) { fn(data); });

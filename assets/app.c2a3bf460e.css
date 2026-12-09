@@ -495,6 +495,26 @@ body { background: var(--bg); }
 .card--xl .card__play { right: 14px; bottom: auto; top: 50px; width: 44px; height: 44px; }
 .card--xl .card__badges { left: 12px; top: 12px; }
 
+/* ---------- top bar + home: DJ Mixa ---------- */
+.top__dj { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 11px; border-radius: 999px; flex: none;
+  background: var(--sun); color: var(--midnight); font-size: 13.5px; font-weight: 750; white-space: nowrap; transition: transform .18s var(--ease), background-color .18s; }
+.top__dj:hover { background: #ffd666; transform: translateY(-1px); }
+.top__dj .i { width: 18px; height: 18px; }
+.djm { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 34px; padding: 26px 30px; border-radius: 22px; overflow: hidden;
+  background: var(--ocean); color: #fff; box-shadow: inset 0 0 0 2px rgba(56, 217, 197, .35); }
+.djm__text { position: relative; z-index: 1; max-width: 520px; }
+.djm__kicker { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--sun); font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.djm__kicker svg { width: 10px; height: 10px; fill: currentColor; }
+.djm h2 { margin: 0 0 6px; font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.djm p { margin: 0 0 16px; color: rgba(245, 247, 255, .88); font-size: 15px; }
+.djm .illu { position: relative; z-index: 1; width: 240px; height: 150px; flex: none; }
+@media (max-width: 1023px) { .djm .illu { width: 180px; height: 112px; } }
+@media (max-width: 767px) {
+  .djm { flex-direction: column-reverse; align-items: flex-start; padding: 22px; }
+  .djm .illu { width: 150px; height: 94px; }
+}
+@media (max-width: 559px) { .top__dj { height: 36px; padding: 0 10px; } .top__dj span { display: none; } }
+
 /* ---------- home: better together ---------- */
 .together { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 34px; padding: 26px 30px; border-radius: 22px; overflow: hidden;
   background: var(--blue); color: #fff; }
@@ -575,3 +595,30 @@ body { background: var(--bg); }
   .card__media, .ctile, .ctile .illu, .ocard, .ocard__play, .btn { transition: none; }
   .card__link:hover .card__media, .ctile:hover, .ctile:hover .illu, .ocard:hover, .ocard:hover .ocard__play { transform: none; }
 }
+
+/* ---------- privacy notice (no cookies; statistics can be turned off) ---------- */
+.pnote { position: fixed; left: 16px; bottom: 16px; z-index: 90; max-width: 440px; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); font-size: 13.5px; line-height: 1.45; }
+.pnote p { margin: 0; }
+.pnote a { color: inherit; text-decoration: underline; }
+.pnote__b { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.pnote .btn { padding: 7px 14px; font-size: 13px; }
+@media (max-width: 559px) { .pnote { left: 8px; right: 8px; bottom: 8px; max-width: none; } }
+.statsbox { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 10px 0 4px; }
+
+/* ---------- phones: categories as one compact swipeable row, so games show on the first screen ---------- */
+@media (max-width: 559px) {
+  .find { margin: 0 0 18px; }
+  .find__h { font-size: 19px; margin-bottom: 10px; }
+  .ctiles { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ctiles::-webkit-scrollbar { display: none; }
+  .ctiles li, .ctiles li:nth-child(n+4), .ctiles li:last-child { flex: 0 0 auto; grid-column: auto; scroll-snap-align: start; }
+  .ctile { height: 58px; min-width: 132px; padding: 9px 52px 9px 12px; border-radius: 12px; }
+  .ctile::after { display: none; }
+  .ctile .illu { width: 40px; height: 30px; right: 8px; top: 14px; }
+  .ctile__t { font-size: 14.5px; }
+  .ctile__n { font-size: 11.5px; }
+}
+
+/* ---------- desktop-only game on a touch device ---------- */
+.player__ov .btn--ghost { margin-top: 2px; }
+.player__big { display: block; margin-top: 6px; font-size: 12.5px; opacity: .75; font-weight: 500; }
