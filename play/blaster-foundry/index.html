@@ -1,0 +1,71 @@
+<!doctype html><html lang="en" data-game="blaster-foundry"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Blaster Foundry Tycoon</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="Your blaster factory"></canvas>
+<div id="floats" aria-hidden="true"></div>
+
+<div class="covertxt" id="coverTxt" hidden><div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div><h1>Blaster <em>Foundry</em></h1><p>Build your toy blaster factory.</p><div class="chip">3 lines · 38 builds · Rebirth</div></div>
+
+<header class="hud" id="hud">
+  <div class="hl">
+    <div class="pill cash"><i class="coin" aria-hidden="true">$</i><b id="hCash">0</b><small id="hRate">+$0/s</small></div>
+    <div class="pill rb" id="rbPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><b id="hRb">0</b></div>
+  </div>
+  <div class="hr">
+    <button id="menuBtn" class="ib" aria-label="Factory stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l5 3V10l5 3V6h6v14z"/></svg></button>
+    <button id="helpBtn" class="ib" aria-label="How to play">?</button>
+    <button id="soundBtn" class="ib" aria-label="Toggle sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  </div>
+</header>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="goal" id="goal" hidden><span class="gl">Next</span><b id="goalName"></b><em id="goalPrice"></em></div>
+
+<div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
+<div class="tbtns">
+  <button class="tb fire" id="fireBtn" hidden aria-label="Fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button class="tb jump" id="jumpBtn" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</div>
+<div class="keyhint" id="keyhint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · drag to look · <kbd>F</kbd> fire</div>
+
+<section class="ov" id="helpOv" hidden>
+  <div class="card help">
+    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1>Blaster <em>Foundry</em></h1>
+    <p class="lead">Build the best toy blaster factory in town. Machines press parts, assemble them into blasters and ship them for cash.</p>
+    <ol class="steps">
+      <li><b>Walk onto glowing pads</b> to buy machines. Green pads are affordable. The yellow arrow shows what to buy next.</li>
+      <li><b>Collect your cash</b> on the green pad in front of the vault. Later the Auto Collector does it for you.</li>
+      <li><b>Upgraders</b> on the belt make each blaster worth more: Assembler, Paint, Charger and more.</li>
+      <li><b>Grab a blaster</b> in the Armory and hit the robots at the Test Range for bonus cash.</li>
+      <li><b>Rebirth</b> when the Foundry Core is built: start over with more cash per blaster and a new outfit.</li>
+    </ol>
+    <p class="ctrl desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · drag the mouse to look · wheel to zoom · click or <kbd>F</kbd> to fire</p>
+    <p class="ctrl mob">Left side: move stick · Right side: drag to look, pinch to zoom · buttons to jump and fire</p>
+    <p class="note">Progress is saved in this browser.</p>
+    <div class="row"><button class="b" id="helpClose">Start building</button></div>
+  </div>
+</section>
+
+<section class="ov" id="menuOv" hidden>
+  <div class="card menu">
+    <h2>Your factory</h2>
+    <div class="prog"><i id="progBar"></i></div>
+    <p class="sub" id="progTxt"></p>
+    <ul class="stats" id="stats"></ul>
+    <div class="row"><button class="b" id="menuClose">Back to work</button></div>
+    <div class="reset"><button class="lnk" id="resetBtn">Reset progress</button>
+      <div id="resetConfirm" hidden><span>Erase everything, also rebirths?</span><button class="b sm danger" id="resetYes">Erase</button><button class="b sm ghost" id="resetNo">Keep</button></div></div>
+  </div>
+</section>
+
+<section class="ov" id="rbOv" hidden>
+  <div class="card rbc">
+    <div class="star" aria-hidden="true">★</div>
+    <h2>Rebirth?</h2>
+    <p class="sub">Your factory and cash reset, but every blaster you ship pays <b id="rbMult">x1.5</b> forever. You also unlock the <b id="rbOutfit">outfit</b> look.</p>
+    <div class="swatch" id="rbSwatch"></div>
+    <div class="row"><button class="b ghost" id="rbNo">Not yet</button><button class="b gold" id="rbYes">Rebirth</button></div>
+  </div>
+</section>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script></body></html>
