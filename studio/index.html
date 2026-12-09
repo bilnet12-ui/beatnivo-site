@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-theme="graphite" data-tone="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Beatnivo – music studio in your browser</title>
+  <link rel="icon" href="img/app-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="description" content="Beatnivo: make beats and songs in your browser. Drums, piano roll, sampler, mixer and guided lessons.">
+  <meta name="theme-color" content="#16171b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: https://*.supabase.co http://127.0.0.1:54321; connect-src 'self' https://*.supabase.co wss://*.supabase.co http://127.0.0.1:54321">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="brand-mark img app-logo" aria-hidden="true"><img src="img/app-icon.png" alt=""></span>
+      <button id="brandBtn" class="home-btn" title="Home: your projects, templates and lessons. Your song stays open (Esc on Home comes back)."><span data-icon="house" data-size="16"></span><span class="bt-t">Home</span></button>
+      <nav class="menubar">
+        <button id="fileMenuBtn" class="menu-btn" title="New, open, save, export, backups and settings">File</button>
+        <button id="viewMenuBtn" class="menu-btn" title="Panels, zoom, track height, theme and interface size">View</button>
+        <button id="modeBtn" class="menu-btn mode-btn" aria-haspopup="menu" title="Work mode: Beginner, Studio or Professional. It changes the layout, never your song or its sound."><span class="mode-dot" aria-hidden="true"></span><span id="modeName">Studio</span><span data-icon="chevDown" data-size="13" class="bt-caret"></span></button>
+      </nav>
+      <div class="proj-box">
+        <button id="projName" class="proj-name" title="Project name. Click to rename."></button>
+        <span id="saveState" class="save-state"></span>
+      </div>
+      <button id="saveBtn" class="btn primary save-btn" title="Save the project (Ctrl+S)"><span data-icon="save" data-size="16"></span><span class="bt-t">Save</span></button>
+      <button id="exportBtn" class="btn export-btn" title="Export the song as WAV, MP3, stems or MIDI (Ctrl+E)"><span data-icon="export" data-size="16"></span><span class="bt-t">Export</span></button>
+      <div class="btn-pair">
+        <button id="undoBtn" class="ibtn" title="Undo (Ctrl+Z)" data-icon="undo"></button>
+        <button id="redoBtn" class="ibtn" title="Redo (Ctrl+Y)" data-icon="redo"></button>
+      </div>
+    </div>
+
+    <div class="tb-center">
+      <div class="transport" role="group" aria-label="Transport">
+        <button id="toStartBtn" class="ibtn" data-icon="toStart" title="Go to the start, or the loop start (Home)"></button>
+        <button id="stopBtn" class="ibtn" data-icon="stop" title="Stop. Click again to go to the start."></button>
+        <button id="playBtn" class="play-btn" data-icon="play" title="Play / Pause (Space)"></button>
+        <button id="recBtn" class="ibtn rec" title="Record: play a MIDI keyboard, the computer keyboard or the sampler pads into the song (R)"><span class="rec-dot"></span></button>
+        <button id="metroBtn" class="ibtn toggle" data-icon="metro" title="Metronome: a click on every beat while playing"></button>
+      </div>
+      <div class="display" role="group" aria-label="Position, tempo and key">
+        <div class="disp-cell wide" title="Position: bar . beat . sixteenth, and the time">
+          <div id="posBars" class="disp-main">1.1.1</div>
+          <div id="posTime" class="disp-sub num">00:00.0</div>
+        </div>
+        <label class="disp-cell" title="Tempo in BPM. Type a number, or scroll with the mouse wheel.">
+          <input id="bpmInput" class="disp-input" type="number" min="40" max="240" step="1" aria-label="Tempo">
+          <span class="disp-sub">BPM</span>
+        </label>
+        <div class="disp-cell disp-time" title="Time signature (4 beats to the bar)">
+          <div class="disp-main">4/4</div>
+          <div class="disp-sub">Time</div>
+        </div>
+        <label class="disp-cell" title="The song's key. The sampler can match sounds to it.">
+          <select id="keySelect" class="disp-select" aria-label="Key"></select>
+          <span class="disp-sub">Key</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <button id="searchBtn" class="search-btn" title="Find any command, track, sound or lesson by typing (Ctrl+K)"><span data-icon="search" data-size="16"></span><span class="bt-t">Search…</span><span class="kbd">Ctrl K</span></button>
+      <div class="master" title="Master volume and level">
+        <canvas id="masterMeter" class="meter-h" width="160" height="14" aria-label="Master level"></canvas>
+        <input id="masterVol" class="slim" type="range" min="0" max="120" aria-label="Master volume">
+      </div>
+      <button id="midiBtn" class="midi-ind" title="MIDI">MIDI</button>
+      <button id="helpBtn" class="ibtn" data-icon="help" title="Help: lessons, keyboard shortcuts and search"></button>
+      <button id="themeBtn" class="theme-btn" title="Colour theme"></button>
+      <button id="settingsBtn" class="ibtn" data-icon="settings" title="Settings"></button>
+    </div>
+  </header>
+
+  <div class="workspace" id="workspace">
+    <!-- the library's sections, always in view; a click opens the panel beside it -->
+    <nav class="lib-rail" id="libRail" aria-label="Library">
+      <button class="lr-btn on" data-ltab="sounds" data-lcat="All" title="All sounds (Ctrl+B shows or hides the library)"><span data-icon="waveform" data-size="18"></span><span class="lr-t">All sounds</span></button>
+      <button class="lr-btn" data-lcat="Drums" title="Drums: kicks, snares, hats and drum loops"><span data-icon="drum" data-size="18"></span><span class="lr-t">Drums</span></button>
+      <button class="lr-btn" data-lcat="Bass" title="Bass: 808s, sub and synth basses, bass loops"><span data-icon="speaker" data-size="18"></span><span class="lr-t">Bass</span></button>
+      <button class="lr-btn" data-lcat="Keys" title="Keys: piano, chords and keys"><span data-icon="pianoKeys" data-size="18"></span><span class="lr-t">Keys</span></button>
+      <button class="lr-btn" data-lcat="Synths" title="Synths: leads, plucks, pads and synth loops"><span data-icon="synth" data-size="18"></span><span class="lr-t">Synths</span></button>
+      <button class="lr-btn" data-lcat="Vocals" title="Vocals: acapellas, phrases, adlibs and shouts"><span data-icon="mic" data-size="18"></span><span class="lr-t">Vocals</span></button>
+      <button class="lr-btn" data-lcat="FX" title="FX: risers, impacts, sweeps and textures"><span data-icon="sparkles" data-size="18"></span><span class="lr-t">FX</span></button>
+      <button class="lr-btn" id="railMore" title="More kinds: guitar, orchestral, MIDI, stems and other"><span data-icon="dots" data-size="18"></span><span class="lr-t">More</span></button>
+      <span class="lr-sep" aria-hidden="true"></span>
+      <button class="lr-btn" data-ltab="instruments" title="Instruments: synths, drum kit, piano, sampler and real instruments"><span data-icon="keyboardMusic" data-size="18"></span><span class="lr-t">Instruments</span></button>
+      <button class="lr-btn" data-ltab="packs" title="Sound packs: import and manage them"><span data-icon="packs" data-size="18"></span><span class="lr-t">Packs</span></button>
+      <span class="lr-sep" aria-hidden="true"></span>
+      <button class="lr-btn" id="railFavs" data-lcat="Favorites" title="Favorites: the sounds you marked with a heart"><span data-icon="heart" data-size="18"></span><span class="lr-t">Favorites</span></button>
+        <button class="lr-btn" data-lcat="Recent" title="Recently used: the sounds you put in a song lately, newest first"><span data-icon="history" data-size="18"></span><span class="lr-t">Recent</span></button>
+      <button class="lr-btn" data-lcat="My sounds" title="My Sounds: your imports and recordings"><span data-icon="folderOpen" data-size="18"></span><span class="lr-t">My Sounds</span></button>
+    </nav>
+    <aside class="left panel" id="leftPanel">
+      <div class="panel-body">
+        <div class="lp-head">
+          <span id="lpTitle" class="lp-title">All sounds</span>
+          <div class="spacer"></div>
+          <button class="lp-btn" id="libModeBtn" data-icon="maxi" data-size="16" title="Browse mode: a wider library for finding sounds"></button>
+          <button class="lp-btn" id="pinLeft" data-icon="pin" data-size="16" title="Unpin library"></button>
+          <span class="lp-div" aria-hidden="true"></span>
+          <button class="lp-btn" id="collapseLeft" data-icon="chevLeft" data-size="16" title="Collapse library (Ctrl+B)" aria-label="Collapse library"></button>
+        </div>
+        <div id="ltab-sounds" class="ltab">
+          <div class="lib-tools">
+            <label class="search">
+              <span data-icon="search"></span>
+              <input id="libSearch" type="search" placeholder="Search sounds…" autocomplete="off" aria-label="Search sounds" title="Search the sounds by name, kind or pack (words like drums, bass, vocal, kick)">
+            </label>
+          </div>
+          <div class="lib-filters">
+            <button id="libTypeBtn" class="lib-typebtn" title="Show loops, one-shots or both"><span id="libTypeText">All sounds</span><span data-icon="chevDown" data-size="14"></span></button>
+            <div class="seg small lib-type" id="libType">
+              <button class="tb-btn small" data-type="all" title="Loops and one-shots">All sounds</button>
+              <button class="tb-btn small" data-type="loop" title="Only loops: phrases that repeat in time">Loops</button>
+              <button class="tb-btn small" data-type="oneshot" title="Only one-shots: single hits and notes">One-shots</button>
+            </div>
+            <div class="spacer"></div>
+            <button id="importBtn" class="lib-import" title="Import your own audio files (WAV, MP3, FLAC, OGG…)"><span data-icon="import" data-size="16"></span><span>Import</span></button>
+            <button id="libFilterBtn" class="lp-btn lg" data-icon="filter" data-size="16" title="More filters: sound pack, and whether loops preview in the song tempo" aria-label="More filters"></button>
+          </div>
+          <!-- the kinds of sound as chips; a click shows only that kind -->
+          <div id="libChips" class="lib-chips"></div>
+          <div id="libSubs" class="lib-subs" hidden></div>
+          <div class="lib-head">
+            <span class="lib-n"><span id="libCount">0</span> sounds</span>
+            <span id="libActive" class="lib-active"></span>
+            <button id="libSort" class="lib-sort" title="Sort the list"><span id="libSortText">Name</span><span data-icon="upDown" data-size="13"></span></button>
+          </div>
+          <div id="libList" class="lib-list"></div>
+          <div id="libPlayer" class="lib-player"></div>
+        </div>
+        <div id="ltab-instruments" class="ltab" hidden>
+          <div id="instList" class="inst-list"></div>
+        </div>
+        <div id="ltab-packs" class="ltab" hidden></div>
+      </div>
+      <div class="resizer" data-resize="left" title="Drag to change the width"></div>
+    </aside>
+
+    <section class="center" id="center">
+      <div class="tl-toolbar">
+        <button id="toggleLeftBtn" class="btn toggle panel-toggle" title="Show or hide the sound library (Ctrl+B)"><span data-icon="library" data-size="17"></span><span class="bt-t">Library</span></button>
+        <div class="tb-sep"></div>
+        <div class="tb-group" data-group="edit" role="group" aria-label="Edit">
+          <div class="seg tools" id="tools" role="group" aria-label="Tools">
+          <button class="sbtn" data-tool="select" title="Select: click a clip to select it, drag to move it, drag an edge to resize it. Alt+drag copies. (V or 1)"><span data-icon="cursor" data-size="17"></span><span class="bt-t">Select</span></button>
+          <button class="sbtn" data-tool="pencil" title="Draw: click in a track to draw a new clip (B or 2)"><span data-icon="pencil" data-size="17"></span><span class="bt-t">Draw</span></button>
+          <button class="sbtn" data-tool="erase" title="Erase: click a clip to delete it (E or 3. While the computer keyboard plays notes, E is a note: use 3)"><span data-icon="eraser" data-size="17"></span><span class="bt-t">Erase</span></button>
+          <button class="sbtn" data-tool="split" title="Split: click inside a clip to cut it in two (C or 4)"><span data-icon="split" data-size="17"></span><span class="bt-t">Split</span></button>
+        </div>
+          <button id="addTrackBtn" class="btn" title="Add a track: drums, sampler, an instrument or audio"><span data-icon="plus" data-size="17"></span><span class="bt-t">Add track</span></button>
+        </div>
+        <div class="tb-group sel-tools" data-group="selection" role="group" aria-label="Selected clips" hidden>
+          <span class="sel-n" id="selCount"></span>
+          <button class="ibtn" id="selCopy" data-icon="copy" title="Copy the selected clips (Ctrl+C)" aria-label="Copy"></button>
+          <button class="ibtn" id="selCut" data-icon="scissors" title="Cut the selected clips (Ctrl+X)" aria-label="Cut"></button>
+          <button class="ibtn" id="selPaste" data-icon="clipboard" title="Paste at the playhead (Ctrl+V). Right-click a spot in the timeline to paste there." aria-label="Paste"></button>
+          <button class="ibtn" id="selDup" data-icon="duplicate" title="Duplicate: a copy right after the selection (Ctrl+D)" aria-label="Duplicate"></button>
+          <button class="ibtn" id="selDel" data-icon="trash" title="Delete the selected clips (Del)" aria-label="Delete"></button>
+          <button class="ibtn sm" id="selNone" data-icon="x" title="Select none (Esc)" aria-label="Select none"></button>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-group" data-group="navigate" role="group" aria-label="Navigate">
+          <button id="snapBtn" class="btn" title="Snap: clips move and resize in steps of this size. Off places them freely."><span data-icon="magnet" data-size="17"></span><span class="bt-t">Snap</span><span id="snapVal" class="bt-val">1/4</span><span data-icon="chevDown" data-size="14" class="bt-caret"></span></button>
+          <button id="loopBtn" class="btn toggle" title="Loop: repeat the marked bars on the ruler (Ctrl+L, or L when the computer keyboard is off). Drag in the strip at the top of the ruler to mark them."><span data-icon="loop" data-size="17"></span><span class="bt-t">Loop</span></button>
+          <button id="followBtn" class="btn toggle on" title="Follow: the timeline scrolls with the playhead while playing"><span data-icon="follow" data-size="17"></span><span class="bt-t">Follow</span></button>
+          <div class="zoom" title="Zoom (also + and −, Ctrl + mouse wheel, or the mouse wheel over the ruler)">
+            <button id="zoomOut" class="ibtn" data-icon="zoomOut" data-size="17" title="Zoom out (−)"></button>
+            <input id="zoom" class="slim" type="range" min="0" max="1000" value="500" aria-label="Zoom">
+            <button id="zoomIn" class="ibtn" data-icon="zoomIn" data-size="17" title="Zoom in (+)"></button>
+          </div>
+          <button id="fitBtn" class="btn" title="Fit Song: the whole song in view (F). G makes every track fit."><span data-icon="fit" data-size="17"></span><span class="bt-t">Fit</span></button>
+          <button id="rowHBtn" class="ibtn" data-icon="rows" data-size="17" title="Track height: small, medium, large or fit to the window"></button>
+        </div>
+        <div class="spacer"></div>
+        <button id="stemsBtn" class="btn" title="Stems: split the selected audio clip into vocals, melody, bass and drums"><span data-icon="stems" data-size="17"></span><span class="bt-t">Stems</span></button>
+        <button id="tbMore" class="btn tb-more" title="More: the tools that do not fit in the toolbar right now" aria-haspopup="menu"><span data-icon="more" data-size="17"></span><span class="bt-t">More</span></button>
+        <div class="tb-sep"></div>
+        <div class="tb-group" data-group="workspaces" role="group" aria-label="Workspaces">
+          <div class="seg views ws" role="group" aria-label="Workspace">
+            <button class="sbtn" data-ws="arrange" title="Arrange: the timeline gets the whole height (the panel below closes)"><span data-icon="arrange" data-size="17"></span><span class="bt-t">Arrange</span></button>
+            <button class="sbtn" data-btab="editor" title="Editor: the piano roll, drum grid or audio editor for the selected clip (F1)"><span data-icon="pianoRoll" data-size="17"></span><span class="bt-t">Editor</span></button>
+            <button class="sbtn" data-btab="sampler" title="Sampler: chop a sound and play it on pads (F2)"><span data-icon="sampler" data-size="17"></span><span class="bt-t">Sampler</span></button>
+            <button class="sbtn" data-btab="mixer" title="Mixer: volume, pan, EQ and effects for every track (F3)"><span data-icon="mixer" data-size="17"></span><span class="bt-t">Mixer</span></button>
+          </div>
+          <button id="toggleRightBtn" class="btn toggle panel-toggle" title="Show or hide the inspector: details of the selected clip, track and song (I)"><span data-icon="panelRight" data-size="17"></span><span class="bt-t">Inspector</span></button>
+        </div>
+      </div>
+
+      <div class="overview-wrap song-view" title="Overview of the whole song: drag the window to scroll, drag its edges to zoom, click to jump">
+        <canvas id="overview"></canvas>
+      </div>
+
+      <div id="tlScroll" class="tl-scroll song-view">
+        <div id="tlInner" class="tl-inner">
+          <div class="tl-ruler-row">
+            <div class="tl-corner"><span id="songLen"></span><button id="phSnapBtn" class="ph-snap-btn" title="Playhead snap: where the playhead lands when you click or drag on the ruler (separate from the clips' Snap). Hold Alt to place it freely."></button></div>
+            <div id="ruler" class="tl-ruler"></div>
+          </div>
+          <div id="tlRows" class="tl-rows"></div>
+        </div>
+      </div>
+      <!-- the playhead lives above the timeline, not inside it: moving it never repaints the tracks -->
+      <canvas id="phLayer" class="ph-layer song-view" aria-hidden="true"></canvas>
+
+      <div id="splitter" class="splitter" title="Drag to change the height of the panel below"></div>
+
+      <div class="bottom panel" id="bottom">
+        <div class="bottom-head">
+          <span id="bottomTitle" class="bottom-title">Editor</span>
+
+          <span id="editorTitle" class="editor-title"></span>
+          <div class="spacer"></div>
+          <div class="seg sm mx-width" id="mxWidth" role="group" aria-label="Mixer channel width" hidden>
+            <button class="sbtn" data-mxw="compact" aria-pressed="false" title="Compact channels: see more tracks at once">Compact</button>
+            <button class="sbtn" data-mxw="normal" aria-pressed="true" title="Normal channels">Normal</button>
+            <button class="sbtn" data-mxw="wide" aria-pressed="false" title="Wide channels: longer names and values">Wide</button>
+          </div>
+          <button class="btn toggle sm" id="kbdPlayBtn" hidden title="Computer keyboard (M). On: the keys A to L play notes on the selected track, Z and X change the octave, so E and L play notes too. Off: every letter is a shortcut again."><span data-icon="keyboard" data-size="16"></span><span class="bt-t">Computer keyboard</span></button>
+          <button class="btn sm" id="fullBottomBtn" title="Full screen: give this workspace the whole window (Esc to go back)"><span data-icon="expand" data-size="16"></span><span class="bt-t">Full screen</span></button>
+          <button class="ibtn sm" id="maxBottomBtn" data-icon="maximize" data-size="16" title="Make the panel bigger / smaller"></button>
+          <button class="ibtn sm" id="collapseBottomBtn" data-icon="chevDown" data-size="16" title="Hide the panel (Ctrl+J)"></button>
+        </div>
+        <div id="btab-editor" class="btab"></div>
+        <div id="btab-mixer" class="btab" hidden></div>
+        <div id="samplerView" class="btab sampler-view" hidden></div>
+      </div>
+    </section>
+
+    <aside class="right panel" id="rightPanel">
+      <div class="rail">
+        <button data-open-right="clip" data-icon="clip" title="Clip details: name, start, length (I)"></button>
+        <button data-open-right="track" data-icon="sliders" title="Track details: instrument, sound, effects (I)"></button>
+        <button data-open-right="project" data-icon="note" title="Song details: tempo, key, swing, export (I)"></button>
+      </div>
+      <div class="panel-body">
+        <div class="tabs">
+          <button class="tab on" data-rtab="clip" title="The selected clip: length, sound and fades">Clip</button>
+          <button class="tab" data-rtab="track" title="The selected track: instrument, volume and effects">Track</button>
+          <button class="tab" data-rtab="project" title="The whole song: tempo, key, master and swing">Project</button>
+          <div class="spacer"></div>
+          <button class="ibtn sm" id="pinRight" data-icon="pin" hidden title="Keep the inspector beside the timeline"></button>
+          <button class="hide-btn" id="collapseRight" title="Hide the inspector (I)"><span>Hide</span><span data-icon="chevRight"></span></button>
+        </div>
+        <div id="inspector" class="inspector"></div>
+      </div>
+      <div class="resizer" data-resize="right" title="Drag to change the width"></div>
+    </aside>
+  </div>
+
+  <div id="startScreen" class="start" role="dialog" aria-label="Start screen"></div>
+  <div id="menuLayer" class="menu-layer" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="busy" class="busy" hidden><div class="busy-box"><div id="busyText">Working…</div><div class="bar"><div id="busyBar"></div></div></div></div>
+
+  <script src="web-api.js"></script>
+  <script src="controls.js"></script>
+  <script src="model.js"></script>
+  <script src="templates.js"></script>
+  <script src="analysis.js"></script>
+  <script src="engine.js"></script>
+  <script src="icons.js"></script>
+  <script src="winctl.js"></script>
+  <script src="ui.js"></script>
+  <script src="sampler.js"></script>
+  <script src="stems.js"></script>
+  <script src="midi.js"></script>
+  <script src="packs.js"></script>
+  <script src="start.js"></script>
+  <script src="uisound.js"></script>
+  <script src="onboarding.js"></script>
+  <script src="intro.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="export.js"></script>
+  <script src="palette.js"></script>
+  <script src="workspaces.js"></script>
+  <script src="a11y.js"></script>
+  <script src="app.js"></script>
+  <script src="community-config.js"></script>
+  <script src="lib/supabase.js"></script>
+  <script src="community.js"></script>
+  <script src="lobbylib.js"></script>
+</body>
+</html>
