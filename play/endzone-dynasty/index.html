@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-game="endzone-dynasty">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Endzone Dynasty</title>
+<link rel="stylesheet" href="../_sdk/game.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="ov" id="menu">
+  <div class="panel">
+    <div class="tag">Beatnivo Original</div>
+    <h1 class="logo">ENDZONE<br><span>DYNASTY</span></h1>
+    <p>Pixel football. Call the play, drag back to throw, juke past tacklers and build a team that wins the Golden Helmet.</p>
+    <div class="col">
+      <button class="b" id="cont" hidden>Continue career</button>
+      <button class="b" id="newc">New career</button>
+      <button class="b alt" id="quick">Quick game</button>
+    </div>
+    <div class="keys" id="rec"></div>
+    <div class="keys">Throw: drag back from anywhere and let go, or tap a receiver. Keys <kbd>1</kbd>–<kbd>4</kbd> throw to a receiver.<br>Run: steer with your finger or <kbd>↑</kbd><kbd>↓</kbd>, <kbd>Space</kbd> or a quick tap to juke.</div>
+  </div>
+</div>
+
+<div class="ov" id="teams" hidden>
+  <div class="panel wide">
+    <h1>Pick your team</h1>
+    <p>Every team starts with an average roster. Win games, earn coaching points and train your players.</p>
+    <div class="grid" id="teamgrid"></div>
+    <div class="row"><button class="b alt" id="teamsback">Back</button></div>
+  </div>
+</div>
+
+<div class="ov" id="hub" hidden>
+  <div class="panel wide hubp">
+    <div class="hubhead">
+      <div><div class="tag" id="hubseason"></div><h1 id="hubteam"></h1></div>
+      <div class="cp"><span id="hubcp">0</span><small>coach points</small></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-t="next" class="on">Next game</button><button data-t="table">Table</button><button data-t="roster">Roster</button>
+    </div>
+    <div class="tabbody" id="tab-next"></div>
+    <div class="tabbody" id="tab-table" hidden></div>
+    <div class="tabbody" id="tab-roster" hidden></div>
+    <div class="row foot"><button class="b alt" id="hubmenu">Menu</button><button class="b" id="hubplay">Play</button></div>
+  </div>
+</div>
+
+<div class="ov" id="final" hidden>
+  <div class="panel">
+    <h1 id="ft">Final</h1>
+    <div class="stat" id="fs"></div>
+    <div class="box" id="fstats"></div>
+    <p id="fp"></p>
+    <div class="row"><button class="b" id="fnext">Continue</button></div>
+  </div>
+</div>
+
+<div class="ov" id="season" hidden>
+  <div class="panel wide">
+    <h1 id="sst">Season over</h1>
+    <p id="ssp"></p>
+    <div class="box left" id="ssnews"></div>
+    <div class="tag" id="drafttag">Draft: pick one rookie</div>
+    <div class="grid three" id="draft"></div>
+    <div class="row"><button class="b" id="ssnext">Start next season</button></div>
+  </div>
+</div>
+
+<div class="bar" id="call" hidden>
+  <div class="dd" id="dd"></div>
+  <div class="plays" id="plays"></div>
+</div>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

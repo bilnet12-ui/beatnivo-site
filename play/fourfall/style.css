@@ -1,0 +1,22 @@
+:root { --accent: #ffc531; --accent-ink: #2a1d00; --bg: #0e1222; --bg2: #18204a; }
+.ff { --sz: 400px; --cw: calc(var(--sz) / 7.6); width: var(--sz); height: var(--sz); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ff-ghosts { display: grid; grid-template-columns: repeat(7, var(--cw)); width: calc(var(--cw) * 7 + var(--cw) * .5); padding: 0 calc(var(--cw) * .25); height: var(--cw); }
+.ghost { display: block; margin: 12%; border-radius: 50%; opacity: 0; transition: opacity .12s; }
+.ghost.on { opacity: .55; }
+.ghost.s0 { background: #ff4f6d; } .ghost.s1 { background: #ffc531; }
+.ff-grid { display: grid; grid-template-columns: repeat(7, var(--cw)); padding: calc(var(--cw) * .25); border-radius: calc(var(--cw) * .35);
+  background: linear-gradient(170deg, #3159e8, #213fb8); box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.18), inset 0 -4px 0 rgba(0,0,0,.25); }
+.col { appearance: none; border: 0; padding: 0; margin: 0; background: transparent; display: grid; grid-template-rows: repeat(6, var(--cw)); cursor: default; border-radius: calc(var(--cw) * .3); }
+.col.ok { cursor: pointer; }
+.col.ok:hover { background: rgba(255,255,255,.07); }
+.col:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hole { display: block; margin: 9%; border-radius: 50%; background: #0c1230; box-shadow: inset 0 4px 6px rgba(0,0,0,.6); position: relative; overflow: visible; }
+.hole i { position: absolute; inset: 0; border-radius: 50%; display: none; }
+.hole.s0 i, .hole.s1 i { display: block; box-shadow: inset 0 -4px 6px rgba(0,0,0,.25), inset 0 3px 3px rgba(255,255,255,.35); }
+.hole.s0 i { background: radial-gradient(circle at 40% 35%, #ff8094, #ee3354 70%); }
+.hole.s1 i { background: radial-gradient(circle at 40% 35%, #ffe08a, #f4b312 70%); }
+.hole.s0 i::after, .hole.s1 i::after { content: ''; position: absolute; inset: 22%; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(0,0,0,.2); }
+.hole.last i { animation: fall calc(.12s + var(--fall, 1) * .055s) cubic-bezier(.5,0,.9,.6); }
+@keyframes fall { from { transform: translateY(calc(var(--fall, 1) * -118%)); } 80% { transform: translateY(0); } 90% { transform: translateY(-8%); } to { transform: translateY(0); } }
+.hole.win i { animation: glow 1s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 0 4px #fff, 0 0 18px 4px rgba(255,255,255,.8); } }

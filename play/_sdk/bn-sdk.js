@@ -18,6 +18,7 @@
     muted: false,
     paused: false,
     embedded: embedded,
+    account: null,
     touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
     params: new URLSearchParams(location.search)
   };
@@ -43,6 +44,8 @@
     if (m.type === 'init') {
       var p = m.payload || {};
       if (p.data && typeof p.data === 'object') store = p.data;
+      /* the signed-in Beatnivo account, if any: { id, name } (never a password or token) */
+      if (p.account && typeof p.account.id === 'string' && typeof p.account.name === 'string') BN.account = { id: p.account.id.slice(0, 64), name: p.account.name.slice(0, 40) };
       BN.muted = !!p.muted;
       finishReady();
     } else if (m.type === 'mute') {

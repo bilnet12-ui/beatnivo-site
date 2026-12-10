@@ -1,4 +1,4 @@
-window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.json?v=3b747ffa6b";
+window.BN_ICONS="/assets/icons.6dda32ab26.svg";window.BN_CATALOG="/data/catalog.json?v=1f75489e73";window.BN_ACCOUNT={"url":"https://rozbthuxamlavjucnsgo.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvemJ0aHV4YW1sYXZqdWNuc2dvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTk3MjQsImV4cCI6MjExMTk5NTcyNH0.UAZ9gHCfU1JT7M0uu9GcvYOyGy37nwfmKhroDUr07U0","storageKey":"mv:account","sdk":"/studio/lib/supabase.js"};
 /* Shared between the Node build and the browser. Plain ES5, no dependencies. */
 (function (root) {
   'use strict';
@@ -237,8 +237,11 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
     if (kind === 'continue') return history().filter(function (e) { return Date.now() - e.last < 60 * 864e5; }).map(function (e) { return e.id; }).slice(0, 6);
     if (kind === 'recommended') return recommendedIds();
     if (kind === 'popular') return popularIds();
+    if (kind === 'new') return catalog.games.slice().sort(function (a, b) { return (b.addedAt || '').localeCompare(a.addedAt || ''); }).map(function (g) { return g.id; });
     return [];
   }
+  function touchSmall() { return window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024; }
+  BNApp.touchSmall = touchSmall;
   function cardsHTML(list) { return list.map(function (g) { return S.cardHTML(g); }).join(''); }
   function renderDynamic() {
     if (!catalog) return;
@@ -254,6 +257,20 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
       el.innerHTML = cardsHTML(list);
       var empty = $('[data-dyn-empty="' + kind + '"]'); if (empty) empty.hidden = list.length > 0;
     });
+    // touch devices: swap desktop-only games in "You might also like" for ones that work on this device
+    var rel = $('.gp__more .grid');
+    if (rel && touchSmall()) {
+      var pl = $('#player'), cur = pl ? pl.getAttribute('data-id') : '';
+      var cats = byId[cur] ? byId[cur].categories : [];
+      var shown = $$('.card', rel).map(function (c) { return c.getAttribute('data-id'); });
+      var keep = shown.filter(function (id) { return byId[id] && byId[id].mobile; });
+      if (keep.length < shown.length) {
+        var share = function (g) { return g.categories.filter(function (c) { return cats.indexOf(c) >= 0; }).length + (g.original ? 0.5 : 0); };
+        var extra = catalog.games.filter(function (g) { return g.mobile && g.id !== cur && keep.indexOf(g.id) < 0; })
+          .sort(function (a, b) { return share(b) - share(a); }).map(function (g) { return g.id; });
+        rel.innerHTML = cardsHTML(catList(keep.concat(extra).slice(0, shown.length)));
+      }
+    }
     // sidebar entries
     $$('.sidebar li[data-dyn]').forEach(function (li) { li.hidden = !dynIds(li.getAttribute('data-dyn')).length; });
     syncFavButtons();
@@ -455,8 +472,12 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
 
   /* ---------- privacy-friendly analytics ---------- */
   var queue = [];
+  function statsOptOut() { return store.get('nostats', false) === true; }
   function analyticsOn() {
-    if (!catalog || !catalog.analytics || !catalog.analytics.enabled || !catalog.analytics.endpoint) return false;
+    var a = catalog && catalog.analytics;
+    if (!a || !a.enabled) return false;
+    if (a.provider === 'goatcounter' ? !/^[a-z0-9-]{2,50}$/.test(a.code || '') : !a.endpoint) return false;
+    if (statsOptOut()) return false;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return false;
     if (/^(localhost|127\.|192\.168\.)/.test(location.hostname) && !/[?&]bn_track=1/.test(location.search)) return false;
     return true;
@@ -471,9 +492,26 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
     if (!catalog) { queue.push(ev); return; }
     send(ev);
   }
+  /* GoatCounter: no cookies, no local storage, no fingerprinting. Page views are counted per path,
+     everything else is counted as an event named "kind/game", e.g. "game_start/tank-duel". */
+  function gcSend(ev) {
+    var a = catalog.analytics, view = ev.e === 'page_view';
+    var name = view ? ev.p : ev.e + (ev.g ? '/' + ev.g : '') + (ev.s ? '/' + ev.s + 's' : '') +
+      (ev.ms != null ? '/' + (ev.ms < 1000 ? 'under-1s' : ev.ms < 3000 ? '1-3s' : ev.ms < 8000 ? '3-8s' : 'over-8s') : '') + (ev.l != null ? '/' + ev.l : '');
+    var q = 'p=' + encodeURIComponent(name.slice(0, 200)) + '&s=' + encodeURIComponent(window.screen.width) +
+      '&b=0&rnd=' + Math.random().toString(36).slice(2, 8);
+    if (view) {
+      q += '&t=' + encodeURIComponent(document.title.slice(0, 120));
+      if (document.referrer && document.referrer.indexOf(location.origin) !== 0) q += '&r=' + encodeURIComponent(document.referrer.split('?')[0].slice(0, 200));
+    } else q += '&e=true&t=' + encodeURIComponent(ev.e);
+    var url = 'https://' + a.code + '.goatcounter.com/count?' + q;
+    if (navigator.sendBeacon) navigator.sendBeacon(url); else fetch(url, { method: 'POST', keepalive: true, credentials: 'omit', mode: 'no-cors' });
+  }
+  var SKIP_GC = { page_load: 1, search: 1 };
   function send(ev) {
     if (!analyticsOn()) return;
     try {
+      if (catalog.analytics.provider === 'goatcounter') { if (!SKIP_GC[ev.e]) gcSend(ev); return; }
       var data = JSON.stringify(ev);
       if (navigator.sendBeacon) navigator.sendBeacon(catalog.analytics.endpoint, new Blob([data], { type: 'text/plain' }));
       else fetch(catalog.analytics.endpoint, { method: 'POST', body: data, keepalive: true, credentials: 'omit' });
@@ -488,6 +526,37 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
     }, 0);
   });
 
+  /* ---------- privacy notice: we set no cookies; statistics are anonymous and can be turned off ---------- */
+  function statsToggleSync() {
+    var off = statsOptOut();
+    $$('[data-stats-toggle]').forEach(function (b) {
+      b.textContent = off ? 'Turn statistics on' : 'Turn statistics off';
+      b.setAttribute('aria-pressed', off ? 'true' : 'false');
+    });
+    $$('[data-stats-state]').forEach(function (el) { el.textContent = off ? 'Statistics are off in this browser.' : 'Statistics are on in this browser.'; });
+  }
+  function setStats(on) { if (on) store.del('nostats'); else store.set('nostats', true); statsToggleSync(); }
+  BNApp.setStats = setStats;
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-stats-toggle]');
+    if (t) { setStats(statsOptOut()); toast(statsOptOut() ? 'Statistics turned off' : 'Statistics turned on'); }
+  });
+  function privacyNotice() {
+    if (store.get('notice', 0) >= 1 || $('.pnote')) return;
+    if (body.classList.contains('is-game') && window.innerWidth < 1024) return; /* never cover a game on a phone */
+    var bar = document.createElement('div');
+    bar.className = 'pnote'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Privacy');
+    bar.innerHTML = '<p><b>No cookies here.</b> Favorites and saves stay in your browser. We count visits and game starts anonymously, without cookies, to learn which games work. <a href="/privacy/">Privacy</a></p>' +
+      '<div class="pnote__b"><button type="button" class="btn btn--ghost" data-pn="off">Turn off statistics</button><button type="button" class="btn" data-pn="ok">OK</button></div>';
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pn]'); if (!b) return;
+      if (b.getAttribute('data-pn') === 'off') { setStats(false); toast('Statistics turned off'); }
+      store.set('notice', 1);
+      bar.parentNode.removeChild(bar);
+    });
+    document.body.appendChild(bar);
+  }
+
   /* ---------- 404 tracking ---------- */
   if ($('main[data-404]')) track('not_found', {});
 
@@ -498,6 +567,8 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
     idx = S.buildIndex(data.games, data.cats);
     BNApp.catalog = data; BNApp.byId = byId;
     queue.splice(0).forEach(send);
+    if (analyticsOn()) privacyNotice();
+    statsToggleSync();
     renderDynamic();
     searchPage();
     ready.splice(0).forEach(function (fn) { fn(data); });
@@ -620,4 +691,388 @@ window.BN_ICONS="/assets/icons.babe09b45d.svg";window.BN_CATALOG="/data/catalog.
     $$('.sidebar .nav__a, .tabs a').slice(0, 14).forEach(prefetch);
   });
   try { window.history.replaceState({ y: window.scrollY }, ''); } catch (e) { /* ignore */ }
+})();
+
+/* Beatnivo Games — accounts and cloud saves (runs on every page, after app.js).
+   Uses the same Supabase project and the same username accounts as the DJ Mixa studio,
+   so one Beatnivo account works in both places. The Supabase library is only loaded
+   when someone opens the sign-in box or already has a saved session. */
+(function () {
+  'use strict';
+  var App = window.BNApp, CFG = window.BN_ACCOUNT;
+  if (!App || !CFG || !CFG.url || !CFG.anonKey) return;
+  var $ = App.$, store = App.store;
+  var btn = $('#acctBtn'), dlg = $('#acctDlg');
+  if (!btn || !dlg) return;
+  btn.hidden = false;
+
+  var USER_DOMAIN = 'users.beatnivo.com'; /* never mailed: the username is the whole login */
+  var TABLE = 'bn_progress';
+  var sb = null, loading = null, session = null, me = null;
+  var syncState = 'idle'; /* idle | syncing | ok | offline | unavailable */
+  var lastSync = 0, pushT = 0, applying = false, inflight = null, again = false;
+
+  var userEmail = function (u) { return u + '@' + USER_DOMAIN; };
+  var usernameOf = function (email) { return String(email || '').replace('@' + USER_DOMAIN, ''); };
+  var isObj = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
+  var hasSaved = function () { try { return !!localStorage.getItem(CFG.storageKey); } catch (e) { return false; } };
+
+  /* ---------- the Supabase client, loaded on demand ---------- */
+  function client() {
+    if (sb) return Promise.resolve(sb);
+    if (loading) return loading;
+    loading = new Promise(function (resolve, reject) {
+      var done = function () {
+        if (!window.supabase || !window.supabase.createClient) { reject(new Error('Could not load the sign-in service.')); return; }
+        sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: CFG.storageKey } });
+        sb.auth.onAuthStateChange(function (ev, s) {
+          var was = session && session.user.id;
+          session = s || null;
+          if (!s && was) signedOut(false);
+        });
+        resolve(sb);
+      };
+      if (window.supabase && window.supabase.createClient) { done(); return; }
+      var s = document.createElement('script');
+      s.src = CFG.sdk; s.async = true;
+      s.onload = done;
+      s.onerror = function () { loading = null; reject(new Error('No connection. Check the internet and try again.')); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+
+  /* ---------- who is signed in (cached so the header and games know at once) ---------- */
+  function setMe(v) { me = v; if (v) store.set('acct:me', v); else store.del('acct:me'); paintButton(); }
+  me = store.get('acct:me', null, function (v) { return isObj(v) && typeof v.id === 'string' && typeof v.name === 'string'; });
+
+  function paintButton() {
+    var t = $('.acct__t', btn), av = $('.acct__av', btn);
+    if (me) {
+      btn.classList.add('is-in');
+      t.textContent = me.name;
+      av.textContent = (me.name || '?').charAt(0).toUpperCase();
+      btn.setAttribute('aria-label', 'Your account: ' + me.name);
+      btn.title = 'Signed in as ' + me.name;
+    } else {
+      btn.classList.remove('is-in');
+      t.textContent = 'Sign in';
+      av.textContent = '';
+      btn.setAttribute('aria-label', 'Sign in or create an account');
+      btn.title = 'Sign in to save your progress';
+    }
+  }
+
+  function loadName(user) {
+    var uname = usernameOf(user.email);
+    var base = { id: user.id, name: uname, user: uname };
+    return sb.from('profiles').select('artist_name').eq('id', user.id).maybeSingle()
+      .then(function (r) { if (r && r.data && r.data.artist_name) base.name = r.data.artist_name; return base; }, function () { return base; });
+  }
+
+  /* ---------- cloud saves ---------- */
+  var SAVE_MAX = 400000, TOTAL_MAX = 3500000;
+  function localData() {
+    var saves = {}, at = store.get('saveAt', {}, isObj);
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('bn:save:') === 0) {
+          var id = k.slice(8), raw = localStorage.getItem(k);
+          if (!raw || raw.length > SAVE_MAX) continue;
+          try { var d = JSON.parse(raw); if (isObj(d) && Object.keys(d).length) saves[id] = { at: Number(at[id]) || 0, d: d }; } catch (e) { /* skip */ }
+        }
+      }
+    } catch (e) { /* storage blocked */ }
+    return {
+      v: 1,
+      favs: store.get('favs', [], Array.isArray).filter(function (x) { return typeof x === 'string'; }),
+      history: store.get('history', [], Array.isArray).filter(function (h) { return isObj(h) && typeof h.id === 'string'; }),
+      scores: store.get('scores', {}, isObj),
+      saves: saves
+    };
+  }
+  /* Three-way keep rule: with the ids from the last sync on this device (base), something
+     removed on one side stays removed; with no base (first sign-in here) both sides are joined. */
+  function keep(id, inL, inC, base) { return (inL && inC) || ((inL || inC) && !base[id]); }
+  function idSet(list) { var o = {}; list.forEach(function (x) { o[x] = 1; }); return o; }
+  function merge(L, C, B) {
+    C = isObj(C) ? C : {};
+    var out = { v: 1 }, cf = Array.isArray(C.favs) ? C.favs : [], bf = idSet(B.favs || []);
+    var lset = idSet(L.favs), cset = idSet(cf);
+    out.favs = L.favs.concat(cf.filter(function (x) { return !lset[x]; })).filter(function (x) { return keep(x, lset[x], cset[x], bf); }).slice(0, 200);
+
+    var hist = {}, order = [], bh = idSet(B.history || []);
+    var addH = function (h, side) {
+      if (!isObj(h) || typeof h.id !== 'string') return;
+      var e = hist[h.id];
+      if (!e) { hist[h.id] = e = { v: {}, L: false, C: false }; order.push(h.id); }
+      e[side] = true;
+      var v = e.v;
+      v.id = h.id;
+      v.plays = Math.max(v.plays || 0, Number(h.plays) || 0);
+      v.secs = Math.max(v.secs || 0, Number(h.secs) || 0);
+      v.last = Math.max(v.last || 0, Number(h.last) || 0);
+      v.first = v.first ? Math.min(v.first, Number(h.first) || v.first) : Number(h.first) || 0;
+    };
+    L.history.forEach(function (h) { addH(h, 'L'); });
+    (Array.isArray(C.history) ? C.history : []).forEach(function (h) { addH(h, 'C'); });
+    out.history = order.filter(function (id) { return keep(id, hist[id].L, hist[id].C, bh); }).map(function (id) { return hist[id].v; })
+      .sort(function (a, b) { return b.last - a.last; }).slice(0, 60);
+
+    out.scores = {};
+    var cs = isObj(C.scores) ? C.scores : {};
+    Object.keys(L.scores).concat(Object.keys(cs)).forEach(function (id) {
+      var a = L.scores[id], b = cs[id];
+      if (!isObj(b) || typeof b.value !== 'number') { if (isObj(a)) out.scores[id] = a; return; }
+      if (!isObj(a) || typeof a.value !== 'number') { out.scores[id] = b; return; }
+      out.scores[id] = (a.higher ? a.value >= b.value : a.value <= b.value) ? a : b;
+    });
+
+    out.saves = {};
+    var csv = isObj(C.saves) ? C.saves : {}, bs = B.saves || {}, total = 0;
+    Object.keys(L.saves).concat(Object.keys(csv).filter(function (id) { return !L.saves[id]; })).forEach(function (id) {
+      var a = L.saves[id], b = isObj(csv[id]) && isObj(csv[id].d) ? csv[id] : null;
+      if (!keep(id, !!a, !!b, bs)) return;
+      var pick = !b ? a : !a ? b : (a.at > b.at ? a : b.at > a.at ? b : (JSON.stringify(a.d).length >= JSON.stringify(b.d).length ? a : b));
+      var size = JSON.stringify(pick.d).length;
+      if (total + size > TOTAL_MAX) return;
+      total += size;
+      out.saves[id] = pick;
+    });
+    return out;
+  }
+  function baseOf(d) { var s = {}; Object.keys(d.saves).forEach(function (id) { s[id] = 1; }); return { favs: d.favs.slice(), history: d.history.map(function (h) { return h.id; }), saves: s }; }
+  var same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+
+  function applyLocal(d) {
+    applying = true;
+    try {
+      store.set('favs', d.favs); store.set('history', d.history); store.set('scores', d.scores);
+      var at = store.get('saveAt', {}, isObj);
+      Object.keys(d.saves).forEach(function (id) { store.set('save:' + id, d.saves[id].d); if (d.saves[id].at) at[id] = d.saves[id].at; });
+      /* a save removed on another device */
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i--) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf('bn:save:') === 0 && !d.saves[k.slice(8)]) {
+            var raw = localStorage.getItem(k);
+            if (raw && raw.length <= SAVE_MAX) localStorage.removeItem(k);
+          }
+        }
+      } catch (e) { /* ignore */ }
+      store.set('saveAt', at);
+    } finally { applying = false; }
+    if (App.renderDynamic) try { App.renderDynamic(); } catch (e) { /* ignore */ }
+    document.dispatchEvent(new CustomEvent('bn:progress'));
+  }
+
+  function setSync(s) { syncState = s; paintPanel(); }
+  function sync(force) {
+    if (!sb || !session) return Promise.resolve();
+    if (syncState === 'unavailable') return Promise.resolve();
+    if (!force && Date.now() - lastSync < 90000) return Promise.resolve();
+    if (inflight) { if (force) again = true; return inflight; }
+    setSync('syncing');
+    var uid = session.user.id;
+    inflight = sb.from(TABLE).select('data').eq('user_id', uid).maybeSingle().then(function (r) {
+      if (r.error) throw r.error;
+      var L = localData(), C = r.data ? r.data.data : null;
+      var baseAll = store.get('acct:base', null, isObj);
+      var B = baseAll && baseAll.uid === uid ? baseAll : {};
+      var M = merge(L, C, B);
+      if (!same(M, L)) applyLocal(M);
+      var p = same(M, C) ? null : sb.from(TABLE).upsert({ user_id: uid, data: M, updated_at: new Date().toISOString() });
+      return Promise.resolve(p).then(function (w) {
+        if (w && w.error) throw w.error;
+        var b = baseOf(M); b.uid = uid; store.set('acct:base', b);
+        lastSync = Date.now();
+        setSync('ok');
+      });
+    }).catch(function (e) {
+      var m = String((e && (e.message || e.code)) || e);
+      if (/PGRST205|42P01|does not exist|schema cache/i.test(m)) setSync('unavailable');
+      else setSync('offline');
+    }).then(function () {
+      inflight = null;
+      if (again) { again = false; return sync(true); }
+    });
+    return inflight;
+  }
+  /* a change here: read, merge and write, so changes made on another device are kept */
+  function push() { if (session) sync(true); }
+  /* every change to favorites, history, scores and saves is sent a few seconds later */
+  var rawSet = store.set, rawDel = store.del;
+  var SYNCED = /^(favs|history|scores|save:.+)$/;
+  store.set = function (k, v) {
+    var ok = rawSet.call(store, k, v);
+    if (!applying && k.indexOf('save:') === 0) { var at = store.get('saveAt', {}, isObj); at[k.slice(5)] = Date.now(); rawSet.call(store, 'saveAt', at); }
+    if (!applying && SYNCED.test(k)) dirty();
+    return ok;
+  };
+  store.del = function (k) { rawDel.call(store, k); if (!applying && SYNCED.test(k)) dirty(); };
+  function dirty() {
+    if (!me) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(function () { client().then(function () { if (session) push(); }); }, 4000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && pushT && session) { clearTimeout(pushT); pushT = 0; push(); }
+    else if (document.visibilityState === 'visible' && session) sync(false);
+  });
+
+  /* ---------- sign in, sign out ---------- */
+  function signedIn(s, fresh) {
+    session = s;
+    return loadName(s.user).then(function (who) {
+      setMe(who);
+      if (fresh) App.toast('Signed in as ' + who.name);
+      return sync(true);
+    });
+  }
+  function signedOut(local) {
+    session = null;
+    setMe(null);
+    store.del('acct:base');
+    lastSync = 0; syncState = 'idle';
+    if (local !== false) App.toast('Signed out. Your progress stays on this device too.');
+    if (dlg.open) render();
+  }
+  function restore() {
+    return client().then(function () { return sb.auth.getSession(); }).then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (s) return signedIn(s, false);
+      if (me) signedOut(false);
+    }).catch(function () { /* offline: keep the cached name, try again later */ });
+  }
+
+  /* ---------- the dialog ---------- */
+  var mode = 'signin', deleting = false;
+  var form = $('#acctForm', dlg), panel = $('#acctPanel', dlg), msg = $('#acctMsg', dlg);
+  var head = $('#acct-h', dlg), lead = $('#acctLead', dlg), go = $('#acctGo', dlg);
+  var uIn = form.elements.user, pIn = form.elements.pw, p2In = form.elements.pw2, p2Wrap = $('#acctPw2', dlg);
+  function say(t, kind) { msg.textContent = t || ''; msg.hidden = !t; msg.className = 'dlg__msg' + (kind ? ' ' + kind : ''); }
+  function setMode(m) {
+    mode = m;
+    var c = m === 'create';
+    $$('.seg__b', dlg).forEach(function (b) { var on = b.getAttribute('data-mode') === m; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    head.textContent = c ? 'Create a Beatnivo account' : 'Sign in to Beatnivo';
+    lead.textContent = c ? 'Pick a username and a password. No e-mail needed. Your favorites, best scores and game saves follow you to every device.' : 'Sign in to get your favorites, best scores and game saves on this device.';
+    p2Wrap.hidden = !c;
+    pIn.autocomplete = c ? 'new-password' : 'current-password';
+    go.textContent = c ? 'Create account' : 'Sign in';
+    $('#acctHint', dlg).textContent = c ? 'Username: 3 to 20 letters (a-z), digits, _ . or -. Password: at least 8 characters. Write it down: without an e-mail it cannot be reset.' : 'The same account works in the DJ Mixa studio.';
+    say('');
+  }
+  function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+  function render() {
+    var inn = !!me;
+    form.hidden = inn; panel.hidden = !inn;
+    if (inn) paintPanel(); else setMode(mode);
+  }
+  var SYNC_TEXT = {
+    idle: '', syncing: 'Saving to your account…', ok: 'Saved to your account', offline: 'Not connected. Changes are kept here and saved when you are back online.',
+    unavailable: 'Cloud saves are being set up. Your progress is kept on this device for now.'
+  };
+  function paintPanel() {
+    if (!me || panel.hidden) return;
+    $('.acct__big', panel).textContent = (me.name || '?').charAt(0).toUpperCase();
+    $('#acctName', panel).textContent = me.name;
+    $('#acctUser', panel).textContent = me.user && me.user !== me.name ? '@' + me.user : '';
+    var st = $('#acctSync', panel);
+    st.textContent = SYNC_TEXT[syncState] || '';
+    st.setAttribute('data-s', syncState);
+    var conf = $('#acctDelConfirm', panel);
+    conf.hidden = !deleting; $('#acctActions', panel).hidden = deleting;
+  }
+  function open() {
+    deleting = false;
+    render();
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+    if (!me) setTimeout(function () { uIn.focus(); }, 30);
+    client().catch(function (e) { if (!me) say(e.message, 'err'); });
+    if (me) sync(false);
+  }
+  function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+
+  btn.addEventListener('click', open);
+  $$('[data-close]', dlg).forEach(function (b) { b.addEventListener('click', close); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  $$('.seg__b', dlg).forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); uIn.focus(); }); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = mode === 'create', u = uIn.value.trim().toLowerCase(), p = pIn.value;
+    if (!/^[a-z0-9][a-z0-9_.-]{2,19}$/.test(u)) { say('The username is 3 to 20 letters (a-z), digits, _ . or -, starting with a letter or digit.', 'err'); uIn.focus(); return; }
+    if (p.length < 8) { say('The password needs at least 8 characters.', 'err'); pIn.focus(); return; }
+    if (c && p !== p2In.value) { say('The two passwords are not the same.', 'err'); p2In.focus(); return; }
+    go.disabled = true; say(c ? 'Creating your account…' : 'Signing in…');
+    client().then(function () {
+      return c ? sb.auth.signUp({ email: userEmail(u), password: p }) : sb.auth.signInWithPassword({ email: userEmail(u), password: p });
+    }).then(function (res) {
+      var err = res.error;
+      if (err || !res.data || !res.data.session) {
+        var m = err ? String(err.message || '') : '';
+        if (c && /already|registered|exists/i.test(m)) throw new Error('That username is taken. Try another one.');
+        if (!c && /invalid login|credentials/i.test(m)) throw new Error('Wrong username or password.');
+        if (/rate|too many|security purposes/i.test(m)) throw new Error('Too many tries. Wait a minute and try again.');
+        if (c && /weak|password/i.test(m)) throw new Error('Choose a stronger password (longer, with letters and digits).');
+        throw new Error(m || 'Could not sign in. Try again.');
+      }
+      pIn.value = ''; p2In.value = '';
+      return signedIn(res.data.session, true);
+    }).then(function () {
+      go.disabled = false;
+      render();
+    }, function (e2) {
+      go.disabled = false;
+      var m = String((e2 && e2.message) || e2);
+      say(/Failed to fetch|NetworkError|network/i.test(m) ? 'No connection to the Beatnivo server. Check the internet and try again.' : m, 'err');
+    });
+  });
+
+  $('#acctOut', dlg).addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    var finish = function () { b.disabled = false; signedOut(); close(); };
+    clearTimeout(pushT);
+    client().then(function () { if (session) push(); return sb.auth.signOut(); }).then(finish, finish);
+  });
+  $('#acctDel', dlg).addEventListener('click', function () { deleting = true; paintPanel(); });
+  $('#acctDelNo', dlg).addEventListener('click', function () { deleting = false; paintPanel(); });
+  $('#acctDelYes', dlg).addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    client().then(function () {
+      if (!session) throw new Error('Sign in again first.');
+      var uid = session.user.id;
+      /* beats shared in the studio's weekly challenge are removed with the account */
+      return sb.storage.from('beats').list(uid).then(function (mine) {
+        if (mine && mine.data && mine.data.length) return sb.storage.from('beats').remove(mine.data.map(function (f) { return uid + '/' + f.name; }));
+      }).catch(function () { /* nothing stored */ }).then(function () {
+        return sb.from(TABLE).delete().eq('user_id', uid).then(function () {}, function () {});
+      }).then(function () { return sb.rpc('delete_my_account', {}); }).then(function (r) {
+        if (r && r.error) throw r.error;
+        return sb.auth.signOut().catch(function () {});
+      });
+    }).then(function () {
+      b.disabled = false; deleting = false;
+      session = null; setMe(null); store.del('acct:base');
+      close();
+      App.toast('Your account is deleted. Progress on this device is kept.');
+    }, function (e) {
+      b.disabled = false;
+      App.toast(String((e && e.message) || 'Could not delete the account. Try again.'));
+    });
+  });
+
+  /* ---------- start ---------- */
+  paintButton();
+  if (hasSaved()) (window.requestIdleCallback || function (fn) { setTimeout(fn, 800); })(restore);
+  else if (me) setMe(null);
+
+  App.account = {
+    get user() { return me ? { id: me.id, name: me.name } : null; },
+    open: open,
+    client: function () { return client().then(function () { return sb; }); },
+    sync: function () { return sync(true); }
+  };
 })();
