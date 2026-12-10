@@ -1,0 +1,59 @@
+<!doctype html><html lang="en" data-game="chalkline-clash"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chalkline Clash</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="stage" aria-label="Chalkline Clash arena"></canvas>
+<div id="topbar" class="topbar" hidden><button id="pauseBtn" aria-label="Pause">II</button><button id="muteBtn" aria-label="Toggle sound">♪</button></div>
+
+<section id="menu" class="screen">
+  <div class="menu-card">
+    <div class="brandline"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1>Chalkline<br><em>Clash</em></h1>
+    <p class="lead">Stick-figure brawls on floating arenas. Knock your rival out or off the edge.</p>
+    <div class="cols"><div class="col">
+
+    <div class="field"><span class="label">Mode</span>
+      <div class="seg" id="modeSeg"><button data-v="pvp" class="on">2 players</button><button data-v="cpu">1P vs CPU</button></div></div>
+    <div class="field" id="diffField"><span class="label">CPU level</span>
+      <div class="seg" id="diffSeg"><button data-v="easy">Easy</button><button data-v="normal" class="on">Normal</button><button data-v="hard">Hard</button></div></div>
+
+    <div class="field"><span class="label">Arena</span>
+      <div class="seg" id="arenaSeg"></div></div>
+    <p class="mini"><b>P1</b> <kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump <kbd>S</kbd> block <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> punch, kick, special<span class="mini2"><br><b>P2</b> arrows, <kbd>,</kbd><kbd>.</kbd><kbd>-</kbd> or <kbd>Num 1 2 3</kbd></span></p>
+    </div><div class="col">
+    <div class="pickers">
+      <div class="picker"><span class="label" id="p1Label">Player 1</span><div class="fighters" id="p1Pick"></div><div class="fname" id="p1Name"></div></div>
+      <div class="picker"><span class="label" id="p2Label">CPU</span><div class="fighters" id="p2Pick"></div><div class="fname" id="p2Name"></div></div>
+    </div>
+
+    <div class="field row2">
+      <div><span class="label">Rounds</span><div class="seg" id="roundSeg"><button data-v="1">1</button><button data-v="3" class="on">Best of 3</button><button data-v="5">Best of 5</button></div></div>
+      <div><span class="label">Weapon boxes</span><div class="seg" id="itemSeg"><button data-v="off">Off</button><button data-v="on" class="on">On</button><button data-v="lots">Lots</button></div></div>
+    </div>
+
+    <button id="fightBtn" class="primary">Fight <span>→</span></button>
+    <div class="record" id="record"></div>
+    </div></div>
+  </div>
+  <aside class="howto" id="howto">
+    <b>CONTROLS</b>
+    <div class="ctl" id="ctlP1"><i>Player 1</i><span><kbd>A</kbd><kbd>D</kbd> move · <kbd>W</kbd> jump · <kbd>S</kbd> block</span><span><kbd>F</kbd> punch · <kbd>G</kbd> kick · <kbd>H</kbd> special</span><span class="solo">Arrows + <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> also work</span></div>
+    <div class="ctl" id="ctlP2" hidden><i>Player 2</i><span><kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd>↓</kbd> block</span><span><kbd>,</kbd> punch · <kbd>.</kbd> kick · <kbd>-</kbd> special</span><span>or <kbd>Num 1</kbd><kbd>2</kbd><kbd>3</kbd></span></div>
+    <span class="tip"><b class="boxtip">PRIZE BOXES</b> drop from the sky. Hit one twice to open it and win a random weapon: common, rare, epic or legendary. Each player can hold a different weapon. A heavy hit knocks it loose.<br><br>Down + punch = uppercut. Kick in the air = dive kick. Down + jump drops through a platform. Gamepads work too.</span>
+  </aside>
+</section>
+
+<section id="pause" class="screen dim" hidden>
+  <div class="menu-card small"><div class="brandline"><span class="dot"></span>PAUSED</div><h2>Take a breath</h2>
+  <button id="resumeBtn" class="primary">Resume <span>→</span></button><button id="restartBtn" class="secondary">Restart match</button><button id="quitBtn" class="secondary">Main menu</button></div>
+</section>
+
+<section id="result" class="screen dim" hidden>
+  <div class="menu-card small"><div class="brandline"><span class="dot"></span>MATCH OVER</div><h2 id="resultTitle">Volt wins</h2><p class="lead" id="resultText"></p>
+  <div class="stats" id="resultStats"></div>
+  <button id="againBtn" class="primary">Rematch <span>→</span></button><button id="menuBtn" class="secondary">Main menu</button></div>
+</section>
+
+<div id="touch" class="touch" hidden>
+  <div class="tleft"><button data-k="left" aria-label="Move left">◀</button><button data-k="down" aria-label="Block">▼</button><button data-k="right" aria-label="Move right">▶</button></div>
+  <div class="tright"><button data-k="special" class="sp" aria-label="Special">★</button><button data-k="kick" aria-label="Kick">K</button><button data-k="punch" aria-label="Punch">P</button><button data-k="jump" class="jp" aria-label="Jump">▲</button></div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script></body></html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SDK reference | Beatnivo Developers</title>
+<meta name="description" content="Reference for the Beatnivo Games SDK v2: loading, rounds, levels, highlights, saves, scores, ad breaks, mute, pause, helpers and the message protocol.">
+<link rel="canonical" href="https://beatnivo.com/developers/sdk/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#2459F5">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="Beatnivo Games">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SDK reference | Beatnivo Developers">
+<meta property="og:description" content="Reference for the Beatnivo Games SDK v2: loading, rounds, levels, highlights, saves, scores, ad breaks, mute, pause, helpers and the message protocol.">
+<meta property="og:url" content="https://beatnivo.com/developers/sdk/">
+<meta property="og:image" content="https://beatnivo.com/og-default.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/developers/_dev/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/developers/_dev/dev.css">
+<script src="/developers/_dev/dev.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="menubtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="logo" href="/developers/" aria-label="Beatnivo Developers home"><img src="/developers/_dev/logo.png" width="32" height="32" alt=""><span class="logo__name">Beatnivo</span><span class="logo__dev">Developers</span></a>
+  <nav class="top__nav" aria-label="Sections"><a href="/developers/quickstart/">Quickstart</a><a href="/developers/sdk/" aria-current="page">SDK reference</a><a href="/developers/requirements/">Requirements</a><a href="/developers/submit/">Submit a game</a><a href="/developers/faq/">FAQ</a></nav>
+  <div class="top__end"><a class="top__games" href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg><span>Play games</span></a></div>
+</header>
+<div class="shell"><nav class="side" id="side" aria-label="Developer docs"><div class="side__h">Get started</div><a href="/developers/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Overview</a><a href="/developers/quickstart/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3a12 12 0 0 1 12-9 12 12 0 0 1-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/></svg>Quickstart</a><a href="/developers/test-bench/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/><path d="M7 15h10"/></svg>Test bench</a><div class="side__h">SDK</div><a href="/developers/sdk/" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg>SDK reference</a><div class="side__sub"><a href="#setup">Setup</a><a href="#lifecycle">Loading</a><a href="#gameplay">Rounds and levels</a><a href="#data">Saves and scores</a><a href="#ads">Ad breaks</a><a href="#platform">Mute and pause</a><a href="#helpers">Helpers</a><a href="#compat">Compatibility layer</a><a href="#protocol">Message protocol</a></div><div class="side__h">Publishing</div><a href="/developers/requirements/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Technical requirements</a><a href="/developers/submit/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Submit a game</a><a href="/developers/faq/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>FAQ</a><div class="side__h">Beatnivo</div><a href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg>Play games</a><a href="/about/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About Beatnivo</a></nav><main class="main" id="main"><article class="doc">
+<p class="eyebrow">SDK v2</p>
+<h1>SDK reference</h1>
+<p class="lead">The Beatnivo SDK is one small script, about 12 KB, with no dependencies. It connects your game, running in a sandboxed frame, to the game page around it. Every call is optional and safe to make at any time, and games written for v1 keep working unchanged.</p>
+
+<h2 id="setup">Setup</h2>
+<p>Load the SDK before your own scripts and give the page your game's id.</p>
+<pre data-lang="html"><code>&lt;html data-game="my-game"&gt;
+  ...
+  &lt;script src="../_sdk/bn-sdk.js"&gt;&lt;/script&gt;
+  &lt;script src="game.js"&gt;&lt;/script&gt;</code></pre>
+<p>The SDK creates a global <code>BN</code> object. It works in two modes:</p>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>When</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>Embedded</td><td>Inside the Beatnivo game page or the test bench</td><td>Calls are sent to the platform with <code>postMessage</code>. Saves are kept by the platform in the player's browser.</td></tr>
+<tr><td>Standalone</td><td>The page is opened on its own</td><td>Saves go to <code>localStorage</code> under <code>bn-standalone:&lt;id&gt;</code>. Platform calls do nothing and ad breaks finish at once.</td></tr>
+</tbody></table></div>
+<p>You can read the mode from <code>BN.embedded</code>. The SDK version is in <code>BN.version</code>, which is <code>2</code>.</p>
+
+<h2 id="lifecycle">Loading</h2>
+<div class="api"><div class="api__head"><span class="api__sig">BN.ready(<i>callback</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Runs <code>callback</code> once saved data and the mute setting have arrived from the platform. If it is already ready, the callback runs at once. Read saves inside it, not before. If the platform does not answer within 1.5 seconds the callback runs anyway, so a game is never blocked.</p><ul class="params"><li><code>callback</code><span class="ty">function</span>Called with no arguments.</li></ul><pre data-lang="js"><code>BN.ready(function () {
+  var settings = BN.load('settings', { music: true });
+  startGame(settings);
+});</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.loadingProgress(<i>p</i>)</span><span class="tag tag--v2">New in v2</span></div><div class="api__body"><p>Reports loading progress. The game page shows it as a percentage next to the loading indicator. A value of 1 counts as loaded, the same as calling <code>BN.loaded()</code>.</p><ul class="params"><li><code>p</code><span class="ty">number</span>From 0 to 1. Values outside that range are clamped.</li></ul><pre data-lang="js"><code>loader.on('progress', function (fraction) { BN.loadingProgress(fraction); });</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.loaded()</span><span class="tag">v1</span></div><div class="api__body"><p>Tells the platform your game is ready to play. The loading indicator is hidden and the load time is recorded. <strong>Required:</strong> if neither this nor <code>loadingProgress(1)</code> arrives within 20 seconds, the game page shows a loading error.</p><pre data-lang="js"><code>BN.ready(function () {
+  buildMenu();
+  BN.loaded();
+});</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.gameLoadingFinished()</span><span class="tag tag--v2">New in v2</span></div><div class="api__body"><p>The same as <code>BN.loaded()</code>. The name matches other web game SDKs, so ported games need fewer changes.</p></div></div>
+
+<h2 id="gameplay">Rounds, levels and highlights</h2>
+<div class="api"><div class="api__head"><span class="api__sig">BN.gameplayStart()<br>BN.gameplayStop()</span><span class="tag">v1</span></div><div class="api__body"><p>Marks when real play starts and stops: a round, a match, a level attempt. Menus, pause screens and game over screens are not gameplay. Ad breaks, if they are ever turned on, can only happen when gameplay is stopped. Each start counts as one round in the anonymous statistics.</p><pre data-lang="js"><code>function startMatch() { BN.gameplayStart(); /* ... */ }
+function showResults() { BN.gameplayStop(); /* ... */ }</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.levelStart(<i>n</i>)<br>BN.levelComplete(<i>n</i>)</span><span class="tag tag--v2">New in v2</span></div><div class="api__body"><p>Level or stage events for anonymous statistics, which show where players stop. Up to 30 level events are counted per visit.</p><ul class="params"><li><code>n</code><span class="ty">number</span>The level number. Rounded and kept between 0 and 9999.</li></ul><pre data-lang="js"><code>BN.levelStart(3);
+// ... the player beats level 3
+BN.levelComplete(3);</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.happyTime()</span><span class="tag tag--v2">New in v2</span></div><div class="api__body"><p>Marks a highlight: a win, a new record, a rare unlock. It is counted in statistics, nothing is shown to the player. Up to 5 are counted per visit, so keep it for real highlights.</p></div></div>
+
+<h2 id="data">Saves and scores</h2>
+<div class="api"><div class="api__head"><span class="api__sig">BN.save(<i>key</i>, <i>value</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Saves a value for your game. Data is kept per game in the player's browser and survives reloads. It is not synced between devices. The whole save, all keys together, can be up to about 2 MB of JSON.</p><ul class="params"><li><code>key</code><span class="ty">string</span>Up to 64 characters.</li><li><code>value</code><span class="ty">any JSON value</span>Objects, arrays, numbers, strings, booleans or null.</li></ul><pre data-lang="js"><code>BN.save('progress', { level: 7, stars: [3, 3, 2, 1] });</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.load(<i>key</i>, <i>fallback</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Reads a saved value, or returns <code>fallback</code> if the key has never been saved. Call it inside or after <code>BN.ready</code>.</p><ul class="params"><li><code>key</code><span class="ty">string</span></li><li><code>fallback</code><span class="ty">any</span>Returned when nothing is saved.</li></ul><pre data-lang="js"><code>var progress = BN.load('progress', { level: 1, stars: [] });</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.score(<i>value</i>, <i>label</i>, <i>higherIsBetter</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Reports the result of a finished run. The platform keeps the player's best and shows it on the game page, for example &ldquo;Your best time: 1:04.32&rdquo;. Report once per run, when it ends.</p><ul class="params"><li><code>value</code><span class="ty">number</span>The result.</li><li><code>label</code><span class="ty">string</span>What the number is, such as <code>'Score'</code>, <code>'Best time'</code> or <code>'Wins'</code>. Up to 24 characters. Labels containing &ldquo;time&rdquo; with lower-is-better values are shown as minutes and seconds.</li><li><code>higherIsBetter</code><span class="ty">boolean</span>Defaults to <code>true</code>. Use <code>false</code> for times and move counts.</li></ul><pre data-lang="js"><code>BN.score(4200, 'Score', true);
+BN.score(64.32, 'Best time', false);</code></pre></div></div>
+
+<h2 id="ads">Ad breaks</h2>
+<div class="call call--warn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><span class="call__t">Ads are turned off on Beatnivo</span><p>Both calls below finish immediately and never show anything. They exist so your game is ready if ads are turned on later, which would come with a consent banner, an updated privacy policy and a notice to developers first.</p></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.commercialBreak(<i>done</i>)</span><span class="tag tag--v2">New in v2</span><span class="tag tag--off">Off</span></div><div class="api__body"><p>Requests a break between rounds. Mute your audio and wait for <code>done</code> before you continue. <code>done</code> is always called: at once while ads are off, after the break if one is ever shown, and after 1.5 seconds at the latest if the platform does not answer.</p><ul class="params"><li><code>done</code><span class="ty">function(shown)</span><code>shown</code> is <code>true</code> if an ad was actually shown.</li></ul><pre data-lang="js"><code>function playAgain() {
+  BN.commercialBreak(function () { startRound(); });
+}</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.rewardedBreak(<i>done</i>)</span><span class="tag tag--v2">New in v2</span><span class="tag tag--off">Off</span></div><div class="api__body"><p>Requests an optional ad that the player chooses to watch for a reward. While ads are off, <code>done(false)</code> is called at once, so do not offer rewarded buttons, or hide them when the result is <code>false</code>.</p><ul class="params"><li><code>done</code><span class="ty">function(rewarded)</span>Give the reward only when <code>rewarded</code> is <code>true</code>.</li></ul><pre data-lang="js"><code>BN.rewardedBreak(function (rewarded) {
+  if (rewarded) giveExtraLife();
+  else hideRewardButton();
+});</code></pre></div></div>
+
+<h2 id="platform">Mute, pause and platform state</h2>
+<div class="api"><div class="api__head"><span class="api__sig">BN.muted</span><span class="tag">v1</span></div><div class="api__body"><p><code>true</code> when the player has muted sound on the game page. Check it before you start audio.</p></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.onMute(<i>callback</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Called with <code>true</code> or <code>false</code> whenever the player toggles sound.</p><ul class="params"><li><code>callback</code><span class="ty">function(muted)</span></li></ul><pre data-lang="js"><code>BN.onMute(function (muted) { masterGain.gain.value = muted ? 0 : 1; });</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.paused<br>BN.onPause(<i>callback</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>The platform pauses your game when the player switches to another tab and while an ad break is playing. Stop your game loop and sound while paused. <code>BN.audio</code> goes silent on its own.</p><ul class="params"><li><code>callback</code><span class="ty">function(paused)</span></li></ul><pre data-lang="js"><code>BN.onPause(function (paused) { paused ? loop.stop() : loop.start(); });</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.error(<i>message</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Reports an error to the platform's anonymous error statistics. Uncaught errors are reported automatically, up to three per visit.</p><ul class="params"><li><code>message</code><span class="ty">string</span>Up to 300 characters. Never include personal data.</li></ul></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.embedded · BN.touch · BN.params · BN.version</span><span class="tag">v1</span></div><div class="api__body"><p><code>embedded</code>: running inside Beatnivo. <code>touch</code>: the device has a touch screen. <code>params</code>: the page's <code>URLSearchParams</code>. <code>version</code>: the SDK version.</p></div></div>
+
+<h2 id="helpers">Helpers</h2>
+<p>Small, optional utilities that many of our own games use. They follow the platform's mute and pause automatically.</p>
+<div class="api"><div class="api__head"><span class="api__sig">BN.stage(<i>canvas</i>, <i>width</i>, <i>height</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Gives you a fixed-size world, such as 960 &times; 540, that is scaled and letterboxed to fit any screen, at a sharp resolution on high-density displays. Returns <code>{{ ctx, w, h, scale, toLocal(x, y), fit() }}</code>. Give the canvas <code>position: absolute</code> in your CSS.</p><pre data-lang="js"><code>var stage = BN.stage(document.getElementById('game'), 960, 540);
+var ctx = stage.ctx;                  // draw in 960x540 coordinates
+canvas.addEventListener('pointerdown', function (e) {
+  var p = stage.toLocal(e.clientX, e.clientY);  // screen to world
+});</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.key(<i>code</i>) · BN.anyKey(<i>codes</i>) · BN.hit(<i>code</i>) · BN.endFrame()</span><span class="tag">v1</span></div><div class="api__body"><p>Keyboard state by <code>KeyboardEvent.code</code>, such as <code>'ArrowLeft'</code>, <code>'KeyW'</code> or <code>'Space'</code>. <code>hit</code> is true once per press; call <code>BN.endFrame()</code> at the end of every frame. The SDK stops arrow keys and space from scrolling the page.</p><pre data-lang="js"><code>if (BN.anyKey(['ArrowLeft', 'KeyA'])) player.x -= speed * dt;
+if (BN.hit('Space')) jump();
+BN.endFrame();</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.touchPad(<i>buttons</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>On touch screens, adds simple on-screen buttons that press keys, so a keyboard game becomes playable on a phone. Does nothing on devices without touch. Style the buttons with the <code>.bn-pad</code> and <code>.bn-btn</code> classes.</p><pre data-lang="js"><code>BN.touchPad([
+  { label: '◀', code: 'ArrowLeft', aria: 'Left' },
+  { label: '▶', code: 'ArrowRight', aria: 'Right' },
+  { label: 'Jump', code: 'Space', cls: 'big' }
+]);</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.audio.tone(<i>freq</i>, <i>dur</i>, <i>type</i>, <i>vol</i>, <i>slideTo</i>) · BN.audio.noise(<i>dur</i>, <i>vol</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Tiny synthesized sound effects with no audio files, silent while muted or paused. <code>BN.audio.ctx()</code> returns the shared <code>AudioContext</code>; call it from a click or key press to unlock audio.</p><pre data-lang="js"><code>BN.audio.tone(660, 0.12, 'triangle', 0.4);        // pickup
+BN.audio.tone(523, 0.3, 'square', 0.3, 1046);      // level up
+BN.audio.noise(0.25, 0.4);                         // hit</code></pre></div></div>
+<div class="api"><div class="api__head"><span class="api__sig">BN.focus(<i>element</i>)</span><span class="tag">v1</span></div><div class="api__body"><p>Browsers block <code>focus()</code> inside a sandboxed frame that does not have focus yet. <code>BN.focus</code> remembers the element and focuses it as soon as the frame gets focus.</p></div></div>
+
+<h2 id="compat">Compatibility layer</h2>
+<p>Porting an existing game that was not written for Beatnivo? Load <code>bn-compat.js</code> right after the SDK and mark your game scripts with <code>data-bn-game</code> instead of <code>src</code>. Most games then run without code changes.</p>
+<pre data-lang="html"><code>&lt;script src="../_sdk/bn-sdk.js"&gt;&lt;/script&gt;
+&lt;script src="../_sdk/bn-compat.js"&gt;&lt;/script&gt;
+&lt;script data-bn-game="js/engine.js"&gt;&lt;/script&gt;
+&lt;script data-bn-game="js/game.js"&gt;&lt;/script&gt;</code></pre>
+<div class="tbl"><table>
+<thead><tr><th>Problem in the sandbox</th><th>What the layer does</th></tr></thead>
+<tbody>
+<tr><td><code>localStorage</code> throws</td><td>Provides an in-memory <code>localStorage</code> that is saved through <code>BN.save</code>, and a <code>sessionStorage</code> for the visit.</td></tr>
+<tr><td>Sound ignores the mute button</td><td>Routes every <code>AudioContext</code> through a gain that follows mute and pause, and mutes <code>&lt;audio&gt;</code> and <code>&lt;video&gt;</code>.</td></tr>
+<tr><td>Images taint WebGL</td><td>Requests images and media with CORS, so WebGL can use them.</td></tr>
+<tr><td><code>requestFullscreen()</code> fails</td><td>Asks the game page to toggle its own full screen instead.</td></tr>
+<tr><td>Cookies, history and service workers throw</td><td>Makes them safe no-ops.</td></tr>
+<tr><td>Links and pop-ups leave the game</td><td>Blocks <code>window.open</code> and links to other sites.</td></tr>
+<tr><td>The game never calls <code>BN.loaded()</code></td><td>Starts your scripts after saved data has arrived, then calls <code>BN.loaded()</code> when they have run.</td></tr>
+</tbody></table></div>
+<div class="call call--tip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><div><p>The layer is a bridge, not a goal. If your game calls <code>BN.loaded()</code> itself after its assets are ready, the loading indicator is more accurate.</p></div></div>
+
+<h2 id="protocol">Message protocol</h2>
+<p>Under the hood, the SDK and the game page talk with <code>window.postMessage</code>. Every message is an object <code>{ bn: 1, type, payload }</code>. You only need this if you write your own bridge, for example from a native engine; otherwise just use the SDK.</p>
+<h3 id="protocol-out">From the game to the platform</h3>
+<div class="tbl"><table>
+<thead><tr><th>type</th><th>payload</th><th>Sent by</th></tr></thead>
+<tbody>
+<tr><td><code>hello</code></td><td><code>{ sdk: 1 }</code></td><td>The SDK, at start</td></tr>
+<tr><td><code>loaded</code></td><td><code>null</code></td><td><code>loaded()</code></td></tr>
+<tr><td><code>progress</code></td><td>number 0 to 1</td><td><code>loadingProgress()</code></td></tr>
+<tr><td><code>gameplay</code></td><td><code>true</code> when a round starts, <code>null</code> when it stops</td><td><code>gameplayStart()</code> / <code>gameplayStop()</code></td></tr>
+<tr><td><code>level</code></td><td><code>{ n, done }</code></td><td><code>levelStart()</code> / <code>levelComplete()</code></td></tr>
+<tr><td><code>happy</code></td><td><code>null</code></td><td><code>happyTime()</code></td></tr>
+<tr><td><code>save</code></td><td><code>{ key, value }</code></td><td><code>save()</code></td></tr>
+<tr><td><code>score</code></td><td><code>{ value, label, higher }</code></td><td><code>score()</code></td></tr>
+<tr><td><code>adRequest</code></td><td><code>{ id, kind }</code>, kind <code>midgame</code> or <code>rewarded</code></td><td><code>commercialBreak()</code> / <code>rewardedBreak()</code></td></tr>
+<tr><td><code>fullscreen</code></td><td><code>null</code></td><td>The compatibility layer</td></tr>
+<tr><td><code>error</code></td><td>string</td><td><code>error()</code> and uncaught errors</td></tr>
+</tbody></table></div>
+<h3 id="protocol-in">From the platform to the game</h3>
+<div class="tbl"><table>
+<thead><tr><th>type</th><th>payload</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>init</code></td><td><code>{ data, muted, gameId }</code></td><td>Answer to <code>hello</code>: saved data and the mute setting.</td></tr>
+<tr><td><code>mute</code></td><td><code>true</code> / <code>false</code></td><td>The player toggled sound.</td></tr>
+<tr><td><code>pause</code></td><td><code>true</code> / <code>false</code></td><td>Pause or resume, for example around an ad.</td></tr>
+<tr><td><code>adDone</code></td><td><code>{ id, shown, rewarded }</code></td><td>The ad break with this <code>id</code> is over.</td></tr>
+</tbody></table></div>
+
+<h2 id="changelog">Changelog</h2>
+<ul>
+<li><strong>v2</strong>: added <code>loadingProgress</code>, <code>gameLoadingFinished</code>, <code>levelStart</code>, <code>levelComplete</code>, <code>happyTime</code>, <code>commercialBreak</code> and <code>rewardedBreak</code>. Nothing was removed or changed.</li>
+<li><strong>v1</strong>: first release, with loading, rounds, saves, scores, mute, pause and helpers.</li>
+</ul>
+<nav class="pager" aria-label="Next and previous"><a href="/developers/quickstart/"><small>Previous</small>Quickstart</a><a class="nx" href="/developers/requirements/"><small>Next</small>Technical requirements</a></nav>
+</article></main><aside class="toc" id="toc" hidden><p class="toc__h">On this page</p></aside></div>
+<footer class="foot"><span>Beatnivo Developers. Docs for SDK v2.</span><nav aria-label="Footer"><a href="/">Games</a><a href="/about/">About</a><a href="/licenses/">Licenses</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
+</body>
+</html>

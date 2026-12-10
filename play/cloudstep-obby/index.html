@@ -1,0 +1,78 @@
+<!doctype html><html lang="en" data-game="cloudstep-obby"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Cloudstep Obby</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" tabindex="-1" aria-label="Cloudstep Obby course"></canvas>
+
+<div class="covertxt" id="coverTxt" hidden><div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div><h1>Cloudstep <em>Obby</em></h1><p>32 stages of sky parkour</p><div class="chip">Jump · Dodge · Reach the summit</div></div>
+
+<header class="hud" id="hud">
+  <div class="hl">
+    <div class="pill stage"><span class="lbl">Stage</span><b id="hStage">1 / 32</b><small id="hWorld">Meadow Hops</small><i class="bar"><i id="hBar"></i></i></div>
+    <div class="pill time" id="timePill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><b id="hTime">0:00.0</b></div>
+    <div class="pill gem"><i class="gm" aria-hidden="true"></i><b id="hGems">0</b></div>
+    <div class="pill dth" title="Falls this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.1-8 7.5 0 2.6 1.3 4.4 3 5.5V20h10v-4c1.7-1.1 3-2.9 3-5.5C20 6.1 16.4 3 12 3z"/><circle cx="9" cy="11" r="1.6" class="f"/><circle cx="15" cy="11" r="1.6" class="f"/></svg><b id="hDeaths">0</b></div>
+  </div>
+  <div class="hr">
+    <button id="wardBtn" class="ib" aria-label="Wardrobe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-.5 1.7-2 3-4 3S8.5 4.7 8 3z"/></svg></button>
+    <button id="stagesBtn" class="ib" aria-label="Stages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg></button>
+    <button id="resetBtn" class="ib" aria-label="Back to checkpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+    <button id="helpBtn" class="ib" aria-label="How to play">?</button>
+    <button id="soundBtn" class="ib" aria-label="Toggle sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  </div>
+</header>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="joy" id="joy" hidden><div class="knob"></div></div>
+<button class="tb jump" id="jumpBtn" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="keyhint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · drag to look</span><span><kbd>R</kbd> checkpoint · <kbd>C</kbd> wardrobe · <kbd>Esc</kbd> stages</span></div>
+
+<section class="ov" id="startOv" hidden>
+  <div class="card help">
+    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1>Cloudstep <em>Obby</em></h1>
+    <p class="lead">A parkour course in the clouds. Jump from block to block through 32 stages and eight worlds, all the way to the summit.</p>
+    <ol class="steps">
+      <li><b>Red glowing blocks, lava and spinning bars</b> send you back to your last checkpoint.</li>
+      <li><b>Step on a checkpoint pad</b> to save your stage. Your progress stays in this browser.</li>
+      <li><b>Bounce pads, moving platforms and glass tiles</b> that crack under your feet wait further up.</li>
+      <li><b>Grab the gem</b> hidden in every stage and unlock hats, shirts, capes and more in the wardrobe.</li>
+    </ol>
+    <p class="ctrl desk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows move · <kbd>Space</kbd> jump · drag the mouse to look · <kbd>R</kbd> back to checkpoint. Controllers work too.</p>
+    <p class="ctrl mob">Left side of the screen moves, right side looks around, the round button jumps.</p>
+    <p class="note" id="startBest"></p>
+    <div class="row"><button class="b ghost" id="restartBtn" hidden>New run</button><button class="b" id="playBtn" data-primary>Play</button></div>
+  </div>
+</section>
+
+<section class="ov" id="stagesOv" hidden>
+  <div class="card stages">
+    <h2>Stages</h2>
+    <p class="sub" id="stagesSub"></p>
+    <div class="grid" id="stageGrid"></div>
+    <p class="note">Jumping ahead with this menu turns the run into practice, so it will not count as a best time.</p>
+    <div class="row"><button class="b ghost" id="stagesNew">New run</button><button class="b" id="stagesClose" data-primary>Keep playing</button></div>
+    <div class="reset"><button class="lnk" id="eraseBtn">Erase all progress</button>
+      <div id="resetConfirm" hidden><span>Erase stages, gems and outfits?</span><button class="b sm danger" id="eraseYes">Erase</button><button class="b sm ghost" id="eraseNo">Keep</button></div></div>
+  </div>
+</section>
+
+<section class="ov" id="wardOv" hidden>
+  <div class="card ward">
+    <h2>Wardrobe</h2>
+    <p class="sub" id="wardSub"></p>
+    <div class="wtabs" role="tablist"><button class="wtab" data-slot="hat" role="tab">Hats</button><button class="wtab" data-slot="shirt" role="tab">Shirts</button><button class="wtab" data-slot="pants" role="tab">Pants</button><button class="wtab" data-slot="back" role="tab">Back</button></div>
+    <div class="wlist" id="wardList"></div>
+    <div class="row"><button class="b" id="wardClose" data-primary>Done</button></div>
+  </div>
+</section>
+
+<section class="ov" id="winOv" hidden>
+  <div class="card winc">
+    <div class="star" aria-hidden="true">★</div>
+    <h2>You reached the summit!</h2>
+    <ul class="stats"><li><span>Time</span><b id="winTime"></b></li><li><span>Falls</span><b id="winDeaths"></b></li><li><span>Gems</span><b id="winGems"></b></li><li><span>Best time</span><b id="winBest"></b></li></ul>
+    <p class="sub" id="winNote"></p>
+    <div class="row"><button class="b ghost" id="winStay">Look around</button><button class="b gold" id="winAgain" data-primary>New run</button></div>
+  </div>
+</section>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script></body></html>

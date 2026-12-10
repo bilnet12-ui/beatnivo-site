@@ -5,23 +5,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Outpost Command</title>
 <link rel="stylesheet" href="../_sdk/game.css">
-<style>body{background:#171a17}</style>
+<style>
+body{background:#101D3D}
+.ov{background:radial-gradient(ellipse at center,rgba(16,29,61,.5),rgba(8,14,32,.86))}
+.panel{background:#101D3D;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);width:min(440px,100%)}
+.panel h1{font-size:28px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.panel p{color:#c4cde4}
+.b{background:#FFCA42;color:#101D3D;border-radius:10px;font-weight:700}
+.b:hover{background:#ffd666}
+.b.alt{background:#2459F5;color:#fff}
+.keys{color:#8f9cc0}
+kbd{background:#1d2c57;color:#e7ecfa}
+.tag{font:700 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#38D9C5;margin-bottom:6px}
+.hud{top:8px}
+.hud span{background:rgba(16,29,61,.82);padding:6px 12px;border-radius:999px;font-size:14px}
+.ratio{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:4;display:flex;gap:4px;background:rgba(16,29,61,.85);padding:4px;border-radius:12px}
+.ratio[hidden]{display:none}
+.ratio button{appearance:none;border:0;background:none;color:#c4cde4;font:700 13px system-ui,sans-serif;padding:8px 11px;border-radius:9px;cursor:pointer;min-width:46px}
+.ratio button.on{background:#FFCA42;color:#101D3D}
+.ratio .lbl{color:#8f9cc0;font:600 12px system-ui,sans-serif;align-self:center;padding:0 6px}
+.types{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:-4px 0 14px;font:600 12px system-ui,sans-serif;color:#c4cde4;text-align:left}
+.types div{max-width:120px}
+.types b{display:block;color:#fff}
+@media (max-height:320px){.types,.tag{display:none}.ratio button{padding:6px 8px;min-width:38px}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud"><span id="hl"></span><span id="hr"></span></div>
+<div class="ratio" id="ratio" hidden><span class="lbl">Send</span><button data-r="0.25">25%</button><button data-r="0.5" class="on">50%</button><button data-r="1">All</button></div>
 <div class="ov" id="menu">
   <div class="panel">
+    <div class="tag">Beatnivo Original</div>
     <h1>Outpost Command</h1>
-    <p>Grow your outposts, send squads to capture neutral and rival bases, and take the whole map. Rivals get smarter every sector.</p>
+    <p>Every base you hold trains troops. Send them out to take the villages around you, then go after the rival commanders before they do the same to you. There are 12 sectors and the rivals get sharper in each one.</p>
+    <div class="types"><div><b>Camp</b>Cheap to take, slow to grow.</div><div><b>Workshop</b>Trains troops twice as fast.</div><div><b>Fort</b>Defenders count one and a half.</div></div>
     <div class="row"><button class="b" id="go">Start</button></div>
     <div class="keys" id="prog"></div>
-    <div class="keys" id="help">Click one of your yellow outposts, then click a target to send half of its squad. Drag from outpost to outpost works too. Hold <kbd>Shift</kbd> while selecting to pick several sources.</div>
+    <div class="keys" id="help">Click one of your yellow bases, then click a target. Drag from base to base works too. <kbd>Shift</kbd> adds more bases to the selection, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> set how many troops go out.</div>
   </div>
 </div>
 <div class="ov" id="done" hidden>
   <div class="panel">
     <h1 id="dt"></h1>
+    <div class="stat" id="ds"></div>
     <p id="dp"></p>
     <div class="row"><button class="b" id="next">Next sector</button><button class="b alt" id="retry">Replay</button></div>
   </div>

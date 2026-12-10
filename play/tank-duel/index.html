@@ -5,22 +5,49 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Tank Duel</title>
 <link rel="stylesheet" href="../_sdk/game.css">
+<style>
+body{background:#101D3D}
+.ov{background:radial-gradient(ellipse at center,rgba(16,29,61,.55),rgba(8,14,32,.88))}
+.panel{background:#101D3D;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);width:min(420px,100%)}
+.panel h1{font-size:28px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.panel p{color:#c4cde4}
+.b{background:#FFCA42;color:#101D3D;border-radius:10px;font-weight:700}
+.b:hover{background:#ffd666}
+.b.alt{background:#2459F5;color:#fff}
+.b.alt:hover{background:#3a6bff}
+.keys{color:#8f9cc0}
+kbd{background:#1d2c57;color:#e7ecfa}
+.seg{display:inline-flex;background:#0a1430;border-radius:10px;padding:3px;margin-top:12px;gap:2px}
+.seg button{appearance:none;border:0;background:none;color:#a9b5d6;font:600 13px system-ui,sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button.on{background:#38D9C5;color:#101D3D}
+.tag{font:700 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#38D9C5;margin-bottom:6px}
+.tp{position:absolute;inset:0;z-index:4;pointer-events:none}
+.fire{position:absolute;width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.35);font:800 14px system-ui,sans-serif;color:#101D3D;pointer-events:auto;touch-action:none;opacity:.85}
+.fire.y{background:#FFCA42;left:18px;bottom:18px}
+.fire.bl{background:#38D9C5;right:18px;bottom:18px}
+.fire.on{transform:scale(.92);opacity:1}
+@media (max-height:320px){.seg{margin-top:6px}.seg button{padding:5px 8px;font-size:12px}.tag{display:none}.fire{width:64px;height:64px}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div class="tp" id="tp" hidden></div>
 <div class="ov" id="menu">
   <div class="panel">
+    <div class="tag">Beatnivo Original</div>
     <h1>Tank Duel</h1>
-    <p>Two tanks, one arena. Shells ricochet off walls, so watch your angles. First to five rounds wins.</p>
-    <div class="row"><button class="b" id="m2">2 players, 1 keyboard</button><button class="b alt" id="m1">Play vs CPU</button></div>
-    <div class="keys">Yellow: <kbd>W</kbd><kbd>S</kbd> drive, <kbd>A</kbd><kbd>D</kbd> turn, <kbd>Space</kbd> fire<br>Blue: <kbd>↑</kbd><kbd>↓</kbd> drive, <kbd>←</kbd><kbd>→</kbd> turn, <kbd>Enter</kbd> fire</div>
+    <p>Shells bounce, so the wall next to you is as much of a threat as the other tank. Grab crates for a shield, a faster engine or a triple barrel. First to five rounds takes it.</p>
+    <div class="row"><button class="b" id="m1">Play vs CPU</button><button class="b alt" id="m2">2 players</button></div>
+    <div class="seg" id="diff" role="group" aria-label="CPU difficulty"><button data-d="0">Easy</button><button data-d="1" class="on">Normal</button><button data-d="2">Hard</button></div>
+    <div class="keys" id="help">Yellow: <kbd>W</kbd><kbd>S</kbd> drive, <kbd>A</kbd><kbd>D</kbd> turn, <kbd>Space</kbd> fire<br>Blue: <kbd>↑</kbd><kbd>↓</kbd> drive, <kbd>←</kbd><kbd>→</kbd> turn, <kbd>Enter</kbd> fire</div>
   </div>
 </div>
 <div class="ov" id="done" hidden>
   <div class="panel">
     <h1 id="dt"></h1>
     <div class="stat" id="ds"></div>
-    <div class="row"><button class="b" id="again">Play again</button><button class="b alt" id="tomenu">Menu</button></div>
+    <p id="dp"></p>
+    <div class="row"><button class="b" id="again">Rematch</button><button class="b alt" id="tomenu">Menu</button></div>
   </div>
 </div>
 <script src="../_sdk/bn-sdk.js"></script>

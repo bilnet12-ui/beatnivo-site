@@ -5,26 +5,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Meteor Guard</title>
 <link rel="stylesheet" href="../_sdk/game.css">
-<style>body{background:#0b0d14}</style>
+<style>
+body{background:#060b1d}
+.ov{background:radial-gradient(ellipse at center,rgba(16,29,61,.45),rgba(6,11,29,.85))}
+.panel{background:#101D3D;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);width:min(420px,100%)}
+.panel h1{font-size:28px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.panel p{color:#c4cde4}
+.b{background:#FFCA42;color:#101D3D;border-radius:10px;font-weight:700}
+.b:hover{background:#ffd666}
+.b.alt{background:#2459F5;color:#fff}
+.keys{color:#8f9cc0}
+kbd{background:#1d2c57;color:#e7ecfa}
+.tag{font:700 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#38D9C5;margin-bottom:6px}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:2px 0 14px;font:600 12px system-ui,sans-serif;color:#c4cde4}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.hud{font-size:16px}
+@media (max-height:320px){.legend,.tag{display:none}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud"><span id="hl"></span><span id="hr"></span></div>
 <div class="ov" id="menu">
   <div class="panel">
+    <div class="tag">Beatnivo Original</div>
     <h1>Meteor Guard</h1>
-    <p>Protect the outpost from incoming rock. Large meteors split when hit. Survive the waves for as long as you can.</p>
-    <div class="row"><button class="b" id="go">Defend</button></div>
+    <p>You run the gun on a tiny mining moon, and the sky is falling. Big rocks crack into smaller ones, iron chunks soak up shots and comets come in fast. Keep hitting without missing to build a multiplier.</p>
+    <div class="legend"><span><i style="background:#38D9C5"></i>Repair</span><span><i style="background:#FFCA42"></i>Rapid fire</span><span><i style="background:#FF795F"></i>Spread shot</span><span><i style="background:#2459F5"></i>Nova</span></div>
+    <div class="row"><button class="b" id="go">Man the gun</button></div>
     <div class="keys" id="best"></div>
-    <div class="keys" id="help">Aim with the mouse and click to fire, or use <kbd>←</kbd> <kbd>→</kbd> and <kbd>Space</kbd>.</div>
+    <div class="keys" id="help">Aim with the mouse and hold the button to fire, or use <kbd>←</kbd> <kbd>→</kbd> and <kbd>Space</kbd>. Shoot the glowing capsules to pick them up.</div>
   </div>
 </div>
 <div class="ov" id="done" hidden>
   <div class="panel">
-    <h1 id="dt">Outpost lost</h1>
+    <h1 id="dt">The moon took a beating</h1>
     <div class="stat" id="ds"></div>
     <p id="dp"></p>
-    <div class="row"><button class="b" id="again">Try again</button></div>
+    <div class="row"><button class="b" id="again">Go again</button></div>
   </div>
 </div>
 <script src="../_sdk/bn-sdk.js"></script>

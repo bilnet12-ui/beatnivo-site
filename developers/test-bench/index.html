@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test bench | Beatnivo Developers</title>
+<meta name="description" content="Test your HTML5 game in the Beatnivo sandbox and see every SDK message: loading, rounds, levels, saves, scores, mute, pause and ad breaks.">
+<link rel="canonical" href="https://beatnivo.com/developers/test-bench/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#2459F5">
+<meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="Beatnivo Games">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Test bench | Beatnivo Developers">
+<meta property="og:description" content="Test your HTML5 game in the Beatnivo sandbox and see every SDK message: loading, rounds, levels, saves, scores, mute, pause and ad breaks.">
+<meta property="og:url" content="https://beatnivo.com/developers/test-bench/">
+<meta property="og:image" content="https://beatnivo.com/og-default.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/developers/_dev/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/developers/_dev/dev.css">
+<script src="/developers/_dev/dev.js" defer></script><script src="/developers/_dev/bench.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button class="menubtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="logo" href="/developers/" aria-label="Beatnivo Developers home"><img src="/developers/_dev/logo.png" width="32" height="32" alt=""><span class="logo__name">Beatnivo</span><span class="logo__dev">Developers</span></a>
+  <nav class="top__nav" aria-label="Sections"><a href="/developers/quickstart/">Quickstart</a><a href="/developers/sdk/">SDK reference</a><a href="/developers/requirements/">Requirements</a><a href="/developers/submit/">Submit a game</a><a href="/developers/faq/">FAQ</a></nav>
+  <div class="top__end"><a class="top__games" href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg><span>Play games</span></a></div>
+</header>
+<div class="shell shell--wide"><nav class="side" id="side" aria-label="Developer docs"><div class="side__h">Get started</div><a href="/developers/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Overview</a><a href="/developers/quickstart/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3a12 12 0 0 1 12-9 12 12 0 0 1-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/></svg>Quickstart</a><a href="/developers/test-bench/" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6"/><path d="M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/><path d="M7 15h10"/></svg>Test bench</a><div class="side__h">SDK</div><a href="/developers/sdk/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg>SDK reference</a><div class="side__h">Publishing</div><a href="/developers/requirements/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Technical requirements</a><a href="/developers/submit/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Submit a game</a><a href="/developers/faq/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>FAQ</a><div class="side__h">Beatnivo</div><a href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11h4M8 9v4"/><path d="M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z"/></svg>Play games</a><a href="/about/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About Beatnivo</a></nav><main class="main" id="main"><article class="doc">
+<p class="eyebrow">Get started</p>
+<h1>Test bench</h1>
+<p class="lead">Load your game in the same sandboxed frame that Beatnivo's game pages use. Every SDK message is logged, and the checklist ticks off as your game sends them.</p>
+
+<form class="bench__bar" id="benchForm">
+  <label class="sr-only" for="benchUrl">Game address</label>
+  <input id="benchUrl" type="text" inputmode="url" spellcheck="false" autocomplete="off" value="/developers/demo/" placeholder="https://your-host.example/my-game/ or http://localhost:8080/">
+  <button class="btn btn--sm" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16l13-8z"/></svg>Load</button>
+  <button class="btn btn--sm btn--ghost" type="button" id="benchStop">Stop</button>
+</form>
+
+<div class="bench">
+  <div>
+    <div class="stage" id="benchStage">
+      <div class="stage__empty" id="benchEmpty"><b>No game loaded</b><span>Press Load to try the Note Drop demo, or paste the address of your own build.</span></div>
+      <div class="stage__load" id="benchLoad" hidden>Loading…</div>
+    </div>
+    <div class="ctrl">
+      <button class="btn btn--sm btn--ghost" type="button" id="bMute" aria-pressed="false">Mute</button>
+      <button class="btn btn--sm btn--ghost" type="button" id="bPause" aria-pressed="false">Pause</button>
+      <button class="btn btn--sm btn--ghost" type="button" id="bFs">Full screen</button>
+      <button class="btn btn--sm btn--ghost" type="button" id="bReload">Restart</button>
+      <button class="btn btn--sm btn--ghost" type="button" id="bClear">Clear save data</button>
+      <label class="kv bench__ads"><input type="checkbox" id="bAds"> Simulate a 3-second ad break</label>
+    </div>
+    <p class="kv bench__stats" id="benchStats"></p>
+  </div>
+  <div>
+    <div class="log">
+      <div class="log__head"><span>SDK messages</span><button class="copy" type="button" id="logClear">Clear</button></div>
+      <ol class="log__list" id="benchLog" aria-live="polite"></ol>
+    </div>
+  </div>
+</div>
+
+<h2 id="checklist">Integration checklist</h2>
+<div class="split">
+  <ul class="checklist" id="benchChecks">
+    <li data-k="hello">The SDK is included and says hello</li>
+    <li data-k="loaded">The game reports that it has loaded, within 20 seconds</li>
+    <li data-k="progress">Loading progress is reported</li>
+    <li data-k="gameplayStart">A round starts with <code>gameplayStart</code></li>
+    <li data-k="gameplayStop">The round ends with <code>gameplayStop</code></li>
+    <li data-k="level">Level events are sent</li>
+    <li data-k="save">Progress is saved</li>
+    <li data-k="score">A score is reported</li>
+    <li data-k="happy">A highlight is marked with <code>happyTime</code></li>
+    <li data-k="adRequest">An ad break is requested between rounds</li>
+  </ul>
+  <div class="panel">
+    <h3>Check by hand too</h3>
+    <ul>
+      <li>Press <b>Mute</b>: all sound stops, music included.</li>
+      <li>Press <b>Pause</b>: the game and its sound stop until you press it again.</li>
+      <li>Press <b>Restart</b>: your saved progress is still there.</li>
+      <li>Resize the window: the game fills the frame without scrollbars.</li>
+      <li>Watch the browser console: no errors during play.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="how">How the test bench works</h2>
+<p>The frame has the same settings as on Beatnivo, <code>sandbox="allow-scripts allow-pointer-lock"</code>, and the test bench answers the SDK the same way the game page does. Saves are kept in memory for this tab only. Ad breaks finish at once, like on the live site, unless you tick the simulated ad. Nothing is sent to Beatnivo.</p>
+<ul>
+<li><strong>Your own build:</strong> serve it locally, for example with <code>npx serve .</code>, and paste the address. If your browser refuses to show a local address inside a website, allow it when asked, or upload the build to any HTTPS host.</li>
+<li><strong>The demo:</strong> <a href="/developers/demo/game.js">game.js</a> of Note Drop is a short, commented example of the main SDK calls. It is also in the <a href="/developers/_dev/beatnivo-starter.zip" download>starter template</a>.</li>
+</ul>
+</article></main></div>
+<footer class="foot"><span>Beatnivo Developers. Docs for SDK v2.</span><nav aria-label="Footer"><a href="/">Games</a><a href="/about/">About</a><a href="/licenses/">Licenses</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
+</body>
+</html>
