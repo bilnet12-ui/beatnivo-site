@@ -1,0 +1,74 @@
+<!doctype html><html lang="en" data-game="twin-scoop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Twin Scoop Tycoon</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="Your ice cream factory"></canvas>
+<div id="floats" aria-hidden="true"></div>
+<div class="divider" aria-hidden="true"></div>
+<div class="ptag t1" aria-hidden="true">P1</div><div class="ptag t2" aria-hidden="true">P2</div>
+
+<div class="covertxt" id="coverTxt" hidden><div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div><h1>Twin <em>Scoop</em></h1><p>Build an ice cream factory together.</p><div class="chip">1–2 players · Split screen · Co-op</div></div>
+
+<header class="hud" id="hud">
+  <div class="hl">
+    <div class="pill cash"><i class="coin" aria-hidden="true">$</i><b id="hCash">0</b><small id="hRate">+$0/s</small></div>
+    <div class="pill rb" id="rbPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><b id="hRb">0</b></div>
+    <div class="pill boost" id="boostPill" hidden><span aria-hidden="true">✋</span><b id="hBoost"></b></div>
+  </div>
+  <div class="hr">
+    <button id="modeBtn" class="ib mode" aria-label="Add player 2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="8" r="3.2"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M11 20c.6-3.6 2.8-5.5 5.5-5.5S21.4 16.4 22 20"/></svg><span>2P</span></button>
+    <button id="menuBtn" class="ib" aria-label="Parlor stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l5 3V10l5 3V6h6v14z"/></svg></button>
+    <button id="helpBtn" class="ib" aria-label="How to play">?</button>
+    <button id="soundBtn" class="ib" aria-label="Toggle sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  </div>
+</header>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="goal" id="goal" hidden><span class="gl">Next</span><b id="goalName"></b><em id="goalPrice"></em></div>
+
+<div class="joy" id="joy0" hidden><div class="knob"></div></div>
+<div class="joy j2" id="joy1" hidden><div class="knob"></div></div>
+<button class="tb jump" id="jumpBtn" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<button class="tb jump j2" id="jumpBtn2" aria-label="Player 2 jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="keyhint" id="keyhint"></div>
+
+<section class="ov" id="helpOv" hidden>
+  <div class="card help">
+    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1>Twin <em>Scoop</em></h1>
+    <p class="lead">Build the sweetest ice cream factory in town, alone or with a friend on the same screen. Churns fill tubs, scoopers make cones and every treat you serve fills the tip jar.</p>
+    <ol class="steps">
+      <li><b>Walk onto glowing pads</b> to buy machines. Green pads are affordable. The yellow arrow shows what to buy next.</li>
+      <li><b>Big pads with two footprints</b> need both players standing on them in 2 player mode.</li>
+      <li><b>Collect tips</b> on the green pad by the tip jar, and <b>catch fruit</b> that falls from the orchard trees.</li>
+      <li><b>High five:</b> jump at the same time next to each other for +25% tips for 30 seconds.</li>
+      <li><b>Rebirth</b> after the Giant Sundae: start over with bigger tips and new outfits.</li>
+    </ol>
+    <div class="ctrl desk"><p><b class="p1">P1</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump · <kbd>Q</kbd><kbd>E</kbd> turn · drag to look</p><p><b class="p2">P2</b> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> jump · <kbd>,</kbd><kbd>.</kbd> turn</p><p>Controllers work too: stick to move, <kbd>A</kbd> to jump, right stick to look.</p></div>
+    <p class="ctrl mob">One player: left side moves, right side looks. Two players: each half of the screen has its own stick and jump button.</p>
+    <p class="note">Your parlor is saved in this browser and shared by both players.</p>
+    <div class="row"><button class="b" id="start1" data-primary>1 Player</button><button class="b" id="start2">2 Players</button></div>
+  </div>
+</section>
+
+<section class="ov" id="menuOv" hidden>
+  <div class="card menu">
+    <h2>Your parlor</h2>
+    <div class="prog"><i id="progBar"></i></div>
+    <p class="sub" id="progTxt"></p>
+    <ul class="stats" id="stats"></ul>
+    <div class="row"><button class="b ghost" id="menuMode">Add player 2</button><button class="b" id="menuClose" data-primary>Back to work</button></div>
+    <div class="reset"><button class="lnk" id="resetBtn">Reset progress</button>
+      <div id="resetConfirm" hidden><span>Erase everything, also rebirths?</span><button class="b sm danger" id="resetYes">Erase</button><button class="b sm ghost" id="resetNo">Keep</button></div></div>
+  </div>
+</section>
+
+<section class="ov" id="rbOv" hidden>
+  <div class="card rbc">
+    <div class="star" aria-hidden="true">★</div>
+    <h2>Rebirth?</h2>
+    <p class="sub">Your parlor and cash reset, but every treat you serve pays <b id="rbMult">x1.5</b> forever. You both get the <b id="rbOutfit">outfit</b> look.</p>
+    <div class="swatch" id="rbSwatch"></div>
+    <div class="row"><button class="b ghost" id="rbNo">Not yet</button><button class="b gold" id="rbYes" data-primary>Rebirth</button></div>
+  </div>
+</section>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script></body></html>

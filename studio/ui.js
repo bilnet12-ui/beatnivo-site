@@ -187,7 +187,8 @@
     if (MV.autosave) MV.autosave();
   }
   function updateTitle() {
-    document.title = `${S.P.name}${S.dirty ? ' •' : ''} – Beatnivo`;
+    document.title = (S.P.name === 'New song' && !S.dirty) ? 'DJ Mixa – make beats in your browser · Beatnivo'
+      : `${S.P.name}${S.dirty ? ' •' : ''} – DJ Mixa`;
     $('#undoBtn').disabled = !S.hist.canUndo();
     $('#redoBtn').disabled = !S.hist.canRedo();
   }

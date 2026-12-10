@@ -1,5 +1,5 @@
 /*
- * Beatnivo Games SDK v1 (MIT)
+ * Beatnivo Games SDK v2 (MIT). v1 games keep working unchanged.
  * Small bridge between a sandboxed game iframe and the platform.
  * Games run in an opaque-origin sandbox and can not read platform storage.
  * Everything goes through postMessage and is namespaced per game by the parent.
@@ -14,7 +14,7 @@
   var muteCbs = [];
   var pauseCbs = [];
   var BN = {
-    version: 1,
+    version: 2,
     muted: false,
     paused: false,
     embedded: embedded,
@@ -49,6 +49,9 @@
       BN.muted = !!m.payload;
       if (BN.muted) BN.audio.silence();
       muteCbs.forEach(function (cb) { cb(BN.muted); });
+    } else if (m.type === 'adDone') {
+      var a = m.payload || {}, cb = adCbs[a.id];
+      if (cb) { delete adCbs[a.id]; cb(!!a.shown, !!a.rewarded); }
     } else if (m.type === 'pause') {
       BN.paused = !!m.payload;
       if (BN.paused) BN.audio.silence();
@@ -77,6 +80,31 @@
   BN.gameplayStart = function () { post('gameplay', true); };
   BN.gameplayStop = function () { post('gameplay', false); };
   BN.error = function (msg) { post('error', String(msg).slice(0, 300)); };
+
+  /* ---------- v2: loading, levels and ad breaks ---------- */
+  /* Loading progress from 0 to 1. The platform shows it as a percentage; 1 counts as loaded. */
+  BN.loadingProgress = function (p) { post('progress', Math.max(0, Math.min(1, Number(p) || 0))); };
+  /* Level or stage events, used for anonymous statistics such as where players stop. */
+  BN.levelStart = function (n) { post('level', { n: Number(n) || 0, done: false }); };
+  BN.levelComplete = function (n) { post('level', { n: Number(n) || 0, done: true }); };
+  /* A highlight moment (a win, a record). Counted in statistics, nothing is shown. */
+  BN.happyTime = function () { post('happy', null); };
+  /* Ad breaks. Call them only at natural pauses (between rounds), never during play.
+     The callback always runs: right away when ads are off (the default), after the ad when they are on.
+     The game must mute its own audio and wait for the callback before it goes on. */
+  var adCbs = {}, adSeq = 0;
+  function adBreak(kind, done) {
+    done = typeof done === 'function' ? done : function () {};
+    if (!embedded) { setTimeout(function () { done(false, false); }, 0); return; }
+    var id = ++adSeq, finished = false;
+    var finish = function (shown, rewarded) { if (finished) return; finished = true; done(shown, rewarded); };
+    adCbs[id] = finish;
+    post('adRequest', { id: id, kind: kind });
+    /* never leave a game waiting if the platform does not answer */
+    setTimeout(function () { if (adCbs[id] && !BN.paused) { delete adCbs[id]; finish(false, false); } }, 1500);
+  }
+  BN.commercialBreak = function (done) { adBreak('midgame', function (shown) { done && done(shown); }); };
+  BN.rewardedBreak = function (done) { adBreak('rewarded', function (shown, rewarded) { done && done(rewarded); }); };
 
   window.addEventListener('error', function (e) { BN.error(e.message || 'error'); });
 
@@ -211,6 +239,8 @@
   }
 
   BN.loaded = function () { post('loaded', null); };
+  /* Poki/CrazyGames-style names, so games written for those SDKs need fewer changes. */
+  BN.gameLoadingFinished = BN.loaded;
 
   /* Focus helper: browsers block focus() in an unfocused sandboxed frame, so remember the
      element and focus it as soon as the frame receives focus. */
