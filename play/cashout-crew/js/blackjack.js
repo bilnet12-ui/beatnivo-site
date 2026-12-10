@@ -1,4 +1,4 @@
-/* Chipwave Casino: blackjack for up to 5 players against the dealer. Play money only.
+/* Cashout Crew: blackjack for up to 5 players against the dealer. Play money only.
    Six decks, dealer stands on all 17s, blackjack pays 3 to 2, double on any two cards, one split. */
 (function () {
   'use strict';
@@ -170,7 +170,7 @@
     renderPicker();
     $('clearBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'clear' }); };
     $('rebetBtn').onclick = function () { var p = me(); if (!p) return; CW.sfx.chip(); ctl.act(p.id, { t: 'rebet', double: p.bet > 0 }); };
-    $('dealBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'deal' }); };
+    $('dealBtn').onclick = function () { var p = me(); if (!p) return; if (CW.run && p.bet < CW.run.m.minBet) { CW.toast('Minimum bet this mission: ' + CW.run.m.minBet, 'bad'); return; } ctl.act(p.id, { t: 'deal' }); };
     function turnSeat() { return state && state.turn ? state.turn.id : null; }
     function play(t) { var id = turnSeat(); if (id && ctl.mine(id)) { CW.sfx.click(); ctl.act(id, { t: t }); } }
     $('hitBtn').onclick = function () { play('hit'); };

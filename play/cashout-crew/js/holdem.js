@@ -1,4 +1,4 @@
-/* Chipwave Casino: no-limit Texas hold'em for 2 to 6 players (friends and computer players). Play money only. */
+/* Cashout Crew: no-limit Texas hold'em for 2 to 6 players (friends and computer players). Play money only. */
 (function () {
   'use strict';
   var C = window.CWCards;

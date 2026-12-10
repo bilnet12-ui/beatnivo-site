@@ -1,4 +1,4 @@
-/* Chipwave Casino: lobby and game flows. Play money only. */
+/* Cashout Crew: lobby and game flows. Play money only. */
 (function () {
   'use strict';
   var $ = CW.$, esc = CW.esc;
@@ -18,39 +18,112 @@
   var browse = null, tableList = [];
 
   /* ---------- lobby ---------- */
+  var tab = 'mission';
   function home() {
+    if (CW.run) { CW.Run.menu(); return; }
     CW.go({
-      title: 'Chipwave', sub: 'Casino', cls: 'lobby',
+      title: 'Cashout Crew', sub: '', cls: 'lobby',
       mount: function (el) {
+        var t = CW.Run.today(), m = t.m, r = t.r, st = CW.Run.stars(m.level);
         el.innerHTML =
-          '<section class="hero"><div><h1>Chipwave <span>Casino</span></h1><p>Slots, roulette, blackjack and poker night with your friends. <b>Play money only</b>: chips are free and can never be bought or cashed out.</p></div>' +
-          '<button class="dailycard" id="dailyCard"></button></section>' +
-          '<section class="games">' + GAMES.map(function (g) {
-            return '<article class="gtile t-' + g.id + '">' + g.art + '<div class="gtx"><h2>' + esc(g.name) + '</h2><p>' + esc(g.tag) + '</p></div>' +
-              '<div class="gbtns"><button class="b" data-solo="' + g.id + '">' + esc(g.solo) + '</button>' +
-              (g.friends ? '<button class="b alt" data-friends="' + g.id + '">' + CW.icon('users') + 'With friends</button>' : '') + '</div></article>';
-          }).join('') + '</section>' +
-          '<section class="friends"><h2>' + CW.icon('users') + 'Gamble with your friends</h2>' +
-          '<p>Start a table with friends on the same screen, or open an online table and share the four-letter code. Nobody needs an account. Everyone brings their own play chips.</p>' +
-          '<div class="joinrow"><input class="inp code" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Table code"><button class="b" id="joinBtn">Join table</button></div>' +
-          '<div class="err" id="joinErr"></div>' +
-          '<h3>Open tables</h3><div class="tables" id="tables"><p class="tiny">Looking for open tables…</p></div></section>' +
-          '<footer class="legal"><p><b>Just for fun.</b> Chipwave is a game with play money. You can not buy chips, win real money or prizes. Real-money gambling is only for adults (18+) and can become a problem; if it worries you, talk to someone you trust or a gambling help line in your country.</p></footer>';
-        renderDaily();
-        el.querySelectorAll('[data-solo]').forEach(function (b) { b.onclick = function () { solo(b.getAttribute('data-solo')); }; });
-        el.querySelectorAll('[data-friends]').forEach(function (b) { b.onclick = function () { friends(b.getAttribute('data-friends')); }; });
-        $('dailyCard').onclick = function () { CW.dailyDialog(); };
-        $('joinBtn').onclick = function () { joinCode($('codeIn').value); };
-        $('codeIn').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); joinCode(this.value); } };
-        if (window.BNNet && BNNet.available && !CW.demo) {
-          $('tables').innerHTML = '<button class="b alt find" id="findBtn">' + CW.icon('globe') + 'Find open tables</button>';
-          $('findBtn').onclick = findTables;
-        } else $('tables').innerHTML = '<p class="tiny">Online tables are not available in this browser.</p>';
+          '<section class="hero2"><div class="logo2" aria-hidden="true">' + CW.chipSvg('#ff3d8b') + '</div><div><h1>Cashout <span>Crew</span></h1>' +
+          '<p>Take on the daily mission or just play for fun, alone or with your crew. <b>Play money only.</b></p></div></section>' +
+          '<div class="modes" role="tablist"><button role="tab" data-tab="mission" aria-selected="' + (tab === 'mission') + '">' + CW.icon('trophy') + 'Daily mission</button>' +
+          '<button role="tab" data-tab="fun" aria-selected="' + (tab === 'fun') + '">' + CW.icon('bolt') + 'Just for fun</button></div>' +
+          '<div id="tabBody"></div>' +
+          '<footer class="legal"><p><b>Just for fun.</b> Cashout Crew is a game with play money. You can not buy chips, win real money or prizes. Real-money gambling is only for adults (18+) and can become a problem; if it worries you, talk to someone you trust or a gambling help line in your country.</p></footer>';
+        el.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); home(); }; });
+        if (tab === 'mission') missionTab($('tabBody'), m, r, st); else funTab($('tabBody'));
         if (CW.pendingNote) { CW.toast(CW.pendingNote); CW.pendingNote = null; }
       },
       unmount: function () { if (browse) { browse.stop(); browse = null; } tableList = []; }
     });
   }
+  function missionTab(el, m, r, st) {
+    el.className = 'mgrid';
+    var board = CW.Run.board().list;
+    el.innerHTML =
+      '<section class="mcard"><div class="mtop"><span class="mday">Day ' + m.day + '</span><span class="stars" aria-label="Difficulty ' + st + ' of 5">' + '★'.repeat(st) + '<i>' + '★'.repeat(5 - st) + '</i></span></div>' +
+      '<h2>' + esc(m.title) + '</h2>' +
+      '<div class="mgoal"><div><small>Start with</small><b>' + CW.fmt(m.start) + '</b></div><span class="arrow">→</span><div><small>Cash out with</small><b class="gold">' + CW.fmt(m.target) + '</b></div></div>' +
+      '<div class="mfacts"><span><b>' + m.rounds + '</b> rounds</span><span>Min bet <b>' + m.minBet + '</b></span><span>' + m.games.map(function (g) { return CW.Run.GAME_NAMES[g]; }).join(' · ') + '</span></div>' +
+      '<div class="mbtns"><button class="b go" id="startRun">' + (r.tries ? 'Play again' : 'Start mission') + '</button><button class="b alt" id="raceBtn">' + CW.icon('users') + (CW.Race.room ? 'Race ' + esc(CW.Race.code) : 'Race your friends') + '</button></div>' +
+      '<p class="mstat">' + (r.ok ? '✓ Completed today · best ' + CW.fmt(r.best) : r.tries ? 'Best today ' + CW.fmt(r.best) + ' · not completed yet' : 'Complete it for <b>' + CW.fmt(m.reward) + '</b> bonus chips in your wallet') + '</p>' +
+      '</section>' +
+      '<section class="mside"><h3>Today on this device</h3>' +
+      (board.length ? '<ol class="lb">' + board.slice(0, 8).map(function (x) { return '<li><span>' + esc(x.n) + '</span><b class="' + (x.ok ? 'ok' : '') + '">' + CW.fmt(x.a) + (x.ok ? ' ✓' : '') + '</b></li>'; }).join('') + '</ol>'
+        : '<p class="tiny">No runs yet today. Take turns on this device and the best cash-out tops the list.</p>') +
+      '<h3>How it works</h3><p class="tiny">Everyone gets the same mission each day. Grow the bankroll to the goal before your rounds run out, then hit Cash out. Each day the goal is higher and you get fewer rounds. Mission chips never touch your wallet.</p></section>';
+    $('startRun').onclick = function () { askName(CW.Run.start); };
+    $('raceBtn').onclick = raceMenu;
+  }
+  function askName(next) {
+    if (BN.account || CW.home.name) { next(); return; }
+    CW.modal('<h2>What is your name?</h2><p>It is shown on the scoreboard and to friends in a race.</p><input class="inp" id="nameIn" maxlength="16" autocomplete="nickname" placeholder="Name">' +
+      '<div class="stack"><button class="b" data-act="go" data-focus>Continue</button></div>', function (a) {
+      if (a !== 'go') return; var n = CW.cleanName($('nameIn').value); if (!n) { $('nameIn').focus(); return; }
+      CW.home.name = n; CW.save(true); CW.closeModal(); next();
+    });
+  }
+  function raceMenu() {
+    if (CW.Race.room) { raceScreen(); return; }
+    if (!(window.BNNet && BNNet.available)) { CW.toast('Races need a connection'); return; }
+    CW.modal('<div class="tag">Race your friends</div><h2>Same mission, live scoreboard</h2>' +
+      '<p>Everyone plays today\'s mission on their own phone or computer and sees who is ahead in real time.</p>' + nameField() +
+      '<div class="stack"><button class="b" data-act="create" data-focus>' + CW.icon('plus') + 'Start a race</button></div>' +
+      '<div class="lbl">Join a friend\'s race</div><div class="joinrow"><input class="inp code" id="raceCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Race code"><button class="b alt" data-act="join">Join</button></div><div class="err" id="raceErr"></div>',
+      function (a) {
+        if (a === 'create') { readName(); CW.Race.join(BNNet.code(4)); raceScreen(); }
+        if (a === 'join') {
+          var c = BNNet.cleanCode($('raceCode').value).slice(0, 4);
+          if (!/^[A-Z0-9]{4}$/.test(c)) { $('raceErr').textContent = 'Type the four-letter code from your friend.'; return; }
+          readName(); CW.Race.join(c); raceScreen();
+        }
+      });
+  }
+  function raceScreen() {
+    var m = CW.Run.mission();
+    CW.go({
+      title: 'Race ' + CW.Race.code, sub: 'Day ' + m.day, cls: 'lobby', back: home,
+      mount: function (el) {
+        el.innerHTML = '<section class="mcard race"><div class="tag">Share this code with your crew</div><div class="bigcode">' + esc(CW.Race.code) + '</div>' +
+          '<p class="tiny">Friends open Cashout Crew on Beatnivo, tap Daily mission → Race your friends and type the code.</p>' +
+          '<h3>Scoreboard</h3><div class="tables" id="raceList"></div>' +
+          '<div class="mbtns"><button class="b go" id="raceGo">Start my run</button><button class="b ghost" id="raceLeave">Leave race</button></div></section>';
+        $('raceGo').onclick = function () { askName(CW.Run.start); };
+        $('raceLeave').onclick = function () { CW.Race.leave(); home(); };
+        CW.Race.render();
+      }
+    });
+  }
+  function funTab(el) {
+    el.className = 'fun';
+    el.innerHTML =
+      '<button class="dailycard" id="dailyCard"></button>' +
+      '<section class="games">' + GAMES.map(function (g) {
+        return '<article class="gtile t-' + g.id + '">' + g.art + '<div class="gtx"><h2>' + esc(g.name) + '</h2><p>' + esc(g.tag) + '</p></div>' +
+          '<div class="gbtns"><button class="b" data-solo="' + g.id + '">' + esc(g.solo) + '</button>' +
+          (g.friends ? '<button class="b alt" data-friends="' + g.id + '">' + CW.icon('users') + 'With friends</button>' : '') + '</div></article>';
+      }).join('') + '</section>' +
+      '<section class="friends"><h2>' + CW.icon('users') + 'Play with your crew</h2>' +
+      '<p>Start a table with friends on the same screen, or open an online table and share the four-letter code. Nobody needs an account. Everyone brings their own play chips.</p>' +
+      '<div class="joinrow"><input class="inp code" id="codeIn" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Table code"><button class="b" id="joinBtn">Join table</button></div>' +
+      '<div class="err" id="joinErr"></div>' +
+      '<h3>Open tables</h3><div class="tables" id="tables"></div></section>';
+    renderDaily();
+    el.querySelectorAll('[data-solo]').forEach(function (b) { b.onclick = function () { solo(b.getAttribute('data-solo')); }; });
+    el.querySelectorAll('[data-friends]').forEach(function (b) { b.onclick = function () { friends(b.getAttribute('data-friends')); }; });
+    $('dailyCard').onclick = function () { CW.dailyDialog(); };
+    $('joinBtn').onclick = function () { joinCode($('codeIn').value); };
+    $('codeIn').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); joinCode(this.value); } };
+    if (window.BNNet && BNNet.available && !CW.demo) {
+      $('tables').innerHTML = '<button class="b alt find" id="findBtn">' + CW.icon('globe') + 'Find open tables</button>';
+      $('findBtn').onclick = findTables;
+    } else $('tables').innerHTML = '<p class="tiny">Online tables are not available in this browser.</p>';
+  }
+  CW.goHome = function () { home(); };
+  CW.art = function (id) { return art(id); };
+  CW.playSolo = function (id) { solo(id); };
   function findTables() {
     if (browse) return;
     $('tables').innerHTML = '<p class="tiny">Looking for open tables…</p>';
@@ -83,6 +156,7 @@
   /* ---------- solo ---------- */
   function needChips(min) {
     if (CW.W.chips >= min) return true;
+    if (CW.run) { CW.Run.finish('bust'); return false; }
     CW.walletDialog();
     return false;
   }
@@ -93,10 +167,16 @@
       return;
     }
     if (id === 'holdem') { holdemSolo(); return; }
-    if (!needChips(10)) return;
+    if (!needChips(CW.run ? CW.run.m.minBet : 10)) return;
     openTable(id, { mode: 'solo', buy: CW.W.chips, name: CW.name() });
   }
   function holdemSolo() {
+    if (CW.run) {
+      var bbR = Math.max(20, CW.run.m.minBet), buyR = CW.W.chips, pl = [{ id: 'p0', name: CW.name(), chips: buyR }], nm = CW.shuffle(CWTable.engines.holdem.botNames.slice());
+      for (var k = 0; k < 3; k++) pl.push({ id: 'b' + (k + 1), name: nm[k], chips: CW.run.m.start, bot: true });
+      openTable('holdem', { mode: 'solo', buy: buyR, name: CW.name(), cfg: { bb: bbR, buy: CW.run.m.start }, players: pl });
+      return;
+    }
     var bots = CW.W.pkBots || 3, bb = CW.W.pkBB || 20;
     var draw = function () {
       var buy = Math.min(CW.W.chips, bb * 100);
@@ -206,11 +286,11 @@
   }
   function invite(code) {
     CW.modal('<div class="tag">Your table is open</div><h2>Invite your friends</h2><div class="bigcode" id="bigcode">' + esc(code) + '</div>' +
-      '<p>Friends open <b>Chipwave Casino</b> on Beatnivo, type this code under “Gamble with your friends” and bring their own play chips.</p>' +
+      '<p>Friends open <b>Cashout Crew</b> on Beatnivo, type this code under “Gamble with your friends” and bring their own play chips.</p>' +
       '<div class="stack"><button class="b" data-act="copy" data-focus>' + CW.icon('copy') + 'Copy code</button><button class="b alt" data-act="close">Go to the table</button></div>',
       function (a) {
         if (a === 'copy') {
-          var txt = 'Join my table on Chipwave Casino (play money) at Beatnivo Games. Code: ' + code;
+          var txt = 'Join my table on Cashout Crew (play money) at Beatnivo Games. Code: ' + code;
           if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { CW.toast('Copied'); }, function () { CW.toast('Code: ' + code); });
           else CW.toast('Code: ' + code);
         }
@@ -258,7 +338,7 @@
     });
     if (opts.mode === 'host' || opts.mode === 'client') showInvite(opts.code);
     function confirmLeave() {
-      if (opts.mode === 'solo' && id !== 'holdem') { home(); return; }
+      if (opts.mode === 'solo' && (id !== 'holdem' || CW.run)) { home(); return; }
       CW.modal('<h2>Leave the table?</h2><p>' + (opts.mode === 'local' ? 'The party chips are only for this game.' : 'Your chips at the table go back to your wallet.' + (id === 'holdem' ? ' Chips already in the pot stay there.' : '')) + '</p>' +
         '<div class="stack"><button class="b" data-act="leave" data-focus>Leave</button><button class="b alt" data-act="close">Stay</button></div>',
         function (a) { if (a === 'leave') home(); });
@@ -266,7 +346,7 @@
   }
   /* join without knowing the game: listen for the first state, then start the right view */
   function remoteJoin(el, opts, setCtl) {
-    var probe = BNNet.room('chipwave', opts.code, {
+    var probe = BNNet.room('cashout', opts.code, {
       onMessage: function (ev, d) {
         if (ev !== 'state' || !d || !d.s || !CWTable.engines[d.s.game] || done) return;
         done = true; clearTimeout(to);

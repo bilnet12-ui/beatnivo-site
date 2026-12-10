@@ -1,4 +1,4 @@
-/* Chipwave Casino: Neon Reels, a 5-reel, 10-line slot machine. Play money only. */
+/* Cashout Crew: Neon Reels, a 5-reel, 10-line slot machine. Play money only. */
 (function () {
   'use strict';
   var L = {}; /* pure logic (also used by the payout simulation) */
@@ -69,12 +69,13 @@
   function sym(i) { return '<div class="sym s-' + L.SYM[i] + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + ART[L.SYM[i]] + '</svg></div>'; }
   var NAMES = { cherry: 'Cherries', lemon: 'Lemon', bell: 'Bell', clover: 'Clover', gem: 'Gem', seven: 'Seven', wild: 'Wild', star: 'Free-spin star' };
 
-  var BETS = [10, 20, 50, 100, 200, 500, 1000, 2500, 5000];
+  var ALLBETS = [10, 20, 25, 50, 100, 200, 500, 1000, 2500, 5000];
 
   window.CWSlots = {
     open: function (el, onExit) {
-      var W = CW.W;
-      var bet = BETS.indexOf(W.slotBet) >= 0 ? W.slotBet : 50;
+      var W = CW.W, mb = CW.Run.minBet();
+      var BETS = ALLBETS.filter(function (b) { return b >= mb; });
+      var bet = BETS.indexOf(W.slotBet) >= 0 ? W.slotBet : BETS[Math.min(2, BETS.length - 1)];
       var stops = W.slotStops || [3, 9, 14, 20, 26], spinning = false, free = 0, freeWin = 0, auto = 0, alive = true;
       el.innerHTML = DEFS +
         '<div class="slots">' +
@@ -117,7 +118,7 @@
           if (W.chips < bet) {
             setAuto(0);
             CW.toast(W.chips > 0 ? 'Not enough chips for that bet' : 'Out of chips', 'bad');
-            if (W.chips < BETS[0]) CW.walletDialog();
+            if (W.chips < BETS[0]) { if (CW.run) CW.Run.finish('bust'); else CW.walletDialog(); }
             return;
           }
           W.chips -= bet; CW.stat('spins', 1); CW.save();
@@ -191,7 +192,7 @@
         }).join('');
         CW.modal('<h2>Paytable</h2><p>Wins for 3 · 4 · 5 in a row from the left on a line, at your bet of ' + CW.fmt(bet) + '.</p>' +
           '<table class="paytab">' + rows + '<tr><td>' + sym(7) + '</td><td>Stars anywhere</td><td>' + [3, 4, 5].map(function (n) { return CW.fmt(L.SCATTER[n] * bet); }).join(' · ') + '<br><small>3+ stars: ' + L.FREE + ' free spins</small></td></tr></table>' +
-          '<p class="tiny">Wild replaces every symbol except the star. Only the highest win per line counts; wins on different lines add up. Over many spins the machine pays back about 95% of bets, so in the long run the house wins, just like a real one.</p>', null);
+          '<p class="tiny">Wild replaces every symbol except the star. Only the highest win per line counts; wins on different lines add up. Over many spins the machine pays back about 96% of bets, so in the long run the house wins, just like a real one.</p>', null);
       }
       if (CW.demo) setTimeout(spin, 600);
       return { destroy: function () { alive = false; setAuto(0); document.removeEventListener('keydown', key); CW.save(true); } };

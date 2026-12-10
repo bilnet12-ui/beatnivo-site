@@ -1,4 +1,4 @@
-/* Chipwave Casino: playing cards and poker hand ranking. Card = 0..51, rank = c >> 2 (0 = two .. 12 = ace), suit = c & 3. */
+/* Cashout Crew: playing cards and poker hand ranking. Card = 0..51, rank = c >> 2 (0 = two .. 12 = ace), suit = c & 3. */
 (function () {
   'use strict';
   var C = window.CWCards = {};

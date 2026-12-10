@@ -1,4 +1,4 @@
-/* Chipwave Casino: core (wallet, screens, dialogs, sound). Play money only. (c) Beatnivo Games */
+/* Cashout Crew: core (wallet, screens, dialogs, sound). Play money only. (c) Beatnivo Games */
 (function () {
   'use strict';
   var CW = window.CW = {};
@@ -51,13 +51,12 @@
 
   /* ---------- wallet (play money, saved through the platform; synced with a Beatnivo account) ---------- */
   var START = 5000;
-  var W = CW.W = null;
   CW.loadWallet = function () {
     var w = BN.load('wallet', null);
     if (!w || typeof w !== 'object' || typeof w.chips !== 'number') w = { chips: START, daily: '', created: Date.now() };
     w.chips = Math.max(0, Math.floor(w.chips) || 0);
     w.stats = w.stats || { spins: 0, hands: 0, biggest: 0, won: 0, lost: 0, dailies: 0 };
-    W = CW.W = w;
+    CW.W = CW.home = w;
     /* chips left at a table when the page was closed come back to the wallet */
     if (w.table && w.table.chips > 0) { var back = Math.floor(w.table.chips); w.chips += back; CW.pendingNote = 'Welcome back! ' + CW.fmt(back) + ' chips from your last table were returned to your wallet.'; }
     w.table = null;
@@ -66,18 +65,18 @@
   var saveT = 0;
   CW.save = function (now) {
     clearTimeout(saveT);
-    var go = function () { BN.save('wallet', W); BN.score(CW.total(), 'Chips'); };
+    var go = function () { BN.save('wallet', CW.home); if (!CW.run) BN.score(CW.total(), 'Chips'); };
     if (now) go(); else saveT = setTimeout(go, 400);
     CW.renderWallet();
   };
-  CW.total = function () { return W.chips + (W.table ? W.table.chips : 0); };
-  CW.stat = function (k, v) { W.stats[k] = (W.stats[k] || 0) + v; };
+  CW.total = function () { return CW.W.chips + (CW.W.table ? CW.W.table.chips : 0); };
+  CW.stat = function (k, v) { CW.W.stats[k] = (CW.W.stats[k] || 0) + v; if (CW.run && (k === 'spins' || k === 'hands') && CW.Run) setTimeout(CW.Run.round, 0); };
   CW.recordWin = function (net) {
-    if (net > 0) { CW.stat('won', net); if (net > (W.stats.biggest || 0)) W.stats.biggest = net; if (net >= 1000) BN.happyTime(); }
+    if (net > 0) { CW.stat('won', net); if (net > (CW.W.stats.biggest || 0)) CW.W.stats.biggest = net; if (net >= 1000) BN.happyTime(); }
     else if (net < 0) CW.stat('lost', -net);
   };
-  CW.dailyReady = function () { return !CW.demo && W.daily !== CW.today(); };
-  CW.name = function () { return CW.cleanName((BN.account && BN.account.name) || W.name || '') || 'Player'; };
+  CW.dailyReady = function () { return !CW.demo && !CW.run && CW.home.daily !== CW.today(); };
+  CW.name = function () { return CW.cleanName((BN.account && BN.account.name) || CW.W.name || '') || 'Player'; };
 
   /* ---------- sound ---------- */
   var A = BN.audio;
@@ -98,7 +97,7 @@
     document.getElementById('app').innerHTML =
       '<header class="top">' +
       '<button class="ib" id="backBtn" aria-label="Back to the lobby" hidden>' + CW.icon('back') + '</button>' +
-      '<div class="brand" id="brand"><span class="logo" aria-hidden="true">' + CW.chipSvg('#ff3d8b') + '</span><span id="ttl">Chipwave</span><small id="sub"></small></div>' +
+      '<div class="brand" id="brand"><span class="logo" aria-hidden="true">' + CW.chipSvg('#ff3d8b') + '</span><span id="ttl">Cashout Crew</span><small id="sub"></small></div>' +
       '<button class="ib gift" id="giftBtn" aria-label="Daily free chips">' + CW.icon('gift') + '<span class="t">Daily spin</span></button>' +
       '<button class="wallet" id="walletBtn" aria-label="Your play chips">' + CW.chipSvg('#e8a321') + '<span id="wal">0</span></button>' +
       '</header>' +
@@ -112,7 +111,7 @@
   };
   var shownTotal = null, walAnim = 0;
   CW.renderWallet = function () {
-    if (!$('wal') || !W) return;
+    if (!$('wal') || !CW.W) return;
     var target = CW.total();
     if (shownTotal === null || Math.abs(target - shownTotal) < 2) { shownTotal = target; $('wal').textContent = CW.fmt(target); }
     else {
@@ -136,7 +135,7 @@
     cur = screen;
     CW.closeModal();
     var v = $('view'); v.innerHTML = ''; v.className = screen.cls || '';
-    $('ttl').textContent = screen.title || 'Chipwave';
+    $('ttl').textContent = screen.title || 'Cashout Crew';
     $('sub').textContent = screen.sub || '';
     $('backBtn').hidden = !screen.back;
     $('brand').classList.toggle('home', !screen.back);
@@ -178,11 +177,12 @@
   /* ---------- wallet dialog ---------- */
   CW.REFILL = 1000;
   CW.walletDialog = function () {
-    var s = W.stats, canRefill = CW.total() < 100 && Date.now() - (W.refillAt || 0) > 3600e3;
+    if (CW.run) { CW.Run.dialog(); return; }
+    var s = CW.W.stats, canRefill = CW.total() < 100 && Date.now() - (CW.W.refillAt || 0) > 3600e3;
     CW.modal('<div class="tag">Your wallet</div><h2>' + CW.fmt(CW.total()) + ' chips</h2>' +
-      '<p>Chipwave uses <b>play money only</b>. Chips are free, cannot be bought and cannot be cashed out. They are just for fun.</p>' +
+      '<p>Cashout Crew uses <b>play money only</b>. Chips are free, can never be bought and are never worth real money. They are just for fun.</p>' +
       '<div class="stats"><div><b>' + CW.fmt(s.biggest || 0) + '</b><small>Biggest win</small></div><div><b>' + CW.fmt(s.hands || 0) + '</b><small>Hands played</small></div><div><b>' + CW.fmt(s.spins || 0) + '</b><small>Spins</small></div></div>' +
-      (W.table ? '<p class="tiny">' + CW.fmt(W.table.chips) + ' of them are on the table right now.</p>' : '') +
+      (CW.W.table ? '<p class="tiny">' + CW.fmt(CW.W.table.chips) + ' of them are on the table right now.</p>' : '') +
       '<div class="stack">' +
       (CW.dailyReady() ? '<button class="b" data-act="daily" data-focus>' + CW.icon('gift') + 'Spin the daily wheel</button>' : '') +
       (CW.total() < 100 ? (canRefill ? '<button class="b alt" data-act="refill">Out of chips? Get ' + CW.fmt(CW.REFILL) + ' free</button>' : '<p class="tiny">Out of chips? A free top-up is available once an hour, and the daily wheel resets at midnight.</p>') : '') +
@@ -190,7 +190,7 @@
       '<p class="tiny">' + (BN.account ? 'Signed in as <b>' + CW.esc(BN.account.name) + '</b>: your chips follow your Beatnivo account.' : 'Chips are saved on this device. Sign in to Beatnivo to keep them on all your devices.') + '</p>',
       function (a) {
         if (a === 'daily') CW.dailyDialog();
-        if (a === 'refill') { W.chips += CW.REFILL; W.refillAt = Date.now(); CW.save(true); CW.sfx.win(); CW.closeModal(); CW.toast('+' + CW.fmt(CW.REFILL) + ' free chips'); }
+        if (a === 'refill') { CW.W.chips += CW.REFILL; CW.W.refillAt = Date.now(); CW.save(true); CW.sfx.win(); CW.closeModal(); CW.toast('+' + CW.fmt(CW.REFILL) + ' free chips'); }
       });
   };
 
@@ -212,6 +212,7 @@
       '<circle cx="150" cy="150" r="30" fill="#170b2e" stroke="#ffd166" stroke-width="4"/><text x="150" y="157" text-anchor="middle" font-size="18" font-weight="900" fill="#ffd166" font-family="system-ui,sans-serif">FREE</text></svg>';
   }
   CW.dailyDialog = function () {
+    if (CW.run) { CW.toast('The daily spin waits until your mission is over'); return; }
     if (!CW.dailyReady()) {
       CW.modal('<div class="tag">Daily spin</div><h2>See you tomorrow!</h2><p>You have already spun the wheel today. It resets at midnight. There are no streaks, so missing a day never costs you anything.</p>' +
         '<div class="stack"><button class="b" data-act="close" data-focus>OK</button></div>');
@@ -226,7 +227,7 @@
         var tot = PW.reduce(function (x, y) { return x + y; }, 0), r = CW.rand(tot), i = 0;
         while (r >= PW[i]) { r -= PW[i]; i++; }
         var prize = PRIZES[i];
-        W.daily = CW.today(); W.chips += prize; CW.stat('dailies', 1); BN.save('wallet', W);
+        CW.W.daily = CW.today(); CW.W.chips += prize; CW.stat('dailies', 1); BN.save('wallet', CW.home);
         $('dwBtn').disabled = true; $('ov').dataset.closable = '0';
         var g = $('dwg'), deg = 360 * 6 - i * (360 / PRIZES.length) + (CW.rand(20) - 10) * 0.8, t0 = performance.now(), last = -1;
         g.style.transformOrigin = '150px 150px';

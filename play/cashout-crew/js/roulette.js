@@ -1,4 +1,4 @@
-/* Chipwave Casino: single-zero roulette for up to 8 players. Play money only. */
+/* Cashout Crew: single-zero roulette for up to 8 players. Play money only. */
 (function () {
   'use strict';
   var WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
@@ -166,7 +166,7 @@
     $('undoBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'undo' }); };
     $('clearBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'clear' }); };
     $('rebetBtn').onclick = function () { var p = me(); if (!p) return; CW.sfx.chip(); ctl.act(p.id, { t: Object.keys(p.bets).length ? 'double' : 'rebet' }); };
-    $('spinBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'spin' }); };
+    $('spinBtn').onclick = function () { var p = me(); if (!p) return; if (CW.run && sum(p.bets) < CW.run.m.minBet) { CW.toast('Minimum bet this mission: ' + CW.run.m.minBet, 'bad'); return; } ctl.act(p.id, { t: 'spin' }); };
 
     /* ---------- wheel drawing ---------- */
     var cv = $('wheel'), g = cv.getContext('2d'), wAng = 0, ball = null, anim = null, raf = 0;

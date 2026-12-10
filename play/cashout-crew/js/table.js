@@ -1,4 +1,4 @@
-/* Chipwave Casino: shared table runner.
+/* Cashout Crew: shared table runner.
  * Modes: 'solo' (you + the house or computer players), 'local' (friends on one screen, party stacks),
  * 'host' (online table you created), 'client' (online table you joined).
  * The host runs the rules (engine) and sends the public state to everyone in the room through BNNet
@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var T = window.CWTable = {};
-  var PROTO = 1, ROOMGAME = 'chipwave';
+  var PROTO = 1, ROOMGAME = 'cashout';
   T.engines = {};
 
   T.start = function (E, opts) {
