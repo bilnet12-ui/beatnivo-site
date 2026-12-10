@@ -32,7 +32,20 @@
     refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    ticket: '<path d="M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z"/><path d="M14 7v2M14 11v2M14 15v2"/>',
+    cart: '<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3h2.6l2.4 12h11.2l2-8H6.2"/>',
+    clover: '<circle cx="9" cy="8.5" r="3.3"/><circle cx="15" cy="8.5" r="3.3"/><circle cx="12" cy="13.5" r="3.3"/><path d="M12 16.8c0 2.2-.8 3.6-2.5 4.7"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    umbrella: '<path d="M21 12a9 9 0 0 0-18 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/>',
+    purse: '<path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 9a3.5 3.5 0 0 1 7 0"/><path d="M12 13v3"/>',
+    magnet: '<path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 7h4M14 7h4M10 3v8a2 2 0 0 0 4 0V3"/>',
+    shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>',
+    dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/>'
   };
   CW.icon = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[n] || '') + '</svg>'; };
   CW.chipSvg = function (color, label) {
@@ -43,11 +56,11 @@
       (label ? '<text x="20" y="24.5" text-anchor="middle" font-size="' + (label.length > 3 ? 9 : 12) + '" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">' + label + '</text>' : '') + '</svg>';
   };
   CW.CHIPS = [
-    { v: 10, c: '#3a8bff' }, { v: 50, c: '#e0464e' }, { v: 100, c: '#21a366' }, { v: 500, c: '#8a4dff' },
-    { v: 1000, c: '#e8a321' }, { v: 5000, c: '#e94aa6' }, { v: 25000, c: '#1fb5c4' }
+    { v: 10, c: '#4a86c8' }, { v: 50, c: '#e04a3a' }, { v: 100, c: '#2f9a5f' }, { v: 500, c: '#6a4a94' },
+    { v: 1000, c: '#e8a32e' }, { v: 5000, c: '#c94f7c' }, { v: 25000, c: '#3fb0a0' }
   ];
   CW.chipColor = function (v) { var c = CW.CHIPS[0].c; CW.CHIPS.forEach(function (x) { if (v >= x.v) c = x.c; }); return c; };
-  CW.SEAT_COLORS = ['#ffd166', '#5ee0ff', '#ff7ab6', '#8bff8f', '#c59bff', '#ff9f5a'];
+  CW.SEAT_COLORS = ['#fbf1df', '#5ee0ff', '#ff7ab6', '#8bff8f', '#c59bff', '#ff9f5a'];
 
   /* ---------- wallet (play money, saved through the platform; synced with a Beatnivo account) ---------- */
   var START = 5000;
@@ -97,7 +110,7 @@
     document.getElementById('app').innerHTML =
       '<header class="top">' +
       '<button class="ib" id="backBtn" aria-label="Back to the lobby" hidden>' + CW.icon('back') + '</button>' +
-      '<div class="brand" id="brand"><span class="logo" aria-hidden="true">' + CW.chipSvg('#ff3d8b') + '</span><span id="ttl">Cashout Crew</span><small id="sub"></small></div>' +
+      '<div class="brand" id="brand"><span class="logo" aria-hidden="true">' + CW.chipSvg('#ff5b45') + '</span><span id="ttl">Cashout Crew</span><small id="sub"></small></div>' +
       '<button class="ib gift" id="giftBtn" aria-label="Daily free chips">' + CW.icon('gift') + '<span class="t">Daily spin</span></button>' +
       '<button class="wallet" id="walletBtn" aria-label="Your play chips">' + CW.chipSvg('#e8a321') + '<span id="wal">0</span></button>' +
       '</header>' +
@@ -196,20 +209,20 @@
 
   /* ---------- daily wheel: one free spin per calendar day, no streaks, nothing lost by skipping a day ---------- */
   var PRIZES = [1000, 2500, 1500, 5000, 1000, 2000, 1500, 10000, 1000, 3000, 2000, 1500];
-  var PCOL = ['#ff3d8b', '#7c4dff', '#16c1d8', '#ffb020', '#ff3d8b', '#7c4dff', '#16c1d8', '#ff5a36', '#ff3d8b', '#7c4dff', '#16c1d8', '#2fd47d'];
+  var PCOL = ['#ff5b45', '#3b2a55', '#4fc7b0', '#ffc23d', '#ff5b45', '#3b2a55', '#4fc7b0', '#8fd16a', '#ff5b45', '#3b2a55', '#4fc7b0', '#d8903a'];
   var PW = [14, 7, 12, 3, 14, 9, 12, 1, 14, 5, 9, 12]; /* weights */
   function wheelSvg() {
     var n = PRIZES.length, s = '', r = 140;
     for (var i = 0; i < n; i++) {
       var a0 = (i / n) * Math.PI * 2 - Math.PI / 2 - Math.PI / n, a1 = a0 + Math.PI * 2 / n;
       var x0 = 150 + r * Math.cos(a0), y0 = 150 + r * Math.sin(a0), x1 = 150 + r * Math.cos(a1), y1 = 150 + r * Math.sin(a1);
-      s += '<path d="M150 150L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'Z" fill="' + PCOL[i] + '" stroke="#170b2e" stroke-width="2"/>';
+      s += '<path d="M150 150L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'Z" fill="' + PCOL[i] + '" stroke="#0e0a10" stroke-width="2"/>';
       var am = (a0 + a1) / 2 * 180 / Math.PI;
-      s += '<text transform="rotate(' + (am + 90).toFixed(1) + ' 150 150)" x="150" y="40" text-anchor="middle" font-size="' + (PRIZES[i] >= 10000 ? 17 : 19) + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + CW.short(PRIZES[i]) + '</text>';
+      s += '<text transform="rotate(' + (am + 90).toFixed(1) + ' 150 150)" x="150" y="40" text-anchor="middle" font-size="' + (PRIZES[i] >= 10000 ? 17 : 19) + '" fill="#fbf1df" stroke="#0e0a10" stroke-width="3" paint-order="stroke" font-family="Bungee,system-ui,sans-serif">' + CW.short(PRIZES[i]) + '</text>';
     }
-    return '<svg viewBox="0 0 300 300" class="dw"><circle cx="150" cy="150" r="148" fill="#170b2e"/><g id="dwg">' + s + '</g>' +
-      '<circle cx="150" cy="150" r="146" fill="none" stroke="#ffd166" stroke-width="4"/>' +
-      '<circle cx="150" cy="150" r="30" fill="#170b2e" stroke="#ffd166" stroke-width="4"/><text x="150" y="157" text-anchor="middle" font-size="18" font-weight="900" fill="#ffd166" font-family="system-ui,sans-serif">FREE</text></svg>';
+    return '<svg viewBox="0 0 300 300" class="dw"><circle cx="150" cy="150" r="148" fill="#0e0a10"/><g id="dwg">' + s + '</g>' +
+      '<circle cx="150" cy="150" r="146" fill="none" stroke="#fbf1df" stroke-width="4"/>' +
+      '<circle cx="150" cy="150" r="30" fill="#0e0a10" stroke="#fbf1df" stroke-width="4"/><text x="150" y="157" text-anchor="middle" font-size="18" fill="#fbf1df" font-family="Bungee,system-ui,sans-serif">FREE</text></svg>';
   }
   CW.dailyDialog = function () {
     if (CW.run) { CW.toast('The daily spin waits until you leave the run'); return; }
