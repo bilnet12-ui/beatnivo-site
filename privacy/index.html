@@ -7,7 +7,7 @@
 <meta name="description" content="How Beatnivo Games handles data: what stays in your browser, the anonymous statistics we collect, and what we never collect.">
 <link rel="canonical" href="https://beatnivo.com/privacy/">
 
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://*.goatcounter.com; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://*.goatcounter.com https://rozbthuxamlavjucnsgo.supabase.co wss://rozbthuxamlavjucnsgo.supabase.co; frame-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#2459F5">
 <meta name="color-scheme" content="dark">
@@ -22,37 +22,40 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/inter-var.3100e775e8.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app.0184ddcf0a.css">
+<link rel="stylesheet" href="/assets/app.eee3dad738.css">
 
-<script src="/assets/app.f8a35a1793.js" defer></script>
+<script src="/assets/app.3648162a27.js" defer></script>
 
 </head>
 <body class="" data-page="">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <button class="iconbtn top__menu" id="navToggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle menu" title="Toggle menu"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-menu"></use></svg></button>
+  <button class="iconbtn top__menu" id="navToggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Toggle menu" title="Toggle menu"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-menu"></use></svg></button>
   <a class="logo" href="/" aria-label="Beatnivo Games home"><img class="logo__mark" src="/assets/logo.e42903c497.png" width="32" height="32" alt=""><span class="logo__t">Beatnivo<span> Games</span></span></a>
   <form class="search" id="search" role="search" action="/search/" method="get" autocomplete="off">
-    <svg class="i search__i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-search"></use></svg>
+    <svg class="i search__i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-search"></use></svg>
     <input id="q" name="q" type="search" placeholder="Search games" aria-label="Search games" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" maxlength="60" enterkeyhint="search">
     <kbd class="search__k" aria-hidden="true">/</kbd>
     <div class="suggest" id="suggest" role="listbox" hidden></div>
   </form>
-  <a class="top__dj" href="/studio/" aria-label="DJ Mixa" title="DJ Mixa: make beats in your browser"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-disc-3"></use></svg><span>DJ Mixa</span></a>
-  <a class="iconbtn top__rand" id="randomGame" href="/game/2048/" title="Random game" aria-label="Play a random game"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-shuffle"></use></svg></a>
+  <a class="top__dj" href="/studio/" aria-label="DJ Mixa" title="DJ Mixa: make beats in your browser"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-disc-3"></use></svg><span>DJ Mixa</span></a>
+  <a class="iconbtn top__rand" id="randomGame" href="/game/boxline/" title="Random game" aria-label="Play a random game"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-shuffle"></use></svg></a>
+  <button class="acct" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="acctDlg" hidden><span class="acct__av" aria-hidden="true"></span><svg class="i acct__i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-user"></use></svg><span class="acct__t">Sign in</span></button>
 </header>
 <div class="shell">
 <nav class="sidebar" id="sidebar" aria-label="Main">
-  <ul class="nav"><li><a href="/" class="nav__a" title="Home"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-house"></use></svg><span class="nav__t">Home</span></a></li><li><a href="/category/new/" class="nav__a" title="New"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-sparkles"></use></svg><span class="nav__t">New</span></a></li><li><a href="/category/multiplayer/" class="nav__a" title="Multiplayer"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-users-round"></use></svg><span class="nav__t">Multiplayer</span></a></li><li><a href="/favorites/" class="nav__a" title="Favorites"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-heart"></use></svg><span class="nav__t">Favorites</span></a></li><li><a href="/recent/" class="nav__a" title="History"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-history"></use></svg><span class="nav__t">History</span></a></li><li><a href="/studio/" class="nav__a" title="DJ Mixa"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-disc-3"></use></svg><span class="nav__t">DJ Mixa</span></a></li><li><a href="/category/all/" class="nav__a" title="All games"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-layout-grid"></use></svg><span class="nav__t">All games</span></a></li></ul>
+  <ul class="nav"><li><a href="/" class="nav__a" title="Home"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-house"></use></svg><span class="nav__t">Home</span></a></li><li><a href="/category/new/" class="nav__a" title="New"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-sparkles"></use></svg><span class="nav__t">New</span></a></li><li><a href="/category/multiplayer/" class="nav__a" title="Multiplayer"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-users-round"></use></svg><span class="nav__t">Multiplayer</span></a></li><li><a href="/favorites/" class="nav__a" title="Favorites"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-heart"></use></svg><span class="nav__t">Favorites</span></a></li><li><a href="/recent/" class="nav__a" title="History"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-history"></use></svg><span class="nav__t">History</span></a></li><li><a href="/studio/" class="nav__a" title="DJ Mixa"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-disc-3"></use></svg><span class="nav__t">DJ Mixa</span></a></li><li><a href="/category/all/" class="nav__a" title="All games"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-layout-grid"></use></svg><span class="nav__t">All games</span></a></li></ul>
   <div class="nav__h">Categories</div>
-  <ul class="nav"><li><a href="/category/action/" class="nav__a" title="Action"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-swords"></use></svg><span class="nav__t">Action</span></a></li><li><a href="/category/racing/" class="nav__a" title="Racing"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-flag"></use></svg><span class="nav__t">Racing</span></a></li><li><a href="/category/sports/" class="nav__a" title="Sports"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-trophy"></use></svg><span class="nav__t">Sports</span></a></li><li><a href="/category/puzzle/" class="nav__a" title="Puzzle &amp; Strategy"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.babe09b45d.svg#i-puzzle"></use></svg><span class="nav__t">Puzzle &amp; Strategy</span></a></li></ul>
+  <ul class="nav"><li><a href="/category/action/" class="nav__a" title="Action"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-swords"></use></svg><span class="nav__t">Action</span></a></li><li><a href="/category/racing/" class="nav__a" title="Racing"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-flag"></use></svg><span class="nav__t">Racing</span></a></li><li><a href="/category/sports/" class="nav__a" title="Sports"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-trophy"></use></svg><span class="nav__t">Sports</span></a></li><li><a href="/category/puzzle/" class="nav__a" title="Puzzle &amp; Strategy"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-puzzle"></use></svg><span class="nav__t">Puzzle &amp; Strategy</span></a></li><li><a href="/category/board/" class="nav__a" title="Board"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-castle"></use></svg><span class="nav__t">Board</span></a></li><li><a href="/category/casino/" class="nav__a" title="Casino"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-dices"></use></svg><span class="nav__t">Casino</span></a></li></ul>
   <div class="sidebar__foot"><a href="/studio/">DJ Mixa</a><a href="/about/">About</a><a href="/developers/">Developers</a><a href="/licenses/">Licenses</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
 </nav>
 <div class="scrim" id="scrim" hidden></div>
 <main id="main" class="main" tabindex="-1">
 <article class="prose"><h1>Privacy policy</h1><p>Last updated 10 December 2026.</p>
 <h2 class="h2">What stays in your browser</h2>
-<p>Your favorites, recently played games, recent searches, sound and menu settings, best scores and saved game progress are stored in your browser&#39;s local storage on your own device. They are never sent to us. You can remove them at any time by clearing site data in your browser, and you can clear your play history on the Recently played page.</p>
+<p>Your favorites, recently played games, recent searches, sound and menu settings, best scores and saved game progress are stored in your browser&#39;s local storage on your own device. If you do not sign in, they are never sent to us. You can remove them at any time by clearing site data in your browser, and you can clear your play history on the Recently played page.</p>
+<h2 class="h2">Beatnivo account (optional)</h2>
+<p>You can play every game without an account. If you create one, you choose a username and a password; no e-mail address or real name is asked for. When you are signed in, your favorites, play history, best scores and game saves are copied to our account server so you can continue on another device. Recent searches and settings stay on your device. The account server is a Supabase project that we run, the same one the DJ Mixa studio uses, and the same account works in both places. Your sign-in is kept in your browser&#39;s local storage so you stay signed in. Games never receive your password or sign-in token; a game may receive your display name. You can sign out at any time, and you can delete your account and everything stored with it from the account box (the button at the top right).</p>
 <h2 class="h2">Cookies</h2>
 <p>The game site sets no cookies, neither our own nor from third parties, and shows no ads. Your favorites, history and saves use your browser's local storage, as described above, only to provide features you use. That is why there is no cookie banner.</p>
 <h2 class="h2">Usage statistics</h2>
@@ -62,7 +65,7 @@
 <p class="statsbox"><span data-stats-state>Statistics are on in this browser.</span> <button class="btn btn--ghost" type="button" data-stats-toggle>Turn statistics off</button></p>
 <p>Lists such as History and Favorites, and the Continue playing row on the home page, are built in your own browser from data that never leaves your device.</p>
 <h2 class="h2">DJ Mixa (music studio)</h2>
-<p>DJ Mixa, the music studio at /studio/, runs in your browser. Its community features use a Supabase server that we run for the studio. When the studio opens it contacts that server to load shared content, so the server receives standard technical information such as your IP address. If you create an account there, your e-mail address, your profile, the beats you choose to share and your likes are stored on that server. The game pages on this site do not contact it.</p>
+<p>DJ Mixa, the music studio at /studio/, runs in your browser. Its community features use a Supabase server that we run for the studio. When the studio opens it contacts that server to load shared content, so the server receives standard technical information such as your IP address. If you create an account there, your profile, the beats you choose to share and your likes are stored on that server. The game pages contact the same server only to sign you in and to save your progress when you use a Beatnivo account.</p>
 <h2 class="h2">Problem reports</h2>
 <p>Report a problem opens your own e-mail app with a prefilled message. We only receive it if you send it, and then we see your e-mail address as with any e-mail. We use it only to answer and fix the problem.</p>
 <h2 class="h2">Hosting</h2>
@@ -74,5 +77,26 @@
 </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<dialog class="dlg dlg--acct" id="acctDlg" aria-labelledby="acct-h">
+  <button class="iconbtn dlg__x" type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-x"></use></svg></button>
+  <form id="acctForm" novalidate>
+    <h2 id="acct-h">Sign in to Beatnivo</h2>
+    <div class="seg" role="tablist" aria-label="Account"><button class="seg__b is-on" type="button" role="tab" aria-selected="true" data-mode="signin">Sign in</button><button class="seg__b" type="button" role="tab" aria-selected="false" data-mode="create">Create account</button></div>
+    <p class="muted small" id="acctLead"></p>
+    <label class="field">Username<input class="inp" name="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+    <label class="field">Password<input class="inp" name="pw" type="password" autocomplete="current-password" maxlength="72" required></label>
+    <label class="field" id="acctPw2" hidden>Password again<input class="inp" name="pw2" type="password" autocomplete="new-password" maxlength="72"></label>
+    <p class="muted small" id="acctHint"></p>
+    <p class="dlg__msg" id="acctMsg" role="status" hidden></p>
+    <div class="dlg__b"><button class="btn btn--ghost" type="button" data-close>Cancel</button><button class="btn" id="acctGo" type="submit">Sign in</button></div>
+  </form>
+  <div id="acctPanel" hidden>
+    <div class="acct__me"><span class="acct__big" aria-hidden="true"></span><div><h2 id="acctName"></h2><p class="muted small" id="acctUser"></p></div></div>
+    <p class="acct__sync" id="acctSync" role="status"></p>
+    <p class="muted small">Favorites, play history, best scores and game saves are saved to your account and follow you to other devices. The same account works in the <a class="linkbtn" href="/studio/">DJ Mixa studio</a>.</p>
+    <div class="dlg__b" id="acctActions"><button class="btn btn--ghost acct__del" type="button" id="acctDel">Delete account</button><button class="btn" type="button" id="acctOut"><svg class="i" aria-hidden="true" focusable="false"><use href="/assets/icons.6dda32ab26.svg#i-log-out"></use></svg>Sign out</button></div>
+    <div id="acctDelConfirm" hidden><p class="dlg__msg err">Delete your account for good? Your cloud saves, your studio profile, beats and points are removed. Progress on this device is kept.</p><div class="dlg__b"><button class="btn btn--ghost" type="button" id="acctDelNo">Keep it</button><button class="btn btn--danger" type="button" id="acctDelYes">Delete for good</button></div></div>
+  </div>
+</dialog>
 </body>
 </html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="en" data-game="liars-ledge"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Liar's Ledge</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" tabindex="-1" aria-label="Liar's Ledge level"></canvas>
+<div class="covertxt" id="coverTxt" hidden><div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div><h1>Liar's <em>Ledge</em></h1><p>Every level lies.</p><div class="chip">15 troll levels · Die, learn, escape</div></div>
+
+<header class="hud" id="hud" hidden>
+  <div class="hl">
+    <div class="pill lvl"><span class="lbl">Level</span><b id="hLvl">1 / 15</b><small id="hName">Hello there</small></div>
+    <div class="pill dth" title="Deaths on this level"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.4 0-8 3.1-8 7.5 0 2.6 1.3 4.4 3 5.5V20h10v-4c1.7-1.1 3-2.9 3-5.5C20 6.1 16.4 3 12 3z"/><circle cx="9" cy="11" r="1.6" class="f"/><circle cx="15" cy="11" r="1.6" class="f"/></svg><b id="hDeaths">0</b></div>
+  </div>
+  <div class="hr">
+    <button id="restartBtn" class="ib" aria-label="Restart level (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+    <button id="levelsBtn" class="ib" aria-label="Levels (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+    <button id="soundBtn" class="ib" aria-label="Toggle sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  </div>
+</header>
+
+<div class="pad" id="pad" hidden>
+  <div class="dpad" id="dpad"><span class="pb" data-d="l" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="pb" data-d="r" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></div>
+  <div class="jump" id="jumpBtn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></div>
+</div>
+
+<section class="ov" id="titleOv">
+  <div class="card title">
+    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1 class="logo">Liar's <em>Ledge</em></h1>
+    <p class="lead">Every level lies. Floors drop, spikes pop, doors run away. Die, learn, try again.</p>
+    <div class="row"><button class="b" id="playBtn">Play</button><button class="b alt" id="pickBtn">Levels</button></div>
+    <p class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> run · <kbd>Space</kbd> <kbd>↑</kbd> <kbd>W</kbd> jump · <kbd>R</kbd> restart · <kbd>Esc</kbd> levels</p>
+    <p class="keys touchonly">Hold the arrows to run, tap the round button to jump. Turn your phone sideways for a bigger view.</p>
+  </div>
+</section>
+
+<section class="ov" id="levelsOv" hidden>
+  <div class="card">
+    <div class="tag"><span class="dot"></span>CHOOSE A LEVEL</div>
+    <div class="grid" id="grid"></div>
+    <p class="sum" id="sum"></p>
+    <div class="row"><button class="b alt" id="backBtn">Back</button></div>
+  </div>
+</section>
+
+<section class="ov" id="endOv" hidden>
+  <div class="card">
+    <div class="tag"><span class="dot"></span>ALL 15 LIES EXPOSED</div>
+    <h1 class="logo">You made <em>it</em></h1>
+    <p class="lead">The ledges lied to you <b id="endDeaths">0</b> times on this run. Can you finish with fewer deaths?</p>
+    <div class="row"><button class="b" id="againBtn">Play again</button><button class="b alt" id="endLevelsBtn">Levels</button></div>
+  </div>
+</section>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="demos.js"></script>
+<script src="game.js"></script></body></html>

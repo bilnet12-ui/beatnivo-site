@@ -22,7 +22,7 @@
     var m = ev.data; if (!m || m.bn !== 1 || typeof m.type !== 'string') return;
     var p = m.payload;
     switch (m.type) {
-      case 'hello': post('init', { data: saveData(), muted: muted, gameId: id }); break;
+      case 'hello': post('init', { data: saveData(), muted: muted, gameId: id, account: App.account ? App.account.user : null }); break;
       case 'loaded': onLoaded(); break;
       case 'save':
         if (!p || typeof p.key !== 'string' || p.key.length > 64) return;
@@ -38,8 +38,39 @@
         break;
       case 'fullscreen': if (isFs()) exitFs(); else enterFs(); break;
       case 'error': if (reported++ < 3) App.track('game_error', { g: id, m: String(p || '').slice(0, 160) }); break;
+      /* SDK v2 */
+      case 'progress':
+        if (loadedAt || typeof p !== 'number' || !isFinite(p)) return;
+        progEl.textContent = ' · ' + Math.max(0, Math.min(100, Math.round(p * 100))) + '%';
+        if (p >= 1) onLoaded();
+        break;
+      case 'gameplay':
+        if (p && !inRound) { inRound = true; rounds++; if (rounds <= 20) App.track('round_start', { g: id }); }
+        else if (!p) inRound = false;
+        break;
+      case 'level':
+        if (!p || typeof p.n !== 'number' || !isFinite(p.n) || levelEvents++ >= 30) return;
+        App.track(p.done ? 'level_complete' : 'level_start', { g: id, l: Math.max(0, Math.min(9999, Math.round(p.n))) });
+        break;
+      case 'happy': if (happyEvents++ < 5) App.track('happy_time', { g: id }); break;
+      case 'adRequest': adRequest(p); break;
     }
   });
+
+  /* ---------- ad breaks (off until catalog.ads.enabled is true and a provider is wired in) ---------- */
+  var inRound = false, rounds = 0, levelEvents = 0, happyEvents = 0, lastAd = 0;
+  function adRequest(p) {
+    var reqId = p && typeof p.id === 'number' ? p.id : 0, kind = p && p.kind === 'rewarded' ? 'rewarded' : 'midgame';
+    var ads = App.catalog && App.catalog.ads, provider = ads && ads.enabled && window.BNAds;
+    var gap = ((ads && ads.minSecondsBetween) || 120) * 1000;
+    if (!provider || (kind === 'midgame' && Date.now() - lastAd < gap)) { post('adDone', { id: reqId, shown: false, rewarded: false }); return; }
+    post('pause', true);
+    provider.show(kind, function (shown, rewarded) {
+      if (shown) lastAd = Date.now();
+      post('pause', false);
+      post('adDone', { id: reqId, shown: !!shown, rewarded: !!rewarded });
+    });
+  }
 
   function showBest() {
     var el = $('#bestScore'); if (!el) return;
@@ -91,13 +122,13 @@
     if (coarse && window.innerWidth < 1024 && auto !== true) enterFs(); /* full screen needs a tap, so only on a real Play press */
   }
 
-  var secsEl = $('#loadSecs'), loadTick = null;
+  var secsEl = $('#loadSecs'), progEl = secsEl, loadTick = null;
   function tickLoad() {
     clearInterval(loadTick); secsEl.textContent = '';
     loadTick = setInterval(function () {
       if (loadedAt || !frame) { clearInterval(loadTick); return; }
       var s = Math.round((performance.now() - startedAt) / 1000);
-      if (s >= 3) secsEl.textContent = ' · ' + s + ' s';
+      if (s >= 3 && !/%/.test(secsEl.textContent)) secsEl.textContent = ' · ' + s + ' s';
     }, 1000);
   }
   function stop() {
@@ -108,6 +139,22 @@
   }
 
   $('#playBtn').addEventListener('click', start);
+  /* desktop-only game on a phone or tablet: be honest about it and offer a game that works here */
+  if (coarse && window.innerWidth < 1024 && player.getAttribute('data-mobile') === '0') {
+    var pb = $('#playBtn');
+    pb.classList.remove('btn--play'); pb.classList.add('btn--ghost');
+    pb.lastChild.textContent = 'Try anyway';
+    var alt = document.createElement('a');
+    alt.className = 'btn btn--play'; alt.href = '/category/all/';
+    alt.textContent = 'Find a game for this device';
+    pb.parentNode.insertBefore(alt, pb);
+    App.onCatalog(function (c) {
+      var me = c.games.filter(function (g) { return g.id === id; })[0], cats = me ? me.categories : [];
+      var pick = c.games.filter(function (g) { return g.mobile && g.id !== id && g.categories.some(function (x) { return cats.indexOf(x) >= 0; }); })
+        .sort(function (a, b) { return (b.original || 0) - (a.original || 0); })[0];
+      if (pick) { alt.href = '/game/' + pick.id + '/'; alt.textContent = 'Play ' + pick.title + ' instead'; }
+    });
+  }
   /* Clicking a game is the choice to play it, so it starts straight away. Desktop-only games on touch devices
      keep the Play screen with its keyboard warning. Browsers keep game sound off until the first tap or key press. */
   if (!(coarse && player.getAttribute('data-mobile') === '0') && !/[?&]noplay\b/.test(location.search)) start(true);
