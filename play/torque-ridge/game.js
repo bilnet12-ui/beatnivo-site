@@ -36,66 +36,68 @@ const THEMES = {
    flat len | slope len h | line len h | hills n len amp | kick len h [keep] | gap len [h]
    land len h | steps n w h | logs n gap r | plat dx h len | cp | bowl len depth */
 const LEVELS = [
-  { w: 'canyon', name: 'First Throttle', time: 13, pts: 500, seed: 3, track: [
-    ['flat', 380], ['hills', 2, 420, 20], ['flat', 160], ['slope', 340, 70], ['flat', 120], ['kick', 150, 30, 1], ['flat', 260], ['slope', 420, -100],
-    ['cp'], ['flat', 220], ['logs', 3, 170, 11], ['flat', 220], ['kick', 200, 50], ['flat', 420], ['slope', 380, -60], ['hills', 1, 480, 36], ['flat', 200]] },
-  { w: 'canyon', name: 'Mesa Hop', time: 14, pts: 1000, seed: 11, track: [
-    ['flat', 360], ['slope', 300, 40], ['kick', 200, 50], ['gap', 150], ['land', 260, 60], ['flat', 240], ['hills', 2, 340, 40],
-    ['cp'], ['flat', 160], ['slope', 360, 120], ['flat', 120], ['kick', 220, 60], ['gap', 230], ['land', 320, 110], ['flat', 220], ['slope', 420, -120],
-    ['cp'], ['flat', 200], ['kick', 230, 80], ['gap', 260, -40], ['land', 360, 90], ['flat', 300]] },
-  { w: 'canyon', name: 'Cactus Rollers', time: 21, pts: 1500, seed: 23, track: [
-    ['flat', 340], ['hills', 3, 300, 60], ['flat', 160], ['cp'], ['hills', 2, 520, 120], ['flat', 200], ['slope', 300, 90], ['kick', 240, 90], ['gap', 320, -60],
-    ['land', 380, 120], ['flat', 160], ['cp'], ['hills', 4, 260, 46], ['flat', 180], ['slope', 260, 60], ['kick', 260, 110], ['flat', 520], ['slope', 360, -120], ['flat', 260]] },
-  { w: 'canyon', name: 'Red Steps', time: 34, pts: 800, seed: 31, track: [
-    ['flat', 360], ['steps', 4, 120, 16], ['flat', 200], ['steps', 4, 120, -16], ['flat', 200], ['logs', 4, 130, 15],
-    ['cp'], ['flat', 200], ['steps', 3, 150, 22], ['flat', 160], ['kick', 220, 60], ['gap', 220], ['land', 260, 60], ['flat', 160], ['steps', 3, 140, -22],
-    ['cp'], ['flat', 200], ['slope', 320, 110], ['steps', 2, 180, 20], ['flat', 140], ['slope', 380, -150], ['logs', 3, 150, 15], ['flat', 300]] },
-  { w: 'canyon', name: 'Big Sky Drop', time: 15, pts: 3000, seed: 41, track: [
-    ['flat', 320], ['slope', 520, 220], ['flat', 120], ['kick', 260, 120], ['gap', 360, -120], ['land', 520, 240], ['flat', 220],
-    ['cp'], ['flat', 120], ['slope', 460, 160], ['kick', 260, 130], ['gap', 400, -160], ['land', 600, 300], ['flat', 300], ['hills', 2, 400, 60], ['flat', 300]] },
+  { w: 'canyon', name: 'First Throttle', time: 15, pts: 500, seed: 3, track: [
+    ['flat', 380], ['bolts', 4, 60, 40, 70], ['hills', 2, 420, 20], ['flat', 160], ['slope', 340, 70], ['flat', 120], ['kick', 150, 30, 1], ['flat', 260], ['slope', 420, -100],
+    ['cp'], ['barrels', 3, 140], ['flat', 340], ['logs', 3, 170, 11], ['flat', 100], ['boost', 160], ['flat', 60], ['kick', 200, 50], ['bolts', 3, 80, 90, 70, 30],
+    ['flat', 420], ['slope', 380, -60], ['hills', 1, 480, 36], ['flat', 200]] },
+  { w: 'canyon', name: 'Mesa Hop', time: 17, pts: 1000, seed: 11, track: [
+    ['flat', 360], ['slope', 300, 40], ['kick', 200, 50], ['gap', 150], ['land', 260, 60], ['flat', 200], ['bridge', 300], ['flat', 200], ['hills', 2, 340, 40],
+    ['cp'], ['flat', 160], ['slope', 360, 120], ['flat', 120], ['kick', 220, 60], ['gap', 230], ['land', 320, 110], ['flat', 220], ['tramp', 120], ['bolts', 4, 60, 220, 60, 30], ['flat', 340], ['slope', 420, -120],
+    ['cp'], ['flat', 200], ['boost', 140], ['kick', 230, 80], ['bolts', 3, 140, 110, 90, 40], ['gap', 260, -40], ['land', 360, 90], ['flat', 300]] },
+  { w: 'canyon', name: 'Cactus Rollers', time: 27, pts: 1500, seed: 23, track: [
+    ['flat', 340], ['hills', 3, 300, 60], ['flat', 160], ['cp'], ['hills', 2, 520, 120], ['flat', 200], ['slope', 300, 90], ['kick', 240, 90], ['bolts', 4, 110, 110, 80, 40], ['gap', 320, -60],
+    ['land', 380, 120], ['flat', 160], ['cp'], ['tramp', 120, 1.1], ['bolts', 3, 140, 260, 70, 20], ['flat', 340], ['hills', 4, 260, 46], ['flat', 180], ['slope', 260, 60], ['kick', 260, 110], ['flat', 520], ['slope', 360, -120],
+    ['barrels', 4, 80, 2], ['flat', 420]] },
+  { w: 'canyon', name: 'Red Steps', time: 38, pts: 800, seed: 31, track: [
+    ['flat', 360], ['steps', 4, 120, 16], ['flat', 200], ['steps', 4, 120, -16], ['flat', 140], ['seesaw', 300], ['flat', 140], ['logs', 4, 130, 15],
+    ['cp'], ['flat', 200], ['steps', 3, 150, 22], ['flat', 300], ['kick', 220, 60], ['gap', 220], ['land', 260, 60], ['flat', 160], ['steps', 3, 140, -22],
+    ['cp'], ['barrels', 2, 120], ['flat', 360], ['slope', 320, 110], ['steps', 2, 180, 20], ['flat', 140], ['slope', 380, -150], ['logs', 3, 150, 15], ['flat', 300]] },
+  { w: 'canyon', name: 'Big Sky Drop', time: 18, pts: 3000, seed: 41, track: [
+    ['flat', 320], ['slope', 520, 220], ['flat', 120], ['kick', 260, 120], ['bolts', 5, 110, 110, 70, 50], ['gap', 360, -120], ['land', 520, 240], ['flat', 220],
+    ['cp'], ['flat', 120], ['slope', 460, 160], ['boost', 140], ['kick', 260, 130], ['saw', 320, 330, 40], ['gap', 400, -160], ['land', 600, 300], ['flat', 300], ['loop', 140], ['flat', 120], ['hills', 2, 400, 60], ['flat', 300]] },
 
-  { w: 'quarry', name: 'Gravel Climb', time: 17, pts: 1200, seed: 51, track: [
+  { w: 'quarry', name: 'Gravel Climb', time: 20, pts: 1200, seed: 51, track: [
     ['flat', 340], ['slope', 420, 150], ['flat', 140], ['slope', 380, 160], ['flat', 120], ['logs', 3, 140, 14], ['slope', 500, -200],
-    ['cp'], ['flat', 180], ['line', 260, 120], ['flat', 120], ['line', 240, 120], ['flat', 120], ['kick', 200, 50], ['gap', 200, -30], ['land', 300, 80],
-    ['cp'], ['flat', 160], ['hills', 2, 420, 90], ['slope', 520, -180], ['flat', 300]] },
-  { w: 'quarry', name: 'Pine Gaps', time: 14, pts: 2000, seed: 61, track: [
+    ['cp'], ['flat', 180], ['line', 260, 120], ['flat', 120], ['line', 240, 120], ['flat', 140], ['seesaw', 320], ['flat', 380], ['kick', 200, 50], ['gap', 200, -30], ['land', 300, 80],
+    ['cp'], ['flat', 160], ['hills', 2, 420, 90], ['slope', 520, -180], ['flat', 140], ['bridge', 320], ['flat', 300]] },
+  { w: 'quarry', name: 'Pine Gaps', time: 15, pts: 2000, seed: 61, track: [
     ['flat', 360], ['kick', 200, 50], ['gap', 180], ['land', 240, 50], ['flat', 160], ['kick', 220, 70], ['gap', 250], ['land', 280, 70],
-    ['cp'], ['flat', 180], ['slope', 360, 100], ['kick', 240, 90], ['gap', 320, -40], ['land', 360, 130], ['flat', 160],
-    ['cp'], ['kick', 200, 60], ['gap', 220, 30], ['flat', 180], ['kick', 220, 70], ['gap', 280, -30], ['land', 340, 100], ['flat', 300]] },
+    ['cp'], ['flat', 120], ['ball', 200, 330, 250, 0.9], ['flat', 340], ['slope', 360, 100], ['kick', 240, 90], ['bolts', 4, 100, 100, 80, 40], ['gap', 320, -40], ['land', 360, 130], ['flat', 160],
+    ['cp'], ['kick', 200, 60], ['gap', 220, 30], ['flat', 100], ['bridge', 260], ['flat', 220], ['kick', 220, 70], ['gap', 280, -30], ['land', 340, 100], ['flat', 300]] },
   { w: 'quarry', name: 'Crane Platforms', time: 15, pts: 1500, seed: 71, track: [
     ['flat', 340], ['slope', 260, 60], ['flat', 220], ['kick', 120, 24, 1], ['flat', 40], ['gap', 140, 10], ['flat', 220], ['kick', 80, 16, 1], ['gap', 160, -10], ['flat', 220], ['slope', 300, -150],
-    ['cp'], ['flat', 320], ['plat', 300, 70, 320], ['kick', 220, 70], ['gap', 520, -40], ['flat', 260], ['slope', 300, -60],
-    ['cp'], ['flat', 300], ['kick', 220, 80], ['gap', 300, -20], ['land', 340, 100], ['flat', 200], ['hills', 1, 360, 70], ['flat', 280]] },
-  { w: 'quarry', name: 'Switchback Steps', time: 40, pts: 1000, seed: 81, track: [
+    ['cp'], ['flat', 320], ['plat', 300, 70, 320], ['bolts', 4, 330, 110, 80], ['kick', 220, 70], ['gap', 520, -40], ['flat', 100], ['lift', 60, 6, 160, 0, 150, 3.6], ['bolts', 3, 90, 260, 50], ['flat', 300], ['slope', 300, -60],
+    ['cp'], ['flat', 300], ['kick', 220, 80], ['gap', 300, -20], ['land', 340, 100], ['flat', 120], ['ball', 160, 330, 250, 0.85, 1.5], ['flat', 120], ['hills', 1, 360, 70], ['flat', 280]] },
+  { w: 'quarry', name: 'Switchback Steps', time: 45, pts: 1000, seed: 81, track: [
     ['flat', 340], ['steps', 5, 110, 18], ['flat', 140], ['slope', 320, -100], ['steps', 3, 140, 24], ['flat', 160], ['logs', 3, 120, 16],
-    ['cp'], ['flat', 160], ['line', 200, 110], ['flat', 80], ['steps', 3, 120, -24], ['flat', 120], ['line', 220, 130], ['flat', 420], ['kick', 200, 60], ['gap', 200, -60], ['land', 300, 80],
-    ['cp'], ['flat', 160], ['steps', 4, 120, 20], ['flat', 120], ['slope', 480, -200], ['flat', 300]] },
-  { w: 'quarry', name: 'Quarry Bowl', time: 21, pts: 3500, seed: 91, track: [
-    ['flat', 420], ['kick', 260, 120], ['gap', 420, -140], ['land', 520, 240], ['flat', 200],
+    ['cp'], ['flat', 160], ['line', 200, 110], ['flat', 80], ['steps', 3, 120, -24], ['flat', 100], ['seesaw', 300], ['flat', 100], ['line', 220, 130], ['flat', 420], ['kick', 200, 60], ['gap', 200, -60], ['land', 300, 80],
+    ['cp'], ['flat', 160], ['steps', 4, 120, 20], ['flat', 80], ['barrels', 3, 60, 2], ['flat', 260], ['slope', 480, -200], ['flat', 300]] },
+  { w: 'quarry', name: 'Quarry Bowl', time: 25, pts: 3500, seed: 91, track: [
+    ['flat', 420], ['kick', 260, 120], ['gap', 420, -140], ['land', 520, 240], ['flat', 200], ['loop', 150], ['flat', 200],
     ['cp'], ['bowl', 900, 260], ['flat', 520], ['kick', 200, 80], ['gap', 320, -100], ['land', 440, 160],
-    ['cp'], ['flat', 200], ['hills', 2, 520, 140], ['flat', 300], ['kick', 280, 140], ['flat', 600], ['slope', 380, -200], ['flat', 300]] },
+    ['cp'], ['flat', 200], ['hills', 2, 520, 140], ['flat', 300], ['boost', 160], ['kick', 280, 140], ['bolts', 5, 160, 150, 100, 50], ['flat', 600], ['slope', 380, -200], ['flat', 300]] },
 
-  { w: 'docks', name: 'Container Row', time: 23, pts: 2000, seed: 101, track: [
-    ['flat', 360], ['steps', 1, 300, 26], ['steps', 1, 260, 26], ['steps', 1, 300, -26], ['flat', 120], ['kick', 200, 70], ['gap', 240, 0], ['land', 260, 70],
-    ['cp'], ['flat', 160], ['line', 240, 100], ['steps', 1, 260, 26], ['flat', 60], ['gap', 220, -40], ['flat', 200], ['gap', 200, -40], ['flat', 160], ['steps', 2, 180, -24],
-    ['cp'], ['flat', 160], ['kick', 260, 100], ['gap', 360, -60], ['land', 380, 140], ['flat', 300]] },
-  { w: 'docks', name: 'Crate Stacks', time: 31, pts: 1500, seed: 111, track: [
-    ['flat', 340], ['logs', 4, 110, 16], ['flat', 120], ['steps', 3, 100, 22], ['flat', 120], ['steps', 3, 100, -22], ['flat', 140],
+  { w: 'docks', name: 'Container Row', time: 30, pts: 2000, seed: 101, track: [
+    ['flat', 360], ['steps', 1, 300, 26], ['steps', 1, 260, 26], ['steps', 1, 300, -26], ['flat', 120], ['kick', 200, 70], ['saw', 120, -150, 44], ['gap', 240, 0], ['land', 260, 70],
+    ['cp'], ['flat', 160], ['line', 240, 100], ['steps', 1, 260, 26], ['flat', 60], ['gap', 220, -40], ['flat', 200], ['gap', 200, -40], ['barrels', 4, 60, 2], ['flat', 300], ['steps', 2, 180, -24],
+    ['cp'], ['flat', 520], ['boost', 140], ['kick', 260, 100], ['saw', 200, 400, 40], ['gap', 300, -80], ['land', 380, 140], ['flat', 300]] },
+  { w: 'docks', name: 'Crate Stacks', time: 50, pts: 1500, seed: 111, track: [
+    ['flat', 340], ['logs', 4, 110, 16], ['flat', 120], ['steps', 3, 100, 22], ['flat', 120], ['steps', 3, 100, -22], ['flat', 60], ['barrels', 4, 60, 3], ['flat', 300],
     ['cp'], ['line', 240, 120], ['flat', 80], ['steps', 4, 90, -20], ['flat', 120], ['logs', 3, 120, 18], ['flat', 320], ['kick', 220, 80], ['gap', 260, -60], ['land', 300, 80],
-    ['cp'], ['flat', 160], ['steps', 3, 110, 24], ['flat', 320], ['kick', 200, 50], ['gap', 260, -40], ['land', 320, 110], ['flat', 300]] },
-  { w: 'docks', name: 'Harbor Leap', time: 14, pts: 4000, seed: 121, track: [
-    ['flat', 420], ['kick', 260, 120], ['gap', 480, -180], ['land', 520, 280], ['flat', 260],
-    ['cp'], ['flat', 200], ['kick', 260, 120], ['gap', 480, -120], ['land', 460, 220], ['flat', 260],
-    ['cp'], ['flat', 100], ['kick', 240, 90], ['gap', 340, -60], ['land', 380, 140], ['flat', 340]] },
+    ['cp'], ['flat', 160], ['steps', 3, 110, 24], ['flat', 120], ['tramp', 120, 1.1], ['barrels', 3, 220, 2], ['flat', 560], ['kick', 200, 50], ['gap', 220, -60], ['land', 320, 110], ['flat', 300]] },
+  { w: 'docks', name: 'Harbor Leap', time: 15, pts: 4000, seed: 121, track: [
+    ['flat', 420], ['kick', 260, 120], ['saw', 240, -200, 46], ['bolts', 5, 120, 120, 80, 50], ['gap', 480, -180], ['land', 520, 280], ['flat', 260],
+    ['cp'], ['flat', 200], ['kick', 260, 120], ['saw', 260, -160, 46], ['gap', 480, -120], ['land', 460, 220], ['flat', 120], ['loop', 150], ['flat', 120],
+    ['cp'], ['flat', 100], ['boost', 120], ['kick', 240, 90], ['gap', 340, -60], ['land', 380, 140], ['flat', 340]] },
   { w: 'docks', name: 'Night Rails', time: 19, pts: 2500, seed: 131, track: [
     ['flat', 360], ['kick', 120, 30, 1], ['flat', 80], ['kick', 80, 20, 1], ['gap', 170, -70], ['flat', 200], ['kick', 80, 20, 1], ['gap', 190, -70], ['flat', 200], ['kick', 80, 20, 1], ['gap', 200, -70], ['flat', 160], ['slope', 300, 60], ['flat', 100],
-    ['cp'], ['flat', 320], ['plat', 300, 90, 360], ['kick', 220, 80], ['gap', 600, -40], ['flat', 260], ['steps', 3, 110, -24],
-    ['cp'], ['flat', 200], ['hills', 3, 300, 70], ['flat', 300], ['kick', 240, 100], ['gap', 340, -60], ['land', 380, 140], ['flat', 300]] },
+    ['cp'], ['flat', 320], ['plat', 300, 90, 360], ['saw', 480, 260, 36, 60], ['kick', 220, 80], ['gap', 600, -40], ['flat', 260], ['steps', 3, 110, -24],
+    ['cp'], ['flat', 200], ['hills', 3, 300, 70], ['flat', 120], ['boost', 180], ['kick', 240, 100], ['bolts', 4, 110, 110, 80, 40], ['gap', 340, -60], ['land', 380, 140], ['flat', 300]] },
   { w: 'docks', name: 'Torque Ridge', time: 42, pts: 5000, seed: 141, track: [
     ['flat', 320], ['steps', 3, 110, 22], ['flat', 300], ['kick', 220, 70], ['gap', 240, -40], ['land', 300, 90], ['logs', 3, 120, 16],
-    ['cp'], ['flat', 300], ['slope', 300, -60], ['flat', 200], ['kick', 260, 130], ['gap', 480, -160], ['land', 560, 270], ['flat', 200], ['steps', 3, 130, 24],
-    ['cp'], ['flat', 300], ['kick', 120, 30, 1], ['flat', 60], ['kick', 80, 20, 1], ['gap', 200, -70], ['flat', 200], ['kick', 80, 20, 1], ['gap', 220, -80], ['flat', 160], ['slope', 360, -60],
-    ['cp'], ['bowl', 900, 280], ['flat', 520], ['kick', 240, 110], ['gap', 400, -180], ['land', 520, 260], ['flat', 360]] }
+    ['cp'], ['flat', 300], ['slope', 300, -60], ['flat', 200], ['kick', 260, 130], ['saw', 300, -170, 46], ['gap', 480, -160], ['land', 560, 270], ['flat', 200], ['steps', 3, 130, 24],
+    ['cp'], ['flat', 300], ['kick', 120, 30, 1], ['flat', 60], ['kick', 80, 20, 1], ['gap', 200, -70], ['flat', 200], ['kick', 80, 20, 1], ['gap', 220, -80], ['flat', 100], ['seesaw', 300], ['flat', 100], ['slope', 360, -60],
+    ['cp'], ['flat', 120], ['loop', 150], ['flat', 120], ['bowl', 900, 280], ['flat', 520], ['kick', 240, 110], ['gap', 400, -180], ['land', 520, 260], ['flat', 120], ['barrels', 5, 80, 3], ['flat', 460]] }
 ];
 const WORLDS = [
   { id: 'canyon', from: 0 }, { id: 'quarry', from: 5 }, { id: 'docks', from: 10 }
@@ -109,7 +111,7 @@ function buildLevel(idx) {
   const th = THEMES[def.w];
   const pts = [[-600, 0], [0, 0]];
   let x = 0, y = 0;
-  const plats = [], cps = [0], gaps = [];
+  const plats = [], cps = [0], gaps = [], objs = [];
   const add = (nx, ny) => { pts.push([nx, ny]); x = nx; y = ny; };
   for (const p of def.track) {
     const k = p[0];
@@ -155,6 +157,32 @@ function buildLevel(idx) {
       const len = p[1], d = p[2], n = Math.ceil(len / 18), x0 = x, y0 = y;
       for (let i = 1; i <= n; i++) { const t = i / n; add(x0 + len * t, y0 + d * Math.sin(Math.PI * t)); }
     } else if (k === 'cp') cps.push(x);
+    else if (k === 'saw') objs.push({ t: 'saw', bx: x + p[1], by: y - p[2], r: p[3] || 34, amp: p[4] || 0, ph: p[5] || 0, x: x + p[1], y: y - p[2], a: 0 });
+    else if (k === 'ball') objs.push({ t: 'ball', px: x + p[1], py: y - p[2], len: p[3], amp: p[4] || 0.9, ph: p[5] || 0, r: 24, x: 0, y: 0 });
+    else if (k === 'barrels') {
+      const n = p[1], rows = p[3] || 1;
+      for (let rI = 0; rI < rows; rI++) for (let i = 0; i < n - rI; i++) objs.push({ t: 'barrel', x0: x + p[2] + i * 36 + rI * 18, y0: y - 17 - rI * 33, r: 17 });
+    } else if (k === 'seesaw') {
+      const len = p[1];
+      objs.push({ t: 'seesaw', cx: x + len / 2, cy: y - 32, half: len / 2 - 16 });
+      add(x + len, y);
+    } else if (k === 'lift') objs.push({ t: 'lift', x0: x + p[1], y0: y - p[2], len: p[3], ax: p[4] || 0, ay: p[5] || 0, per: p[6] || 3.2 });
+    else if (k === 'loop') {
+      const Rr = p[1];
+      add(x + 80, y);
+      objs.push({ t: 'loop', cx: x + Rr, cy: y - Rr, R: Rr });
+      add(x + 2 * Rr + 60, y);
+    } else if (k === 'boost') { objs.push({ t: 'boost', x0: x, x1: x + p[1], y }); add(x + p[1], y); }
+    else if (k === 'tramp') { objs.push({ t: 'tramp', x0: x + 14, x1: x + p[1] - 14, y: y - 10, pow: p[2] || 1 }); add(x + p[1], y); }
+    else if (k === 'bridge') {
+      const len = p[1], x0 = x, y0 = y;
+      pts.push([x0 + 1, PIT]); pts.push([x0 + len - 1, PIT]); gaps.push([x0, x0 + len]);
+      objs.push({ t: 'bridge', x0, x1: x0 + len, y: y0 });
+      add(x0 + len, y0);
+    } else if (k === 'bolts') {
+      const n = p[1];
+      for (let i = 0; i < n; i++) objs.push({ t: 'bolt', x: x + p[2] + i * (p[4] || 60), y: y - p[3] - (p[5] || 0) * Math.sin(Math.PI * (i + 0.5) / n) });
+    }
   }
   const finishX = x + 160;
   add(x + 900, y); add(x, y - 700);
@@ -162,7 +190,7 @@ function buildLevel(idx) {
   for (const q of pts) if (q[1] !== PIT && q[1] > maxY) maxY = q[1];
   const killY = maxY + 420, pitY = killY + 300;
   for (const q of pts) if (q[1] === PIT) q[1] = pitY;
-  const level = { idx, def, th, pts, plats, cps, finishX, killY, gaps };
+  const level = { idx, def, th, pts, plats, cps, finishX, killY, gaps, objs, time: 0 };
   // segments
   const segs = [];
   for (let i = 0; i < pts.length - 1; i++) {
@@ -187,17 +215,19 @@ function buildLevel(idx) {
   const deco = [];
   for (let dx = -300; dx < finishX + 600; dx += 70 + r() * 220) {
     if (gaps.some((g) => dx > g[0] - 40 && dx < g[1] + 40)) continue;
+    if (objs.some((o) => o.t !== 'bolt' && o.t !== 'saw' && o.t !== 'ball' && Math.abs(dx - (o.cx || o.x0 || o.bx || 0)) < 160)) continue;
     const gy = groundAt(level, dx);
     const gy2 = groundAt(level, dx + 20);
     if (Math.abs(gy2 - gy) > 14) continue;
     deco.push({ x: dx, y: gy, k: r(), s: 0.7 + r() * 0.6 });
   }
   level.deco = deco;
+  setupObjects(level);
   return level;
 }
 function mkSeg(ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, l = Math.sqrt(l2);
-  return { ax, ay, bx, by, dx, dy, l2, nx: dy / l, ny: -dx / l, q: 0 };
+  return { ax, ay, bx, by, dx, dy, l2, nx: dy / l, ny: -dx / l, q: 0, vx: 0, vy: 0 };
 }
 // top surface height of the main track at x (ignores floating platforms)
 function groundAt(level, x) {
@@ -219,16 +249,97 @@ function surfaceAt(level, x, fromY) {
   // highest walkable surface below fromY (platforms included)
   let best = groundAt(level, x);
   for (const pl of level.plats) if (x >= pl[0] && x <= pl[0] + pl[2] && pl[1] >= fromY && pl[1] < best) best = pl[1];
+  for (const s of level.dyn || []) {
+    if (!s.on || s.o.t === 'loop' || s.ny > -0.5) continue;
+    const x0 = Math.min(s.ax, s.bx), x1 = Math.max(s.ax, s.bx);
+    if (x < x0 || x > x1) continue;
+    const yy = s.ay + (s.by - s.ay) * (x - s.ax) / (s.bx - s.ax);
+    if (yy >= fromY - 10 && yy < best) best = yy;
+  }
   return best;
 }
 
+/* ---------- moving and dynamic obstacles ---------- */
+function dseg(ax, ay, bx, by, o) { const s = mkSeg(ax, ay, bx, by); s.o = o; s.on = true; s.vx = 0; s.vy = 0; return s; }
+function setDseg(s, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, l = Math.sqrt(l2);
+  s.ax = ax; s.ay = ay; s.bx = bx; s.by = by; s.dx = dx; s.dy = dy; s.l2 = l2; s.nx = dy / l; s.ny = -dx / l;
+}
+function setupObjects(level) {
+  level.dyn = []; level.barrels = []; level.hazards = [];
+  for (const o of level.objs) {
+    if (o.t === 'seesaw') {
+      o.amax = Math.asin(Math.min(0.9, 30 / o.half)); o.a = -o.amax; o.w = 0;
+      o.seg = dseg(0, 0, 1, 0, o); level.dyn.push(o.seg);
+    } else if (o.t === 'lift') {
+      o.seg = dseg(o.x0, o.y0, o.x0 + o.len, o.y0, o); level.dyn.push(o.seg); o.x = o.x0; o.y = o.y0;
+    } else if (o.t === 'loop') {
+      o.segs = []; const n = 44;
+      for (let i = 0; i < n; i++) {
+        const a1 = Math.PI * 2 * (1 - i / n) + Math.PI / 2, a2 = Math.PI * 2 * (1 - (i + 1) / n) + Math.PI / 2;
+        const sg = dseg(o.cx + Math.cos(a1) * o.R, o.cy + Math.sin(a1) * o.R, o.cx + Math.cos(a2) * o.R, o.cy + Math.sin(a2) * o.R, o);
+        const mx = (sg.ax + sg.bx) / 2 - o.cx, my = (sg.ay + sg.by) / 2 - o.cy;
+        sg.entry = mx < 0 && my > 0;
+        o.segs.push(sg); level.dyn.push(sg);
+      }
+    } else if (o.t === 'tramp') {
+      o.seg = dseg(o.x0, o.y, o.x1, o.y, o); level.dyn.push(o.seg); o.sq = 0;
+    } else if (o.t === 'bridge') {
+      o.planks = [];
+      const n = Math.max(3, Math.round((o.x1 - o.x0) / 44)), w = (o.x1 - o.x0) / n;
+      for (let i = 0; i < n; i++) { const pl = { x: o.x0 + i * w + 2, w: w - 4, y: o.y, t: -1, vy: 0, a: 0 }; pl.seg = dseg(pl.x, o.y, pl.x + pl.w, o.y, o); pl.seg.pl = pl; o.planks.push(pl); level.dyn.push(pl.seg); }
+    } else if (o.t === 'barrel') { level.barrels.push(o); }
+    else if (o.t === 'saw' || o.t === 'ball') level.hazards.push(o);
+  }
+  resetObjects(level, true);
+}
+function resetObjects(level, all) {
+  for (const o of level.objs) {
+    if (o.t === 'barrel') { o.x = o.ox = o.x0; o.y = o.oy = o.y0; o.vx = 0; o.vy = 0; o.a = 0; o.sleep = true; }
+    else if (o.t === 'bridge') for (const pl of o.planks) { pl.t = -1; pl.y = o.y; pl.vy = 0; pl.a = 0; pl.seg.on = true; setDseg(pl.seg, pl.x, o.y, pl.x + pl.w, o.y); }
+    else if (o.t === 'loop') { o.active = false; o.top = false; }
+    else if (o.t === 'seesaw' && all) { o.a = -o.amax; o.w = 0; }
+    else if (o.t === 'bolt' && all) o.got = false;
+  }
+  updateObjects(level, 0, null);
+}
+function updateObjects(level, dt, b) {
+  level.time += dt;
+  const T = level.time;
+  for (const o of level.objs) {
+    if (o.t === 'seesaw') {
+      if (b && dt > 0) for (let i = 0; i < 4; i++) if (b.touch[i] === o) o.w += (b.p[i].x - o.cx) * (i < 2 ? 0.05 : 0.03) * dt * 60;
+      o.w *= 0.97; o.a += o.w * dt;
+      if (o.a > o.amax) { o.a = o.amax; o.w = 0; } if (o.a < -o.amax) { o.a = -o.amax; o.w = 0; }
+      const c = Math.cos(o.a), sn = Math.sin(o.a);
+      setDseg(o.seg, o.cx - o.half * c, o.cy - o.half * sn, o.cx + o.half * c, o.cy + o.half * sn);
+    } else if (o.t === 'lift') {
+      const k = Math.sin(T * Math.PI * 2 / o.per), kv = Math.cos(T * Math.PI * 2 / o.per) * Math.PI * 2 / o.per;
+      o.x = o.x0 + o.ax * (k * 0.5 + 0.5); o.y = o.y0 - o.ay * (k * 0.5 + 0.5);
+      o.seg.vx = o.ax * kv * 0.5; o.seg.vy = -o.ay * kv * 0.5;
+      setDseg(o.seg, o.x, o.y, o.x + o.len, o.y);
+    } else if (o.t === 'saw') {
+      o.x = o.bx; o.y = o.by - o.amp * (0.5 - 0.5 * Math.cos(T * 2.4 + o.ph)); o.a += dt * 14;
+    } else if (o.t === 'ball') {
+      const an = o.amp * Math.sin(T * 2.1 + o.ph);
+      o.an = an; o.x = o.px + Math.sin(an) * o.len; o.y = o.py + Math.cos(an) * o.len;
+    } else if (o.t === 'tramp') { o.sq = Math.max(0, o.sq - dt * 3); }
+    else if (o.t === 'bridge') {
+      for (const pl of o.planks) {
+        if (pl.t >= 0) { pl.t += dt; if (pl.t > 0.28) { pl.seg.on = false; pl.vy += G * dt; pl.y += pl.vy * dt; pl.a += dt * (pl.x % 2 ? 1.5 : -1.5); } }
+      }
+    }
+  }
+}
+function surfaceVel(s) { return s && s.o ? s : null; }
+
 /* ---------- collision ---------- */
-const hit = { nx: 0, ny: 0, d: 0, n: 0 };
+const hit = { nx: 0, ny: 0, d: 0, n: 0, seg: null };
 let qid = 0;
 // One-sided collision: every segment is solid on its right-hand side (tracks run left to right,
 // platforms are clockwise). Resolves the shallowest overlap first so thin walls cannot be tunnelled.
 function collide(level, q, r) {
-  hit.nx = 0; hit.ny = 0; hit.d = 0; hit.n = 0;
+  hit.nx = 0; hit.ny = 0; hit.d = 0; hit.n = 0; hit.seg = null;
   for (let pass = 0; pass < 3; pass++) {
     qid++;
     let best = null, bestSd = -1e9, bnx = 0, bny = 0;
@@ -255,7 +366,27 @@ function collide(level, q, r) {
         if (sd > bestSd) { bestSd = sd; best = s; bnx = nx; bny = ny; }
       }
     }
+    const dyn = level.dyn;
+    for (let i = 0; i < dyn.length; i++) {
+      const s = dyn[i];
+      if (!s.on || (s.o.t === 'loop' && (!s.o.active || (s.entry && !s.o.top)))) continue;
+      if (q.x + r < Math.min(s.ax, s.bx) || q.x - r > Math.max(s.ax, s.bx)) continue;
+      let t = ((q.x - s.ax) * s.dx + (q.y - s.ay) * s.dy) / s.l2, sd, nx, ny;
+      if (t > 0 && t < 1) {
+        nx = s.nx; ny = s.ny; sd = (q.x - s.ax) * nx + (q.y - s.ay) * ny;
+        if (sd >= r || sd < -r * 0.8) continue;
+      } else {
+        t = t <= 0 ? 0 : 1;
+        const cx = s.ax + s.dx * t, cy = s.ay + s.dy * t, ex = q.x - cx, ey = q.y - cy;
+        if (ex * s.nx + ey * s.ny <= 0) continue;
+        const d = Math.hypot(ex, ey);
+        if (d >= r || d < 1e-6) continue;
+        sd = d; nx = ex / d; ny = ey / d;
+      }
+      if (sd > bestSd) { bestSd = sd; best = s; bnx = nx; bny = ny; }
+    }
     if (!best) break;
+    hit.seg = best;
     const pen = r - bestSd;
     q.x += bnx * pen; q.y += bny * pen;
     hit.nx += bnx * pen; hit.ny += bny * pen; hit.d += pen; hit.n++;
@@ -279,7 +410,7 @@ function makeBike(x, gy) {
   const p = [mk(x - 30, by, WR, 1), mk(x + 30, by, WR, 1), mk(x - 3, by - 26, 10, 2.2), mk(x + 5, by - 54, 9, 0.6)];
   const L = (i, j) => Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y);
   const cons = [[0, 1, 1], [0, 2, 0.35], [1, 2, 0.35], [2, 3, 0.9], [0, 3, 0.25], [1, 3, 0.25]].map((c) => [c[0], c[1], L(c[0], c[1]), c[2]]);
-  return { p, cons, om: [0, 0], wa: [0, 0], ct: [false, false, false, false], cn: [[0, -1], [0, -1]], ang: 0, angV: 0, rot: 0, air: 0, crashed: false };
+  return { p, cons, touch: [null, null, null, null], tseg: [null, null], om: [0, 0], wa: [0, 0], ct: [false, false, false, false], cn: [[0, -1], [0, -1]], ang: 0, angV: 0, rot: 0, air: 0, crashed: false };
 }
 
 function stepBike(b, level, dt, inp) {
@@ -323,7 +454,18 @@ function stepBike(b, level, dt, inp) {
   b.vpre = b.vpre || [[0, 0], [0, 0]];
   for (let i = 0; i < 2; i++) { b.vpre[i][0] = p[i].vx; b.vpre[i][1] = p[i].vy; }
   for (let i = 0; i < 4; i++) { const q = p[i]; q.ox = q.x; q.oy = q.y; q.x += q.vx * dt; q.y += q.vy * dt; }
+  // nearby barrels share the solver with the bike
+  const brl = level.barrels, act = [];
+  for (let i = 0; i < brl.length; i++) {
+    const o = brl[i];
+    if (Math.abs(o.x - p[2].x) > 900) continue;
+    act.push(o);
+    if (o.sleep && Math.abs(o.x - p[2].x) > 140) continue;
+    o.vy += G * dt; o.ox = o.x; o.oy = o.y; o.x += o.vx * dt; o.y += o.vy * dt; o.awake = true;
+  }
   const dep = [0, 0, 0, 0], cnx = [0, 0, 0, 0], cny = [0, 0, 0, 0];
+  b.ct[3] = false;
+  b.touch[0] = b.touch[1] = b.touch[2] = b.touch[3] = null;
   for (let it = 0; it < ITER; it++) {
     for (let c = 0; c < b.cons.length; c++) {
       const cc = b.cons[c], a = p[cc[0]], e = p[cc[1]];
@@ -335,8 +477,44 @@ function stepBike(b, level, dt, inp) {
     }
     for (let i = 0; i < 4; i++) {
       if (b.crashed && i === 3) continue;
-      if (collide(level, p[i], p[i].r)) { dep[i] += hit.d; cnx[i] += hit.nx; cny[i] += hit.ny; }
+      if (collide(level, p[i], p[i].r)) {
+        dep[i] += hit.d; cnx[i] += hit.nx; cny[i] += hit.ny;
+        if (hit.seg) { b.touch[i] = hit.seg.o; if (i < 2) b.tseg[i] = hit.seg; if (hit.seg.pl && hit.seg.pl.t < 0) hit.seg.pl.t = 0; }
+        else if (i < 2) b.tseg[i] = null;
+      }
     }
+    for (let j = 0; j < act.length; j++) {
+      const o = act[j];
+      if (o.sleep && !o.awake) continue;
+      for (let i = 0; i < 4; i++) {
+        if (b.crashed && i === 3) continue;
+        const q = p[i], dx = q.x - o.x, dy = q.y - o.y, rr = q.r + o.r, d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 1e-6, pen = rr - d, nx2 = dx / d, ny2 = dy / d;
+        const wq = q.w, wo = 1 / 0.35, f = pen / (wq + wo);
+        q.x += nx2 * f * wq; q.y += ny2 * f * wq; o.x -= nx2 * f * wo; o.y -= ny2 * f * wo;
+        o.sleep = false; o.kick = Math.max(o.kick || 0, Math.min(1, pen / 4));
+        if (i < 2 || i === 2) { dep[i] += pen * 0.5; cnx[i] += nx2 * pen; cny[i] += ny2 * pen; }
+      }
+      if (o.sleep && !o.awake) continue;
+      for (let k = j + 1; k < act.length; k++) {
+        const e = act[k], dx = e.x - o.x, dy = e.y - o.y, rr = o.r + e.r, d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr) continue;
+        const d = Math.sqrt(d2) || 1e-6, h2 = (rr - d) / 2;
+        o.x -= dx / d * h2; o.y -= dy / d * h2; e.x += dx / d * h2; e.y += dy / d * h2;
+        if (Math.abs(o.vx) + Math.abs(o.vy) > 60) e.sleep = false;
+      }
+      collide(level, o, o.r);
+    }
+  }
+  for (let j = 0; j < act.length; j++) {
+    const o = act[j];
+    if (!o.awake) continue;
+    o.awake = false;
+    o.vx = (o.x - o.ox) / dt; o.vy = (o.y - o.oy) / dt;
+    if (o.kick) { o.vy -= 260 * o.kick; o.vx += 220 * o.kick * Math.sign(o.vx || 1); o.va = (o.va || 0) + 8; o.kick = 0; }
+    o.vx *= 1 - 0.4 * dt; o.a += o.vx / o.r * dt;
+    const sp = Math.hypot(o.vx, o.vy); if (sp > 1400) { o.vx *= 1400 / sp; o.vy *= 1400 / sp; }
   }
   for (let i = 0; i < 4; i++) {
     const q = p[i]; q.vx = (q.x - q.ox) / dt; q.vy = (q.y - q.oy) / dt;
@@ -349,7 +527,9 @@ function stepBike(b, level, dt, inp) {
     const q = p[i], cl = Math.hypot(cnx[i], cny[i]) || 1, nnx = cnx[i] / cl, nny = cny[i] / cl;
     b.cn[i][0] = nnx; b.cn[i][1] = nny;
     const tx = -nny, ty = nnx;
-    const vt = q.vx * tx + q.vy * ty;
+    const ts = b.tseg[i];
+    const svx = ts ? ts.vx : 0, svy = ts ? ts.vy : 0;
+    const vt = (q.vx - svx) * tx + (q.vy - svy) * ty;
     const slip = vt - b.om[i] * WR;
     const Iw = q.m * WR * WR * 0.5;
     const denom = 1 / q.m + WR * WR / Iw;
@@ -363,7 +543,32 @@ function stepBike(b, level, dt, inp) {
     b.slip = i === 0 ? Math.abs(slip) : b.slip;
   }
   if (b.crashed) for (let i = 0; i < 2; i++) b.om[i] *= 1 - 1.2 * dt;
-  b.ct[2] = dep[2] > 0; b.ct[3] = dep[3] > 0;
+  b.tramCool = Math.max(0, (b.tramCool || 0) - dt);
+  for (let i = 0; i < 2; i++) {
+    const o = b.touch[i];
+    if (!o) continue;
+    if (o.t === 'tramp' && b.tramCool <= 0) {
+      const v = -620 * o.pow;
+      for (let k = 0; k < 4; k++) if (p[k].vy > v) p[k].vy = v;
+      b.tramCool = 0.35; o.sq = 1; b.tramped = true;
+    }
+  }
+  for (let i = 0; i < 2; i++) {
+    const o = b.touch[i];
+    if (!o || o.t !== 'loop' || b.crashed) continue;
+    const ts = b.tseg[i]; if (!ts) continue;
+    const tl = Math.sqrt(ts.l2), tx = ts.dx / tl, ty = ts.dy / tl;
+    const sp = p[i].vx * tx + p[i].vy * ty;
+    if (sp < 900) for (let k = 0; k < 4; k++) { p[k].vx += tx * 1700 * dt; p[k].vy += ty * 1700 * dt; }
+  }
+  for (const o of level.objs) {
+    if (o.t !== 'boost' || b.crashed) continue;
+    if (R.x > o.x0 && R.x < o.x1 && Math.abs(R.y + WR - o.y) < 12 && b.ct[0]) {
+      for (let k = 0; k < 4; k++) if (p[k].vx < 1150) p[k].vx += 1500 * dt;
+      b.boosted = 0.6;
+    }
+  }
+  b.ct[2] = dep[2] > 0; b.ct[3] = b.ct[3] || dep[3] > 0;
   // light air drag
   for (let i = 0; i < 4; i++) { p[i].vx *= 1 - 0.02 * dt; p[i].vy *= 1 - 0.02 * dt; }
 }
@@ -408,6 +613,7 @@ function spawn(cpIdx) {
   const gy = Math.min(groundAt(level, x - 30), groundAt(level, x + 30), groundAt(level, x));
   bike = makeBike(x, gy);
   bike.ang = 0; rider = null;
+  resetObjects(level, false);
   if (run) { run.wheelie = 0; run.stoppie = 0; run.pending = null; run.combo = 0; run.comboT = 0; run.crashT = 0; }
 }
 
@@ -530,6 +736,7 @@ function airLeft(x, y, vx, vy) {
 }
 function botInput() {
   const b = bike, p = b.p, R = p[0], F = p[1], B = p[2];
+  for (const o of level.objs) if (o.t === 'loop' && o.active) return { gas: true, brake: false, back: false, fwd: false };
   const vx = (R.vx + F.vx) / 2;
   const air = !b.ct[0] && !b.ct[1];
   let tgt;
@@ -551,6 +758,49 @@ function botInput() {
   }
   if (!air) b.flipOk = undefined;
   return { gas: !(air && vx > 520), brake: false, back: u > 0.12, fwd: u < -0.12 };
+}
+
+/* ---------- obstacles: hazards, loops, pickups ---------- */
+const NOHAZ = DEBUG && params.get('nohaz') === '1';
+function objectLogic(dt) {
+  const b = bike, p = b.p, B = p[2];
+  if (b.boosted > 0) { b.boosted -= dt; if (Math.random() < 0.6) parts.push({ x: p[0].x - 10, y: p[0].y, vx: -200 - Math.random() * 200, vy: -Math.random() * 60, t: 0, life: 0.35, c: '#FFCA42', s: 2 + Math.random() * 3 }); }
+  if (b.tramped) { b.tramped = false; sfx.boing(); }
+  for (const o of level.objs) {
+    if (o.t === 'loop') {
+      if (!o.active) {
+        if (!b.crashed && B.x > o.cx - o.R - 40 && B.x < o.cx - 10 && B.y > o.cy && (p[0].vx + p[1].vx) > 0) { o.active = true; o.top = false; }
+      } else {
+        if (B.y < o.cy - o.R * 0.4) o.top = true;
+        if ((o.top && B.y > o.cy + o.R * 0.3 && B.x > o.cx - 10) || B.x < o.cx - o.R - 60 || B.x > o.cx + o.R + 60) {
+          if (o.top && !b.crashed && B.x > o.cx - 10 && (!run.done || demo)) award('Loop', 600, true);
+          o.active = false; o.top = false;
+        }
+      }
+    } else if (o.t === 'bolt' && !o.got && !b.crashed) {
+      for (let i = 0; i < 4; i++) {
+        const dx = p[i].x - o.x, dy = p[i].y - o.y;
+        if (dx * dx + dy * dy < 30 * 30) {
+          o.got = true; run.pts += 50; run.bolts = (run.bolts || 0) + 1;
+          for (let k = 0; k < 8; k++) parts.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260, t: 0, life: 0.4, c: '#FFCA42', s: 2 + Math.random() * 2 });
+          sfx.bolt(); break;
+        }
+      }
+    }
+  }
+  if (b.crashed || NOHAZ) return;
+  for (const o of level.hazards) {
+    if (Math.abs(o.x - B.x) > 400) continue;
+    for (let i = 0; i < 4; i++) {
+      const dx = p[i].x - o.x, dy = p[i].y - o.y, rr = o.r + p[i].r - 4;
+      if (dx * dx + dy * dy < rr * rr) {
+        if (o.t === 'saw') for (let k = 0; k < 14; k++) parts.push({ x: p[i].x, y: p[i].y, vx: (Math.random() - 0.5) * 500, vy: -Math.random() * 400, t: 0, life: 0.5, c: '#FFE39A', s: 1.5 + Math.random() * 2 });
+        else { for (let k = 0; k < 4; k++) { p[k].vx += dx / Math.sqrt(dx * dx + dy * dy) * 500; p[k].vy -= 200; } }
+        crash(o.t);
+        return;
+      }
+    }
+  }
 }
 
 /* ---------- main loop ---------- */
@@ -589,6 +839,8 @@ function tick(dt) {
   if (mode === 'end' || (run.done && !demo)) inp = { gas: false, brake: true, back: false, fwd: false };
   const sdt = dt / SUB;
   for (let s = 0; s < SUB; s++) stepBike(bike, level, sdt, inp);
+  updateObjects(level, dt, bike);
+  objectLogic(dt);
   if (run.started && !run.done && !demo) run.t += dt;
   trickLogic(dt);
   if (!run.done || demo) checkProgress(dt);
@@ -657,6 +909,8 @@ function render(dt) {
   sg.addColorStop(0, th.sun); sg.addColorStop(0.3, th.sun + 'cc'); sg.addColorStop(1, th.sun + '00');
   ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, 140, 0, 7); ctx.fill();
   ctx.fillStyle = th.sun; ctx.beginPath(); ctx.arc(sunX, sunY, 38, 0, 7); ctx.fill();
+  if (th.prop === 'docks') { ctx.fillStyle = th.sky[0]; ctx.globalAlpha = 0.35; for (let i = 0; i < 5; i++) ctx.fillRect(sunX - 40, sunY + 4 + i * 8, 80, 3 + i * 0.6); ctx.globalAlpha = 1; }
+  else drawClouds(th);
   // parallax layers
   const hz = VH * 0.62;
   for (let li = 0; li < 3; li++) {
@@ -668,13 +922,17 @@ function render(dt) {
       ctx.lineTo(sx, base - layerH(th.prop, li, wx) * amp);
     }
     ctx.lineTo(VW, VH); ctx.closePath(); ctx.fill();
+    if (th.prop === 'docks' && li === 1) drawWindows(base, amp, par);
   }
   // world
   const z = cam.z;
   ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (VW / 2 - cam.x * z), DPR * (VH / 2 - cam.y * z));
   const x0 = cam.x - VW / 2 / z - 60, x1 = cam.x + VW / 2 / z + 60, yb = cam.y + VH / 2 / z + 60;
   for (const d of level.deco) if (d.x > x0 - 80 && d.x < x1 + 80) drawProp(th.prop, d);
+  drawLiquid(x0, x1, yb);
+  drawObjectsBack(x0, x1);
   drawGround(x0, x1, yb);
+  drawSurface(x0, x1);
   // platforms
   for (const pl of level.plats) {
     if (pl[0] > x1 || pl[0] + pl[2] < x0) continue;
@@ -683,6 +941,8 @@ function render(dt) {
   // checkpoints and finish
   for (let i = 1; i < level.cps.length; i++) { const x = level.cps[i]; if (x > x0 - 50 && x < x1 + 50) drawFlag(x, groundAt(level, x), i <= run.cp); }
   if (level.finishX > x0 - 200 && level.finishX < x1 + 200) drawFinish(level.finishX, groundAt(level, level.finishX));
+  drawObjectsFront(x0, x1);
+  drawShadow();
   // particles
   for (const q of parts) { ctx.globalAlpha = 1 - q.t / q.life; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
@@ -690,7 +950,200 @@ function render(dt) {
   if (rider) drawRagdoll(ctx, rider, SKINS[save.skin] || SKINS[0]);
   // screen overlays
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  drawSpeedLines();
   if (mode === 'play' || mode === 'end') drawOverlay();
+}
+function drawClouds(th) {
+  const r = rng(level.def.seed + 5);
+  ctx.fillStyle = '#ffffff'; 
+  for (let i = 0; i < 7; i++) {
+    const w = VW + 600, sx = ((r() * 4000 - cam.x * (0.04 + i * 0.006) - level.time * (6 + i)) % w + w) % w - 300, sy = VH * (0.08 + r() * 0.32), sc = 0.6 + r() * 0.9;
+    ctx.globalAlpha = th.prop === 'canyon' ? 0.28 : 0.6;
+    ctx.beginPath(); ctx.ellipse(sx, sy, 60 * sc, 18 * sc, 0, 0, 7); ctx.ellipse(sx - 30 * sc, sy + 4, 34 * sc, 14 * sc, 0, 0, 7); ctx.ellipse(sx + 18 * sc, sy - 10 * sc, 36 * sc, 20 * sc, 0, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawWindows(base, amp, par) {
+  const bw = 90;
+  const wx0 = (0 - VW / 2) / (cam.z * 0.8) + cam.x * par, wx1 = (VW - VW / 2) / (cam.z * 0.8) + cam.x * par;
+  for (let c = Math.floor(wx0 / bw); c <= Math.floor(wx1 / bw); c++) {
+    const top = base - layerH('docks', 1, c * bw + 1) * amp;
+    const sx = (c * bw - cam.x * par) * cam.z * 0.8 + VW / 2, sw = bw * cam.z * 0.8;
+    const hr = (Math.sin(c * 91.7) * 1000) % 1;
+    for (let yy = top + 10; yy < VH; yy += 14) for (let xx = sx + 8; xx < sx + sw - 8; xx += 12) {
+      const k = Math.abs(Math.sin(xx * 0.37 + yy * 1.7 + c * 3.1 + hr));
+      if (k > 0.82) { ctx.fillStyle = k > 0.95 ? '#FF6FD8' : '#FFD27A'; ctx.globalAlpha = 0.5; ctx.fillRect(xx, yy, 5, 6); }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawLiquid(x0, x1, yb) {
+  const th = level.th, top = level.killY - 70, T = level.time;
+  if (top > yb) return;
+  const col = th.prop === 'canyon' ? ['#3E6E8E', '#1F3A52'] : th.prop === 'quarry' ? ['#3FA7C9', '#1B5E7A'] : ['#1B1F4A', '#0A0C22'];
+  const g2 = ctx.createLinearGradient(0, top, 0, top + 300); g2.addColorStop(0, col[0]); g2.addColorStop(1, col[1]);
+  ctx.fillStyle = g2;
+  ctx.beginPath(); ctx.moveTo(x0, yb + 400);
+  for (let x = Math.floor(x0 / 20) * 20; x <= x1 + 20; x += 20) ctx.lineTo(x, top + Math.sin(x * 0.03 + T * 2) * 4);
+  ctx.lineTo(x1 + 20, yb + 400); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = th.prop === 'docks' ? '#38D9C5' : '#ffffff'; ctx.globalAlpha = 0.45; ctx.lineWidth = 2;
+  for (let k = 0; k < 3; k++) {
+    ctx.beginPath();
+    for (let x = Math.floor(x0 / 30) * 30; x <= x1; x += 30) { const yy = top + 18 + k * 26 + Math.sin(x * 0.05 + T * (1.5 + k)) * 3; if ((Math.floor(x / 30) + k) % 3) ctx.moveTo(x, yy); else ctx.lineTo(x + 24, yy); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSurface(x0, x1) {
+  const th = level.th, pts = level.pts;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (b[0] < x0 || a[0] > x1) continue;
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    if (len < 8 || Math.abs(dx) < 3 || a[1] > level.killY || b[1] > level.killY) continue;
+    for (let d = 0; d < len; d += 14) {
+      const x = a[0] + dx * d / len, y = a[1] + dy * d / len;
+      const h = Math.abs(Math.sin(x * 12.9898) * 43758.5453) % 1;
+      if (th.prop === 'quarry') {
+        if (h < 0.55) { ctx.strokeStyle = h < 0.25 ? '#3E9445' : '#7AD46C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 2 + h * 6, y - 5 - h * 8); ctx.stroke(); }
+        if (h > 0.93) { ctx.fillStyle = '#F4F6FB'; ctx.beginPath(); ctx.arc(x, y - 4, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = '#FFCA42'; ctx.beginPath(); ctx.arc(x, y - 4, 1, 0, 7); ctx.fill(); }
+      } else if (th.prop === 'canyon') {
+        if (h > 0.7) { ctx.fillStyle = h > 0.85 ? '#6E3A2A' : '#C8834C'; ctx.beginPath(); ctx.ellipse(x, y + 10 + h * 10, 3 + h * 3, 2 + h * 2, 0, 0, 7); ctx.fill(); }
+        if (h < 0.06) { ctx.strokeStyle = '#9A8A4A'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x, y - 7); ctx.lineTo(x + 4, y); ctx.stroke(); }
+      } else {
+        if (h > 0.55 && h < 0.75) { ctx.fillStyle = '#2E3460'; ctx.beginPath(); ctx.arc(x, y + 12, 1.8, 0, 7); ctx.fill(); }
+        if (h > 0.95) { ctx.fillStyle = '#FF6FD8'; ctx.globalAlpha = 0.7; ctx.fillRect(x - 6, y + 20, 12, 3); ctx.globalAlpha = 1; }
+      }
+    }
+  }
+}
+function drawShadow() {
+  if (bike.crashed) return;
+  const B = bike.p[2], gy = surfaceAt(level, B.x, B.y);
+  const h = gy - B.y;
+  if (h < 0 || h > 500) return;
+  ctx.globalAlpha = 0.22 * (1 - h / 500); ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(B.x + 4, gy + 2, 44 * (1 - h / 900), 6, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+}
+function drawSpeedLines() {
+  if (!bike || bike.crashed) return;
+  const vx = (bike.p[0].vx + bike.p[1].vx) / 2;
+  const k = clamp((Math.abs(vx) - 650) / 400, 0, 1) + (bike.boosted > 0 ? 0.6 : 0);
+  if (k <= 0) return;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  const r = rng(Math.floor(level.time * 20) + 1);
+  for (let i = 0; i < 10 * k; i++) {
+    const y = r() * VH, x = r() * VW, l = 60 + r() * 120;
+    ctx.globalAlpha = 0.12 + 0.2 * r() * Math.min(1, k); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawObjectsBack(x0, x1) {
+  const th = level.th;
+  for (const o of level.objs) {
+    if (o.t === 'loop') {
+      if (o.cx + o.R < x0 - 40 || o.cx - o.R > x1 + 40) continue;
+      // supports
+      ctx.strokeStyle = th.prop === 'docks' ? '#3a3f66' : '#6b5a4a'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(o.cx - o.R * 0.7, o.cy + o.R); ctx.lineTo(o.cx, o.cy - o.R * 0.2); ctx.lineTo(o.cx + o.R * 0.7, o.cy + o.R); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(o.cx, o.cy - o.R * 0.2); ctx.lineTo(o.cx, o.cy + o.R); ctx.stroke();
+      ctx.strokeStyle = th.deep; ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(o.cx, o.cy, o.R + 13, 0, 7); ctx.stroke();
+      ctx.strokeStyle = th.top; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(o.cx, o.cy, o.R + 3, 0, 7); ctx.stroke();
+      ctx.strokeStyle = th.edge; ctx.lineWidth = 2; ctx.setLineDash([10, 12]); ctx.beginPath(); ctx.arc(o.cx, o.cy, o.R + 18, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#FFCA42'; ctx.font = '900 18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('LOOP', o.cx, o.cy - o.R - 34);
+    } else if (o.t === 'lift') {
+      if (o.x0 > x1 + 50 || o.x0 + o.len + o.ax < x0 - 50) continue;
+      ctx.strokeStyle = '#00000040'; ctx.lineWidth = 3;
+      if (o.ay) { ctx.beginPath(); ctx.moveTo(o.x0 + 8, o.y0 + 20); ctx.lineTo(o.x0 + 8, o.y0 - o.ay - 40); ctx.moveTo(o.x0 + o.len - 8, o.y0 + 20); ctx.lineTo(o.x0 + o.len - 8, o.y0 - o.ay - 40); ctx.stroke(); }
+      if (o.ax) { ctx.beginPath(); ctx.moveTo(o.x0, o.y0 + 26); ctx.lineTo(o.x0 + o.ax + o.len, o.y0 + 26); ctx.stroke(); }
+    } else if (o.t === 'ball') {
+      if (Math.abs(o.px - (x0 + x1) / 2) > (x1 - x0) / 2 + o.len) continue;
+      ctx.fillStyle = '#2a2d3a'; ctx.fillRect(o.px - 60, o.py - 10, 120, 10);
+      ctx.fillRect(o.px - 56, o.py, 8, 600); ctx.fillRect(o.px + 48, o.py, 8, 600);
+    }
+  }
+}
+function drawObjectsFront(x0, x1) {
+  const th = level.th, T = level.time;
+  for (const o of level.objs) {
+    const ox = o.x !== undefined ? o.x : (o.cx !== undefined ? o.cx : o.x0);
+    if (ox < x0 - 400 || ox > x1 + 400) continue;
+    if (o.t === 'seesaw') {
+      ctx.fillStyle = '#5A4636'; ctx.beginPath(); ctx.moveTo(o.cx, o.cy + 4); ctx.lineTo(o.cx - 22, o.cy + 34); ctx.lineTo(o.cx + 22, o.cy + 34); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(o.cx, o.cy); ctx.rotate(o.a);
+      ctx.fillStyle = '#B9773E'; ctx.fillRect(-o.half, 0, o.half * 2, 12);
+      ctx.fillStyle = '#8A5226'; for (let k = -o.half + 30; k < o.half; k += 40) ctx.fillRect(k, 1, 3, 10);
+      ctx.fillStyle = '#FFCA42'; ctx.fillRect(-o.half, 0, o.half * 2, 3);
+      ctx.restore();
+      ctx.fillStyle = '#cfd5e6'; ctx.beginPath(); ctx.arc(o.cx, o.cy + 5, 5, 0, 7); ctx.fill();
+    } else if (o.t === 'lift') {
+      ctx.fillStyle = '#4A5468'; ctx.fillRect(o.x, o.y, o.len, 18);
+      for (let k = 0; k < o.len; k += 20) { ctx.fillStyle = (k / 20) % 2 ? '#FFCA42' : '#101D3D'; ctx.beginPath(); ctx.moveTo(o.x + k, o.y + 18); ctx.lineTo(o.x + k + 10, o.y + 18); ctx.lineTo(o.x + k + 20, o.y + 8); ctx.lineTo(o.x + k + 10, o.y + 8); ctx.fill(); }
+      ctx.fillStyle = th.edge; ctx.fillRect(o.x, o.y - 1, o.len, 4);
+    } else if (o.t === 'tramp') {
+      const sq = o.sq * 6;
+      ctx.fillStyle = '#2a2d3a'; ctx.fillRect(o.x0 - 8, o.y + 2, o.x1 - o.x0 + 16, 8);
+      ctx.strokeStyle = '#cfd5e6'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = o.x0; k <= o.x1; k += 14) { ctx.moveTo(k, o.y + 2); ctx.lineTo(k + 7, o.y - 4 + sq); }
+      ctx.stroke();
+      ctx.fillStyle = '#FF795F'; ctx.fillRect(o.x0, o.y - 6 + sq, o.x1 - o.x0, 6);
+      ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7; ctx.font = '900 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('JUMP', (o.x0 + o.x1) / 2, o.y + 22); ctx.globalAlpha = 1;
+    } else if (o.t === 'boost') {
+      ctx.fillStyle = '#101D3D'; ctx.fillRect(o.x0, o.y - 2, o.x1 - o.x0, 7);
+      for (let k = o.x0 + 6; k < o.x1 - 12; k += 22) {
+        const ph = ((k - o.x0) / 22 - T * 6) % 3; ctx.fillStyle = ph < 0 || ph > 1 ? '#FFCA4255' : '#FFCA42';
+        ctx.beginPath(); ctx.moveTo(k, o.y - 1); ctx.lineTo(k + 10, o.y - 1); ctx.lineTo(k + 16, o.y + 2); ctx.lineTo(k + 10, o.y + 5); ctx.lineTo(k, o.y + 5); ctx.lineTo(k + 6, o.y + 2); ctx.fill();
+      }
+      ctx.fillStyle = '#FFCA42'; ctx.globalAlpha = 0.18 + 0.1 * Math.sin(T * 8); ctx.fillRect(o.x0, o.y - 30, o.x1 - o.x0, 28); ctx.globalAlpha = 1;
+    } else if (o.t === 'bridge') {
+      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(o.x0, o.y - 26); ctx.quadraticCurveTo((o.x0 + o.x1) / 2, o.y - 6, o.x1, o.y - 26); ctx.stroke();
+      for (const pl of o.planks) {
+        if (pl.y - o.y > 900) continue;
+        ctx.save(); ctx.translate(pl.x + pl.w / 2, pl.y + 5); ctx.rotate(pl.a);
+        ctx.fillStyle = pl.t >= 0 && pl.t < 0.28 ? '#E0A060' : '#A86B3A'; ctx.fillRect(-pl.w / 2, -5, pl.w, 10);
+        ctx.fillStyle = '#7A4A24'; ctx.fillRect(-pl.w / 2 + 4, -3, 2, 6); ctx.fillRect(pl.w / 2 - 6, -3, 2, 6);
+        ctx.restore();
+      }
+      for (const px of [o.x0, o.x1]) { ctx.fillStyle = '#6b4a2a'; ctx.fillRect(px - 4, o.y - 34, 8, 40); }
+    } else if (o.t === 'barrel') {
+      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a);
+      const red = (o.x0 / 36 | 0) % 3 !== 1;
+      ctx.fillStyle = red ? '#D9483B' : '#2459F5'; ctx.beginPath(); ctx.arc(0, 0, o.r, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#00000055'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, o.r * 0.62, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#F4F6FB'; ctx.fillRect(-o.r * 0.7, -3, o.r * 1.4, 6);
+      ctx.fillStyle = '#1a1c24'; ctx.beginPath(); ctx.arc(o.r * 0.35, -o.r * 0.35, 2.5, 0, 7); ctx.fill();
+      ctx.restore();
+    } else if (o.t === 'saw') {
+      if (o.amp) { ctx.strokeStyle = '#2a2d3a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(o.bx, o.by + 30); ctx.lineTo(o.bx, o.by - o.amp - 20); ctx.stroke(); }
+      else { ctx.fillStyle = '#2a2d3a'; ctx.fillRect(o.x - 4, o.y, 8, 400); }
+      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a);
+      ctx.fillStyle = '#C9CED9'; ctx.beginPath();
+      const n = 14;
+      for (let k = 0; k < n * 2; k++) { const rr = k % 2 ? o.r * 0.8 : o.r; const a = k / (n * 2) * Math.PI * 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8A93A6'; ctx.beginPath(); ctx.arc(0, 0, o.r * 0.55, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#C9CED9'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(k * 1.57) * o.r * 0.5, Math.sin(k * 1.57) * o.r * 0.5); ctx.stroke(); }
+      ctx.fillStyle = '#FF795F'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, 7); ctx.fill();
+      ctx.restore();
+    } else if (o.t === 'ball') {
+      ctx.strokeStyle = '#9aa1b2'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(o.px, o.py); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.setLineDash([]);
+      const bg = ctx.createRadialGradient(o.x - 8, o.y - 8, 2, o.x, o.y, o.r);
+      bg.addColorStop(0, '#8A93A6'); bg.addColorStop(1, '#2a2d3a');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FFCA42'; ctx.fillRect(o.x - o.r, o.y - 3, o.r * 2, 6);
+    } else if (o.t === 'bolt' && !o.got) {
+      const sc = Math.abs(Math.cos(T * 3 + o.x * 0.01));
+      ctx.save(); ctx.translate(o.x, o.y + Math.sin(T * 3 + o.x) * 3); ctx.scale(sc * 0.8 + 0.2, 1);
+      ctx.fillStyle = '#FFCA4255'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FFCA42'; ctx.beginPath();
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#B57F12'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
 }
 function layerH(kind, li, x) {
   const s = li * 13.7;
@@ -1084,7 +1537,9 @@ const sfx = {
   crash() { BN.audio.noise(0.35, 0.45); BN.audio.tone(140, 0.3, 'sawtooth', 0.25, 50); },
   cp() { BN.audio.tone(700, 0.1, 'sine', 0.3); setTimeout(() => BN.audio.tone(1050, 0.14, 'sine', 0.3), 80); },
   finish() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => BN.audio.tone(f, 0.2, 'triangle', 0.35), i * 110)); },
-  start() { BN.audio.tone(330, 0.08, 'square', 0.15); }
+  start() { BN.audio.tone(330, 0.08, 'square', 0.15); },
+  bolt() { BN.audio.tone(1320, 0.07, 'sine', 0.2); },
+  boing() { BN.audio.tone(220, 0.25, 'sine', 0.35, 660); }
 };
 
 /* ---------- boot ---------- */
