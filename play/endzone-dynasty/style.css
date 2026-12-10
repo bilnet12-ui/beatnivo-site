@@ -1,0 +1,95 @@
+/* Endzone Dynasty: Beatnivo original */
+body { background: #12251a; }
+.ov { background: radial-gradient(ellipse at center, rgba(10, 30, 18, .55), rgba(5, 12, 8, .9)); }
+.panel { background: #14211a; border: 2px solid #f4e3b5; border-radius: 6px; box-shadow: 0 0 0 4px #14211a, 0 18px 50px rgba(0, 0, 0, .6);
+  width: min(420px, 100%); max-height: 100%; overflow: auto; }
+.panel.wide { width: min(640px, 100%); }
+.panel h1 { font: 900 24px/1.05 ui-monospace, 'Courier New', monospace; color: #f4e3b5; letter-spacing: .02em; text-transform: uppercase; }
+.logo { font-size: 34px !important; color: #ffd23f !important; text-shadow: 3px 3px 0 #b3261e; }
+.logo span { color: #f4e3b5; text-shadow: 3px 3px 0 #2b5f3a; }
+.panel p { color: #c9d6c3; }
+.tag { font: 700 11px ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #ffd23f; margin-bottom: 6px; }
+.b { background: #ffd23f; color: #1b1405; border-radius: 4px; font: 800 14px/1 ui-monospace, monospace; text-transform: uppercase; box-shadow: 0 3px 0 #a8801a; }
+.b:hover { background: #ffe06e; }
+.b:active { transform: translateY(2px); box-shadow: 0 1px 0 #a8801a; }
+.b.alt { background: #2b5f3a; color: #f4e3b5; box-shadow: 0 3px 0 #173622; }
+.b.alt:hover { background: #357248; }
+.b.sm { min-width: 0; padding: 7px 10px; font-size: 12px; }
+.b[disabled] { opacity: .45; cursor: default; }
+.col { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.col .b { width: 220px; }
+.keys { color: #8fa58a; }
+kbd { background: #2b5f3a; color: #f4e3b5; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.team { appearance: none; border: 2px solid rgba(244, 227, 181, .25); background: #1c2f23; color: #f4e3b5; border-radius: 4px; padding: 10px 6px;
+  cursor: pointer; font: 700 12px/1.25 ui-monospace, monospace; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.team:hover, .team:focus-visible { border-color: #ffd23f; outline: none; }
+.team .hel { width: 34px; height: 26px; border-radius: 14px 14px 4px 4px; position: relative; }
+.team .hel::after { content: ''; position: absolute; right: -2px; top: 13px; width: 12px; height: 4px; background: #ddd; }
+.team small { color: #9fb39a; font-weight: 600; }
+.hubhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; text-align: left; }
+.cp { background: #ffd23f; color: #1b1405; border-radius: 4px; padding: 6px 10px; font: 900 22px/1 ui-monospace, monospace; text-align: center; }
+.cp small { display: block; font: 700 9px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; margin-top: 3px; }
+.tabs { display: flex; gap: 4px; margin: 12px 0 10px; border-bottom: 2px solid #2b5f3a; }
+.tabs button { appearance: none; border: 0; background: none; color: #9fb39a; font: 800 12px ui-monospace, monospace; text-transform: uppercase;
+  padding: 8px 10px; cursor: pointer; border-radius: 4px 4px 0 0; }
+.tabs button.on { background: #2b5f3a; color: #f4e3b5; }
+.tabbody { text-align: left; font: 13px/1.45 ui-monospace, monospace; color: #dfe8da; min-height: 150px; }
+.tabbody[hidden] { display: none; }
+.foot { margin-top: 12px; }
+.vs { display: flex; align-items: center; justify-content: space-around; gap: 10px; padding: 12px; background: #1c2f23; border-radius: 4px; }
+.vs .side { text-align: center; }
+.vs .nm { font-weight: 800; color: #f4e3b5; font-size: 15px; }
+.vs .big { font: 900 22px ui-monospace, monospace; color: #ffd23f; }
+.note { color: #9fb39a; font-size: 12px; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 5px 6px; text-align: left; border-bottom: 1px solid #24392b; }
+th { color: #9fb39a; font-size: 11px; text-transform: uppercase; }
+td.n, th.n { text-align: right; }
+tr.me td { color: #ffd23f; font-weight: 800; }
+tr.cut td { border-bottom: 2px dashed #ffd23f; }
+.stars { color: #ffd23f; letter-spacing: 1px; white-space: nowrap; }
+.stars i { color: #3c5a45; font-style: normal; }
+.box { background: #1c2f23; border-radius: 4px; padding: 10px 12px; margin: 0 0 12px; font: 13px/1.5 ui-monospace, monospace; color: #dfe8da; }
+.box.left { text-align: left; }
+.panel .stat { font-family: ui-monospace, monospace; color: #ffd23f; }
+.pick { appearance: none; border: 2px solid rgba(244, 227, 181, .25); background: #1c2f23; color: #f4e3b5; border-radius: 4px; padding: 10px 8px; cursor: pointer;
+  font: 12px/1.4 ui-monospace, monospace; text-align: center; }
+.pick b { display: block; font-size: 13px; }
+.pick:hover, .pick.on { border-color: #ffd23f; }
+.pick.on { background: #2b5f3a; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(5, 12, 8, .92) 30%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bar[hidden] { display: none; }
+.dd { font: 900 14px ui-monospace, monospace; color: #f4e3b5; text-shadow: 0 1px 2px #000; text-transform: uppercase; }
+.plays { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 900px; }
+.play { appearance: none; border: 2px solid #f4e3b5; background: #14211a; color: #f4e3b5; border-radius: 4px; padding: 6px 8px; min-width: 104px; cursor: pointer;
+  font: 800 12px/1.2 ui-monospace, monospace; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.play:hover, .play:focus-visible { background: #2b5f3a; outline: none; }
+.play canvas { position: static; width: 64px; height: 30px; image-rendering: pixelated; }
+.play small { font-weight: 600; color: #9fb39a; text-transform: none; }
+.play.kick { border-color: #ffd23f; color: #ffd23f; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .grid.three { grid-template-columns: 1fr; }
+  .play { min-width: 78px; padding: 4px 5px; font-size: 11px; }
+  .play canvas { width: 48px; height: 22px; }
+}
+@media (max-height: 420px) {
+  .play canvas { display: none; }
+  .play small { display: none; }
+  .bar { padding-top: 4px; gap: 3px; }
+  .panel { padding: 14px 16px; }
+  .logo { font-size: 26px !important; }
+  .tabbody { min-height: 0; }
+}
+@media (max-height: 320px) {
+  .logo { font-size: 18px !important; }
+  .col { gap: 6px; }
+}
+.note.tight { margin: 0; }
+.hubp { display: flex; flex-direction: column; overflow: hidden; }
+.hubp .tabbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.hubp .tabbody[hidden] { display: none; }
+.hubp .foot { flex: none; }
