@@ -1,0 +1,53 @@
+<!doctype html><html lang="en" data-game="flopkick"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flopkick</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="stage" tabindex="0" aria-label="Flopkick football pitch"></canvas>
+<div id="topbar" class="topbar" hidden><button id="pauseBtn" aria-label="Pause">II</button><button id="muteBtn" aria-label="Sound on">♪</button></div>
+
+<section id="menu" class="screen" hidden>
+  <div class="menu-card">
+    <div class="brandline"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1>Flop<em>kick</em></h1>
+    <p class="lead">One button. Wobbly players. Zero control. Jump, flip and kick your way to the most ridiculous goals in football.</p>
+    <div class="field"><span class="label">Mode</span>
+      <div class="seg" id="modeSeg"><button data-v="pvp" class="on">2 players</button><button data-v="cpu">1P vs CPU</button></div></div>
+    <div class="field"><span class="label">First to</span>
+      <div class="seg" id="goalSeg"><button data-v="3">3 goals</button><button data-v="5" class="on">5 goals</button><button data-v="7">7 goals</button></div></div>
+    <button id="playBtn" class="primary">Play <span>→</span></button>
+    <div class="record" id="record"></div>
+  </div>
+  <aside class="howto">
+    <b>CONTROLS</b>
+    <div class="keys">
+      <div class="kp p1"><kbd>W</kbd><span>Player 1<small>jump + kick</small></span></div>
+      <div class="kp p2" id="p2Keys"><kbd>↑</kbd><span id="p2Label">Player 2<small>jump + kick</small></span></div>
+    </div>
+    <p>Each button controls a whole team of two. Players lean back and forth on their own, so <i>when</i> you press decides where they fly. Press again in the air for a flip kick.</p>
+    <p class="touchtip">On a touch screen, tap the left or right half.</p>
+    <b>ARENAS</b>
+    <p class="chips"><span>Stadium</span><span>Ice rink</span><span>Beach</span><span>Box arena</span><span>Moon</span></p>
+    <p>The arena and a random twist change after every goal. <kbd>Esc</kbd> pauses.</p>
+  </aside>
+</section>
+
+<section id="pause" class="screen dim" hidden>
+  <div class="menu-card small">
+    <h2>Paused</h2>
+    <button id="resumeBtn" class="primary">Resume <span>▶</span></button>
+    <button id="restartBtn" class="secondary">Restart match</button>
+    <button id="quitBtn" class="secondary">Main menu</button>
+  </div>
+</section>
+
+<section id="result" class="screen dim" hidden>
+  <div class="menu-card small">
+    <div class="brandline"><span class="dot"></span>FULL TIME</div>
+    <h2 id="resultTitle">Player 1 wins!</h2>
+    <p class="lead" id="resultText"></p>
+    <div class="stats" id="resultStats"></div>
+    <button id="againBtn" class="primary">Rematch <span>↻</span></button>
+    <button id="menuBtn" class="secondary">Main menu</button>
+  </div>
+</section>
+
+<div id="touch" class="touch" hidden><button id="t1" aria-label="Player 1 jump and kick"><span>P1</span></button><button id="t2" aria-label="Player 2 jump and kick"><span>P2</span></button></div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script></body></html>
