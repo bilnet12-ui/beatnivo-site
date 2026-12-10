@@ -13,7 +13,7 @@ const cv = $('cv');
 const ctx = cv.getContext('2d');
 let VW = 0, VH = 0, DPR = 1;
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, TOUCH ? 1.5 : 2);
   VW = window.innerWidth; VH = window.innerHeight;
   cv.width = Math.max(1, Math.round(VW * DPR)); cv.height = Math.max(1, Math.round(VH * DPR));
 }
@@ -402,6 +402,7 @@ const ENG = 700;          // wheel spin-up (rad/s²), fades toward top speed
 const LEAN = 2300;        // lean acceleration on the wheels
 const MU = 1.4;
 let WHEELIE = 0, PITCH_DAMP = 20;
+const AIR_LEAN = 0.55, MAX_SPIN = 6.5;
 const SUB = 6, ITER = 4;
 
 function makeBike(x, gy) {
@@ -420,7 +421,13 @@ function stepBike(b, level, dt, inp) {
   const ux = ax / al, uy = ay / al, nx = uy, ny = -ux;
   if (!b.crashed) {
     let lean = (inp.fwd ? 1 : 0) - (inp.back ? 1 : 0);
-    let L = LEAN * lean;
+    const airborne = !b.ct[0] && !b.ct[1];
+    let L = LEAN * lean * (airborne ? AIR_LEAN : 1);
+    if (airborne && lean) {
+      // cap the spin rate so flips stay controllable
+      const w = ((F.vx - R.vx) * nx + (F.vy - R.vy) * ny) / al;
+      if (w * -lean > MAX_SPIN) L = 0;
+    }
     // throttle on the ground pulls the nose up a little (wheelies)
     if (inp.gas && b.ct[0] && b.om[0] < MAXOM * 0.98) L -= WHEELIE * (1 - Math.max(0, b.om[0]) / MAXOM);
     F.vx -= nx * L * dt; F.vy -= ny * L * dt;
@@ -896,11 +903,12 @@ function render(dt) {
   g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   if (th.stars) {
-    const r = rng(9);
+    const r = rng(9), sp = new Path2D(), sp2 = new Path2D();
     for (let i = 0; i < 90; i++) {
       const sx = ((r() * 3000 - cam.x * 0.03) % VW + VW) % VW, sy = r() * VH * 0.6;
-      ctx.globalAlpha = 0.3 + r() * 0.6; ctx.fillStyle = '#fff'; ctx.fillRect(sx, sy, 1.6, 1.6);
+      (r() > 0.5 ? sp : sp2).rect(sx, sy, 1.6, 1.6);
     }
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.8; ctx.fill(sp); ctx.globalAlpha = 0.4; ctx.fill(sp2);
     ctx.globalAlpha = 1;
   }
   // sun / moon
@@ -916,12 +924,21 @@ function render(dt) {
   for (let li = 0; li < 3; li++) {
     const par = [0.1, 0.25, 0.45][li], amp = [90, 70, 55][li], base = hz + [-40, 10, 60][li] - (cam.y * par * 0.25 * cam.z);
     ctx.fillStyle = th.l[li];
-    ctx.beginPath(); ctx.moveTo(0, VH);
-    for (let sx = 0; sx <= VW + 16; sx += 16) {
-      const wx = (sx - VW / 2) / (cam.z * 0.8) + cam.x * par;
-      ctx.lineTo(sx, base - layerH(th.prop, li, wx) * amp);
+    // sample in layer space on a fixed grid so the skyline scrolls smoothly instead of shimmering
+    const kz = cam.z * 0.8, wa = -VW / 2 / kz + cam.x * par, wb = VW / 2 / kz + cam.x * par;
+    const toS = (wx) => (wx - cam.x * par) * kz + VW / 2;
+    ctx.beginPath(); ctx.moveTo(-2, VH);
+    if (th.prop === 'docks') {
+      const bw = 60 + li * 30;
+      for (let c = Math.floor(wa / bw); c <= Math.floor(wb / bw); c++) {
+        const y = base - layerH(th.prop, li, c * bw + 1) * amp;
+        ctx.lineTo(toS(c * bw), y); ctx.lineTo(toS((c + 1) * bw), y);
+      }
+    } else {
+      const st = 24;
+      for (let wx = Math.floor(wa / st) * st; wx <= wb + st; wx += st) ctx.lineTo(toS(wx), base - layerH(th.prop, li, wx) * amp);
     }
-    ctx.lineTo(VW, VH); ctx.closePath(); ctx.fill();
+    ctx.lineTo(VW + 2, VH); ctx.closePath(); ctx.fill();
     if (th.prop === 'docks' && li === 1) drawWindows(base, amp, par);
   }
   // world
@@ -963,19 +980,28 @@ function drawClouds(th) {
   }
   ctx.globalAlpha = 1;
 }
+const winCache = new Map();
+function windowsFor(c) {
+  let w = winCache.get(c);
+  if (w) return w;
+  w = [];
+  const r = rng(c * 7919 + 13);
+  const n = 6 + Math.floor(r() * 10);
+  for (let i = 0; i < n; i++) w.push([8 + Math.floor(r() * 6) * 12, 10 + Math.floor(r() * 14) * 14, r() > 0.85]);
+  if (winCache.size > 400) winCache.clear();
+  winCache.set(c, w);
+  return w;
+}
 function drawWindows(base, amp, par) {
-  const bw = 90;
-  const wx0 = (0 - VW / 2) / (cam.z * 0.8) + cam.x * par, wx1 = (VW - VW / 2) / (cam.z * 0.8) + cam.x * par;
+  const bw = 90, k = cam.z * 0.8;
+  const wx0 = (0 - VW / 2) / k + cam.x * par, wx1 = (VW - VW / 2) / k + cam.x * par;
+  const warm = new Path2D(), pink = new Path2D();
   for (let c = Math.floor(wx0 / bw); c <= Math.floor(wx1 / bw); c++) {
     const top = base - layerH('docks', 1, c * bw + 1) * amp;
-    const sx = (c * bw - cam.x * par) * cam.z * 0.8 + VW / 2, sw = bw * cam.z * 0.8;
-    const hr = (Math.sin(c * 91.7) * 1000) % 1;
-    for (let yy = top + 10; yy < VH; yy += 14) for (let xx = sx + 8; xx < sx + sw - 8; xx += 12) {
-      const k = Math.abs(Math.sin(xx * 0.37 + yy * 1.7 + c * 3.1 + hr));
-      if (k > 0.82) { ctx.fillStyle = k > 0.95 ? '#FF6FD8' : '#FFD27A'; ctx.globalAlpha = 0.5; ctx.fillRect(xx, yy, 5, 6); }
-    }
+    const sx = (c * bw - cam.x * par) * k + VW / 2, sw = bw * k;
+    for (const q of windowsFor(c)) { if (q[0] > sw - 12) continue; (q[2] ? pink : warm).rect(sx + q[0], top + q[1], 5, 6); }
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.5; ctx.fillStyle = '#FFD27A'; ctx.fill(warm); ctx.fillStyle = '#FF6FD8'; ctx.fill(pink); ctx.globalAlpha = 1;
 }
 function drawLiquid(x0, x1, yb) {
   const th = level.th, top = level.killY - 70, T = level.time;
@@ -994,26 +1020,45 @@ function drawLiquid(x0, x1, yb) {
   }
   ctx.globalAlpha = 1;
 }
-function drawSurface(x0, x1) {
-  const th = level.th, pts = level.pts;
+function buildSurface(level) {
+  // decorations along the track, built once per level and drawn as a few batched paths per screen chunk
+  const th = level.th, pts = level.pts, CH = 600, chunks = new Map();
+  const get = (x) => { const c = Math.floor(x / CH); let o = chunks.get(c); if (!o) chunks.set(c, o = { a: new Path2D(), b: new Path2D(), c: new Path2D(), d: new Path2D() }); return o; };
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1];
-    if (b[0] < x0 || a[0] > x1) continue;
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
     if (len < 8 || Math.abs(dx) < 3 || a[1] > level.killY || b[1] > level.killY) continue;
     for (let d = 0; d < len; d += 14) {
-      const x = a[0] + dx * d / len, y = a[1] + dy * d / len;
+      const x = a[0] + dx * d / len, y = a[1] + dy * d / len, o = get(x);
       const h = Math.abs(Math.sin(x * 12.9898) * 43758.5453) % 1;
       if (th.prop === 'quarry') {
-        if (h < 0.55) { ctx.strokeStyle = h < 0.25 ? '#3E9445' : '#7AD46C'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 2 + h * 6, y - 5 - h * 8); ctx.stroke(); }
-        if (h > 0.93) { ctx.fillStyle = '#F4F6FB'; ctx.beginPath(); ctx.arc(x, y - 4, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = '#FFCA42'; ctx.beginPath(); ctx.arc(x, y - 4, 1, 0, 7); ctx.fill(); }
+        if (h < 0.55) { const P = h < 0.25 ? o.a : o.b; P.moveTo(x, y + 2); P.lineTo(x - 2 + h * 6, y - 5 - h * 8); }
+        if (h > 0.93) { o.c.moveTo(x + 2.2, y - 4); o.c.arc(x, y - 4, 2.2, 0, 7); }
       } else if (th.prop === 'canyon') {
-        if (h > 0.7) { ctx.fillStyle = h > 0.85 ? '#6E3A2A' : '#C8834C'; ctx.beginPath(); ctx.ellipse(x, y + 10 + h * 10, 3 + h * 3, 2 + h * 2, 0, 0, 7); ctx.fill(); }
-        if (h < 0.06) { ctx.strokeStyle = '#9A8A4A'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x, y - 7); ctx.lineTo(x + 4, y); ctx.stroke(); }
+        if (h > 0.7) { const P = h > 0.85 ? o.a : o.b; P.moveTo(x + 6, y + 10 + h * 10); P.ellipse(x, y + 10 + h * 10, 3 + h * 3, 2 + h * 2, 0, 0, 7); }
+        if (h < 0.06) { o.c.moveTo(x - 4, y); o.c.lineTo(x, y - 7); o.c.lineTo(x + 4, y); }
       } else {
-        if (h > 0.55 && h < 0.75) { ctx.fillStyle = '#2E3460'; ctx.beginPath(); ctx.arc(x, y + 12, 1.8, 0, 7); ctx.fill(); }
-        if (h > 0.95) { ctx.fillStyle = '#FF6FD8'; ctx.globalAlpha = 0.7; ctx.fillRect(x - 6, y + 20, 12, 3); ctx.globalAlpha = 1; }
+        if (h > 0.55 && h < 0.75) { o.a.moveTo(x + 1.8, y + 12); o.a.arc(x, y + 12, 1.8, 0, 7); }
+        if (h > 0.95) o.b.rect(x - 6, y + 20, 12, 3);
       }
+    }
+  }
+  level.surf = { CH, chunks };
+}
+function drawSurface(x0, x1) {
+  const th = level.th;
+  if (!level.surf) buildSurface(level);
+  const { CH, chunks } = level.surf;
+  for (let c = Math.floor(x0 / CH); c <= Math.floor(x1 / CH); c++) {
+    const o = chunks.get(c); if (!o) continue;
+    if (th.prop === 'quarry') {
+      ctx.lineWidth = 2; ctx.strokeStyle = '#3E9445'; ctx.stroke(o.a); ctx.strokeStyle = '#7AD46C'; ctx.stroke(o.b);
+      ctx.fillStyle = '#F4F6FB'; ctx.fill(o.c);
+    } else if (th.prop === 'canyon') {
+      ctx.fillStyle = '#6E3A2A'; ctx.fill(o.a); ctx.fillStyle = '#C8834C'; ctx.fill(o.b);
+      ctx.strokeStyle = '#9A8A4A'; ctx.lineWidth = 1.5; ctx.stroke(o.c);
+    } else {
+      ctx.fillStyle = '#2E3460'; ctx.fill(o.a); ctx.globalAlpha = 0.7; ctx.fillStyle = '#FF6FD8'; ctx.fill(o.b); ctx.globalAlpha = 1;
     }
   }
 }
@@ -1164,14 +1209,19 @@ function drawGround(x0, x1, yb) {
   gg.addColorStop(0, th.ground); gg.addColorStop(1, th.deep);
   ctx.fillStyle = gg; ctx.fill();
   // strata stripes
-  ctx.save(); ctx.clip();
+  // (no clip: the offsets stay under a height-field surface; the path breaks at pits)
   ctx.strokeStyle = th.deep; ctx.globalAlpha = 0.35; ctx.lineWidth = 6;
+  ctx.beginPath();
   for (let k = 1; k <= 3; k++) {
-    ctx.beginPath();
-    for (let i = i0; i <= i1; i++) { const y = pts[i][1] > level.killY ? pts[i][1] : pts[i][1] + 30 * k + 8 * Math.sin(pts[i][0] * 0.01 + k); if (i === i0) ctx.moveTo(pts[i][0], y); else ctx.lineTo(pts[i][0], y); }
-    ctx.stroke();
+    let pen = false;
+    for (let i = i0; i <= i1; i++) {
+      const a = pts[i], nb = pts[i + 1];
+      if (a[1] > level.killY || (nb && Math.abs(nb[0] - a[0]) < 3 && Math.abs(nb[1] - a[1]) > 60)) { pen = false; continue; }
+      const y = a[1] + 30 * k + 8 * Math.sin(a[0] * 0.01 + k);
+      if (!pen) { ctx.moveTo(a[0], y); pen = true; } else ctx.lineTo(a[0], y);
+    }
   }
-  ctx.restore(); ctx.globalAlpha = 1;
+  ctx.stroke(); ctx.globalAlpha = 1;
   // top surface
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.strokeStyle = th.top; ctx.lineWidth = 12;
