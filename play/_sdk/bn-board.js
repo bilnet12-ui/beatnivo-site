@@ -210,7 +210,7 @@
         $('pc' + i).classList.toggle('turn', !S.over && t === i);
       }
       var msg;
-      if (S.over) msg = S.over.winner < 0 ? '<b>Draw.</b> ' + esc(S.over.text || '') : '<b>' + esc(who(S.over.winner)) + ' wins.</b> ' + esc(S.over.text || '');
+      if (S.over) msg = S.over.winner < 0 ? '<b>Draw.</b> ' + esc(S.over.text || '') : '<b>' + (S.mode !== 'local' && S.mode !== 'demo' && S.over.winner === S.mySide ? 'You win.' : esc(who(S.over.winner)) + ' wins.') + '</b> ' + esc(S.over.text || '');
       else if (S.sides[t] === 'ai') msg = esc(who(t)) + ' is thinking…';
       else if (S.sides[t] === 'remote') msg = 'Waiting for <b>' + esc(who(t)) + '</b>…';
       else if (S.mode === 'local') msg = '<b>' + esc(G.sides[t].name) + '</b> to move' + (G.status && G.status(st) ? ' · ' + esc(G.status(st)) : '');

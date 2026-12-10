@@ -1,0 +1,13 @@
+:root { --accent: #47d7c9; --accent-ink: #032724; --bg: #0b1718; --bg2: #13292b; }
+.bx { display: block; background: #10282b; border-radius: 4%; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.dot { fill: #e8f3f2; }
+.ln .hit { stroke: transparent; stroke-width: 5; stroke-linecap: round; }
+.ln .vis { stroke: #1f4246; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 1 2; }
+.live .ln.free { cursor: pointer; }
+.live.t0 .ln.free:hover .vis { stroke: #ff7a59aa; stroke-width: 1.4; stroke-dasharray: none; }
+.live.t1 .ln.free:hover .vis { stroke: #47d7c9aa; stroke-width: 1.4; stroke-dasharray: none; }
+.ln.s0 .vis, .ln.s1 .vis { stroke-dasharray: none; stroke-width: 1.5; }
+.ln.s0 .vis { stroke: #ff7a59; } .ln.s1 .vis { stroke: #47d7c9; }
+.ln.last .vis { stroke: #fff; stroke-width: 1.8; }
+.box { fill: transparent; transition: fill .25s; }
+.box.s0 { fill: #ff7a5955; } .box.s1 { fill: #47d7c955; }
