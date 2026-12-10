@@ -76,7 +76,7 @@
       var W = CW.W, mb = CW.Run.minBet();
       var BETS = ALLBETS.filter(function (b) { return b >= mb; });
       var bet = BETS.indexOf(W.slotBet) >= 0 ? W.slotBet : BETS[Math.min(2, BETS.length - 1)];
-      var stops = W.slotStops || [3, 9, 14, 20, 26], spinning = false, free = 0, freeWin = 0, auto = 0, alive = true;
+      var paid = false, stops = W.slotStops || [3, 9, 14, 20, 26], spinning = false, free = 0, freeWin = 0, auto = 0, alive = true;
       el.innerHTML = DEFS +
         '<div class="slots">' +
         '<div class="machine">' +
@@ -118,11 +118,11 @@
           if (W.chips < bet) {
             setAuto(0);
             CW.toast(W.chips > 0 ? 'Not enough chips for that bet' : 'Out of chips', 'bad');
-            if (W.chips < BETS[0]) { if (CW.run) CW.Run.finish('bust'); else CW.walletDialog(); }
+            if (W.chips < BETS[0]) { if (CW.run) CW.Run.gameOver('bust'); else CW.walletDialog(); }
             return;
           }
-          W.chips -= bet; CW.stat('spins', 1); CW.save();
-        } else { free--; }
+          W.chips -= bet; paid = true; CW.save();
+        } else { free--; paid = false; }
         spinning = true; showBet();
         $('lines').innerHTML = ''; $('winBox').classList.remove('hot', 'mega');
         $('winAmt').textContent = free || $('freeBox').hidden === false ? $('winAmt').textContent : '0';
@@ -153,6 +153,7 @@
       }
       function finish(res) {
         if (!alive) return;
+        var wasPaid = paid;
         W.slotStops = stops;
         var win = res.win * bet / 10 + res.scatter * bet;
         if (win > 0) {
@@ -170,6 +171,7 @@
         }
         $('freeBox').hidden = free === 0; $('freeN').textContent = free;
         CW.save();
+        if (wasPaid) CW.stat('spins', 1);
         spinning = false; $('spinBtn').disabled = false; showBet();
         if (free > 0) { setTimeout(spin, 1100); return; }
         if (freeWin) { var fw = freeWin; freeWin = 0; setTimeout(function () { CW.toast('Free spins paid ' + CW.fmt(fw) + ' chips'); }, 200); }

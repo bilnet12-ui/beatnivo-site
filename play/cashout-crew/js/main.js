@@ -24,38 +24,49 @@
     CW.go({
       title: 'Cashout Crew', sub: '', cls: 'lobby',
       mount: function (el) {
-        var t = CW.Run.today(), m = t.m, r = t.r, st = CW.Run.stars(m.level);
         el.innerHTML =
           '<section class="hero2"><div class="logo2" aria-hidden="true">' + CW.chipSvg('#ff3d8b') + '</div><div><h1>Cashout <span>Crew</span></h1>' +
-          '<p>Take on the daily mission or just play for fun, alone or with your crew. <b>Play money only.</b></p></div></section>' +
-          '<div class="modes" role="tablist"><button role="tab" data-tab="mission" aria-selected="' + (tab === 'mission') + '">' + CW.icon('trophy') + 'Daily mission</button>' +
+          '<p>Go on a Crew Run or just play for fun, alone or with your crew. <b>Play money only.</b></p></div></section>' +
+          '<div class="modes" role="tablist"><button role="tab" data-tab="mission" aria-selected="' + (tab === 'mission') + '">' + CW.icon('trophy') + 'Crew Run</button>' +
           '<button role="tab" data-tab="fun" aria-selected="' + (tab === 'fun') + '">' + CW.icon('bolt') + 'Just for fun</button></div>' +
           '<div id="tabBody"></div>' +
           '<footer class="legal"><p><b>Just for fun.</b> Cashout Crew is a game with play money. You can not buy chips, win real money or prizes. Real-money gambling is only for adults (18+) and can become a problem; if it worries you, talk to someone you trust or a gambling help line in your country.</p></footer>';
         el.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-tab'); home(); }; });
-        if (tab === 'mission') missionTab($('tabBody'), m, r, st); else funTab($('tabBody'));
+        if (tab === 'mission') missionTab($('tabBody')); else funTab($('tabBody'));
         if (CW.pendingNote) { CW.toast(CW.pendingNote); CW.pendingNote = null; }
       },
       unmount: function () { if (browse) { browse.stop(); browse = null; } tableList = []; }
     });
   }
-  function missionTab(el, m, r, st) {
+  function missionTab(el) {
     el.className = 'mgrid';
-    var board = CW.Run.board().list;
+    var R = CW.Run, saved = R.saved(), board = R.board(), tk = R.tickets();
+    var ups = R.UP.filter(function (u) { return R.lvl(u.id); });
+    var m = saved ? saved.m : null, st = R.stars(saved ? saved.day : 1);
     el.innerHTML =
-      '<section class="mcard"><div class="mtop"><span class="mday">Day ' + m.day + '</span><span class="stars" aria-label="Difficulty ' + st + ' of 5">' + '★'.repeat(st) + '<i>' + '★'.repeat(5 - st) + '</i></span></div>' +
-      '<h2>' + esc(m.title) + '</h2>' +
-      '<div class="mgoal"><div><small>Start with</small><b>' + CW.fmt(m.start) + '</b></div><span class="arrow">→</span><div><small>Cash out with</small><b class="gold">' + CW.fmt(m.target) + '</b></div></div>' +
-      '<div class="mfacts"><span><b>' + m.rounds + '</b> rounds</span><span>Min bet <b>' + m.minBet + '</b></span><span>' + m.games.map(function (g) { return CW.Run.GAME_NAMES[g]; }).join(' · ') + '</span></div>' +
-      '<div class="mbtns"><button class="b go" id="startRun">' + (r.tries ? 'Play again' : 'Start mission') + '</button><button class="b alt" id="raceBtn">' + CW.icon('users') + (CW.Race.room ? 'Race ' + esc(CW.Race.code) : 'Race your friends') + '</button></div>' +
-      '<p class="mstat">' + (r.ok ? '✓ Completed today · best ' + CW.fmt(r.best) : r.tries ? 'Best today ' + CW.fmt(r.best) + ' · not completed yet' : 'Complete it for <b>' + CW.fmt(m.reward) + '</b> bonus chips in your wallet') + '</p>' +
+      '<section class="mcard"><div class="mtop"><span class="mday">' + (saved ? 'Day ' + saved.day : 'Crew Run') + '</span><span class="stars" aria-label="Difficulty ' + st + ' of 5">' + '★'.repeat(st) + '<i>' + '★'.repeat(5 - st) + '</i></span></div>' +
+      (saved
+        ? '<h2>' + esc(m.title) + '</h2><div class="mgoal"><div><small>Your bankroll</small><b>' + CW.fmt(saved.chips) + '</b></div><span class="arrow">→</span><div><small>Goal</small><b class="gold">' + CW.fmt(m.target) + '</b></div></div>' +
+          '<div class="mfacts"><span><b>' + saved.left + '</b> rounds left</span><span>Min bet <b>' + m.minBet + '</b></span><span>' + m.games.map(function (g) { return R.GAME_NAMES[g]; }).join(' · ') + '</span></div>'
+        : '<h2>How long can you last?</h2><div class="mgoal"><div><small>Start with</small><b>' + CW.fmt(1000 + R.lvl('start') * 250) + '</b></div><span class="arrow">→</span><div><small>Day 1 goal</small><b class="gold">+30%</b></div></div>' +
+          '<div class="mfacts"><span>Cash out → next day</span><span>Earn 🎟 tickets</span><span>Goals grow every day</span></div>') +
+      '<div class="mbtns"><button class="b go" id="startRun">' + (saved ? 'Continue day ' + saved.day : 'Start a run') + '</button>' +
+      '<button class="b alt" id="shopBtn">🛒 Shop · ' + tk + ' 🎟</button>' +
+      '<button class="b alt" id="raceBtn">' + CW.icon('users') + (CW.Race.room ? 'Race ' + esc(CW.Race.code) : 'Race your friends') + '</button></div>' +
+      (saved ? '<p class="mstat"><button class="lnk" id="newRun">Give up and start a new run</button></p>' : '<p class="mstat">' + (R.best() ? 'Your best: <b>' + R.best() + (R.best() === 1 ? ' day' : ' days') + '</b>' : 'Clear as many days as you can') + '</p>') +
+      (ups.length ? '<p class="mstat">' + ups.map(function (u) { return u.icon + ' ' + u.name + ' ' + R.lvl(u.id); }).join(' · ') + '</p>' : '') +
       '</section>' +
-      '<section class="mside"><h3>Today on this device</h3>' +
-      (board.length ? '<ol class="lb">' + board.slice(0, 8).map(function (x) { return '<li><span>' + esc(x.n) + '</span><b class="' + (x.ok ? 'ok' : '') + '">' + CW.fmt(x.a) + (x.ok ? ' ✓' : '') + '</b></li>'; }).join('') + '</ol>'
-        : '<p class="tiny">No runs yet today. Take turns on this device and the best cash-out tops the list.</p>') +
-      '<h3>How it works</h3><p class="tiny">Everyone gets the same mission each day. Grow the bankroll to the goal before your rounds run out, then hit Cash out. Each day the goal is higher and you get fewer rounds. Mission chips never touch your wallet.</p></section>';
-    $('startRun').onclick = function () { askName(CW.Run.start); };
+      '<section class="mside"><h3>Best runs on this device</h3>' +
+      (board.length ? '<ol class="lb">' + board.slice(0, 8).map(function (x) { return '<li><span>' + esc(x.n) + '</span><b class="' + (x.d ? 'ok' : '') + '">' + x.d + (x.d === 1 ? ' day · ' : ' days · ') + CW.short(x.a) + '</b></li>'; }).join('') + '</ol>'
+        : '<p class="tiny">No runs yet. Take turns on this device and the longest run tops the list.</p>') +
+      '<h3>How it works</h3><p class="tiny">Each day has a goal and a limited number of rounds. Reach the goal and cash out: you go straight to the next day with your chips and earn tickets. Every day the goal is higher. Miss it and the run is over. Spend tickets in the shop on upgrades that make you earn more. Run chips never touch your wallet.</p></section>';
+    $('startRun').onclick = function () { askName(saved ? CW.Run.resume : CW.Run.newRun); };
+    $('shopBtn').onclick = function () { CW.Run.shop(); };
     $('raceBtn').onclick = raceMenu;
+    if (saved) $('newRun').onclick = function () {
+      CW.modal('<h2>Give up this run?</h2><p>Your day ' + saved.day + ' run ends and goes on the board. Tickets and upgrades stay.</p><div class="stack"><button class="b" data-act="new" data-focus>Start a new run</button><button class="b alt" data-act="close">Keep it</button></div>',
+        function (a) { if (a === 'new') { CW.Run.resume(); CW.Run.gameOver('quit'); } });
+    };
   }
   function askName(next) {
     if (BN.account || CW.home.name) { next(); return; }
@@ -68,8 +79,8 @@
   function raceMenu() {
     if (CW.Race.room) { raceScreen(); return; }
     if (!(window.BNNet && BNNet.available)) { CW.toast('Races need a connection'); return; }
-    CW.modal('<div class="tag">Race your friends</div><h2>Same mission, live scoreboard</h2>' +
-      '<p>Everyone plays today\'s mission on their own phone or computer and sees who is ahead in real time.</p>' + nameField() +
+    CW.modal('<div class="tag">Race your friends</div><h2>Who lasts the most days?</h2>' +
+      '<p>Everyone plays their own run on their own phone or computer, and the live scoreboard shows who is on the highest day.</p>' + nameField() +
       '<div class="stack"><button class="b" data-act="create" data-focus>' + CW.icon('plus') + 'Start a race</button></div>' +
       '<div class="lbl">Join a friend\'s race</div><div class="joinrow"><input class="inp code" id="raceCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Race code"><button class="b alt" data-act="join">Join</button></div><div class="err" id="raceErr"></div>',
       function (a) {
@@ -82,15 +93,14 @@
       });
   }
   function raceScreen() {
-    var m = CW.Run.mission();
     CW.go({
-      title: 'Race ' + CW.Race.code, sub: 'Day ' + m.day, cls: 'lobby', back: home,
+      title: 'Race ' + CW.Race.code, sub: 'Crew Run', cls: 'lobby', back: home,
       mount: function (el) {
         el.innerHTML = '<section class="mcard race"><div class="tag">Share this code with your crew</div><div class="bigcode">' + esc(CW.Race.code) + '</div>' +
-          '<p class="tiny">Friends open Cashout Crew on Beatnivo, tap Daily mission → Race your friends and type the code.</p>' +
+          '<p class="tiny">Friends open Cashout Crew on Beatnivo, tap Crew Run → Race your friends and type the code.</p>' +
           '<h3>Scoreboard</h3><div class="tables" id="raceList"></div>' +
           '<div class="mbtns"><button class="b go" id="raceGo">Start my run</button><button class="b ghost" id="raceLeave">Leave race</button></div></section>';
-        $('raceGo').onclick = function () { askName(CW.Run.start); };
+        $('raceGo').onclick = function () { askName(CW.Run.saved() ? CW.Run.resume : CW.Run.newRun); };
         $('raceLeave').onclick = function () { CW.Race.leave(); home(); };
         CW.Race.render();
       }
@@ -156,7 +166,7 @@
   /* ---------- solo ---------- */
   function needChips(min) {
     if (CW.W.chips >= min) return true;
-    if (CW.run) { CW.Run.finish('bust'); return false; }
+    if (CW.run) { CW.Run.gameOver('bust'); return false; }
     CW.walletDialog();
     return false;
   }

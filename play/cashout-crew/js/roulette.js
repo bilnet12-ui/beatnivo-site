@@ -166,7 +166,7 @@
     $('undoBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'undo' }); };
     $('clearBtn').onclick = function () { var p = me(); if (p) ctl.act(p.id, { t: 'clear' }); };
     $('rebetBtn').onclick = function () { var p = me(); if (!p) return; CW.sfx.chip(); ctl.act(p.id, { t: Object.keys(p.bets).length ? 'double' : 'rebet' }); };
-    $('spinBtn').onclick = function () { var p = me(); if (!p) return; if (CW.run && sum(p.bets) < CW.run.m.minBet) { CW.toast('Minimum bet this mission: ' + CW.run.m.minBet, 'bad'); return; } ctl.act(p.id, { t: 'spin' }); };
+    $('spinBtn').onclick = function () { var p = me(); if (!p) return; if (CW.run && sum(p.bets) < CW.run.m.minBet) { CW.toast('Minimum bet today: ' + CW.run.m.minBet, 'bad'); return; } ctl.act(p.id, { t: 'spin' }); };
 
     /* ---------- wheel drawing ---------- */
     var cv = $('wheel'), g = cv.getContext('2d'), wAng = 0, ball = null, anim = null, raf = 0;

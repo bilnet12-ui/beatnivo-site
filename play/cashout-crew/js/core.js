@@ -212,7 +212,7 @@
       '<circle cx="150" cy="150" r="30" fill="#170b2e" stroke="#ffd166" stroke-width="4"/><text x="150" y="157" text-anchor="middle" font-size="18" font-weight="900" fill="#ffd166" font-family="system-ui,sans-serif">FREE</text></svg>';
   }
   CW.dailyDialog = function () {
-    if (CW.run) { CW.toast('The daily spin waits until your mission is over'); return; }
+    if (CW.run) { CW.toast('The daily spin waits until you leave the run'); return; }
     if (!CW.dailyReady()) {
       CW.modal('<div class="tag">Daily spin</div><h2>See you tomorrow!</h2><p>You have already spun the wheel today. It resets at midnight. There are no streaks, so missing a day never costs you anything.</p>' +
         '<div class="stack"><button class="b" data-act="close" data-focus>OK</button></div>');

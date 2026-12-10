@@ -493,3 +493,28 @@ input[type=range] { width: 100%; accent-color: var(--pink); }
   .mg { grid-template-columns: 1fr 1fr; }
   .mgame .art { height: 90px; }
 }
+
+/* ---------- Crew Run: tickets, shop, next day ---------- */
+.pn.shop { width: min(480px, 100%); }
+.tickh { color: var(--gold); font-size: 34px; margin: 2px 0; }
+.shopl { display: grid; gap: 8px; text-align: left; }
+.shopi { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 14px; padding: 9px 10px; }
+.shopi .si { font-size: 26px; text-align: center; }
+.shopi .st b { display: block; font-size: 15px; }
+.shopi .st span { display: block; font-size: 13px; color: var(--mute); line-height: 1.3; }
+.shopi .dots { color: var(--gold); font-size: 10px; letter-spacing: 2px; margin-left: 4px; vertical-align: middle; }
+.shopi .dots i { font-style: normal; color: var(--line); }
+.shopi .have { font-style: normal; color: var(--cyan); font-size: 13px; }
+.sbuy { font-weight: 850; color: var(--gold); min-width: 64px; white-space: nowrap; }
+.sbuy:not(:disabled) { border-color: var(--gold); }
+.tix { font-size: 44px; font-weight: 900; color: var(--gold); margin: 6px 0 0; animation: pop .5s; text-shadow: 0 0 22px rgba(255,204,77,.5); }
+.nextday { margin: 14px 0 4px; padding: 12px; border-radius: 14px; border: 1px dashed var(--pink); background: rgba(255,61,139,.08); display: grid; gap: 3px; }
+.nextday small { color: var(--pink); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.nextday b { font-size: 24px; color: #fff; }
+.nextday span { font-size: 13px; color: var(--mute); }
+.mrow { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.mission .mhead .mday { display: inline-block; }
+.itb { font-size: 16px; white-space: nowrap; }
+.lnk { appearance: none; background: none; border: 0; color: var(--mute); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; }
+.lnk:hover { color: #fff; }
+.mbtns > .b.go:first-child:nth-last-child(3) { grid-column: 1 / -1; }
