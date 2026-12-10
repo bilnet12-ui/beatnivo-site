@@ -6,6 +6,8 @@
   'use strict';
   var $ = CW.$, esc = CW.esc;
   var R = CW.Run = {};
+  var TK = function (n) { return '<span class="tk">' + CW.icon('ticket') + (n == null ? '' : n) + '</span>'; };
+  R.TK = TK;
   var GAME_NAMES = { slots: 'Neon Reels', roulette: 'Roulette', blackjack: 'Blackjack', holdem: "Hold'em" };
   var ALL = ['slots', 'roulette', 'blackjack', 'holdem'];
   var TITLES = ['Neon Heist', 'Midnight Run', 'Lucky Break', 'High Tide', 'Velvet Rope', 'Golden Hour', 'Last Call', 'Pink Diamond', 'Thunder Night', 'Moonlight Deal', 'Big Splash', 'Rooftop Jackpot', 'Silver Fox', 'Red Velvet', 'Wild Card'];
@@ -13,17 +15,17 @@
 
   /* ---------- upgrades (kept forever, bought with tickets) and items (for the current run) ---------- */
   var UP = [
-    { id: 'luck', name: 'Lucky Charm', icon: '🍀', max: 5, cost: [4, 7, 11, 16, 22], text: function (l) { return '+' + (l * 5) + '% extra on every winning round'; } },
-    { id: 'rounds', name: 'Night Owl', icon: '🦉', max: 5, cost: [3, 6, 9, 13, 18], text: function (l) { return '+' + (l * 2) + ' rounds every day'; } },
-    { id: 'safety', name: 'Safety Net', icon: '🪂', max: 4, cost: [5, 9, 14, 20], text: function (l) { return (l * 8) + '% of every losing round back'; } },
-    { id: 'start', name: 'Pocket Money', icon: '👛', max: 5, cost: [3, 6, 10, 15, 21], text: function (l) { return 'Start every run with ' + CW.fmt(1000 + l * 250); } },
-    { id: 'magnet', name: 'Ticket Magnet', icon: '🧲', max: 3, cost: [6, 12, 20], text: function (l) { return '+' + l + ' ticket' + (l === 1 ? '' : 's') + ' every cash-out'; } }
+    { id: 'luck', name: 'Lucky Charm', icon: 'clover', max: 5, cost: [4, 7, 11, 16, 22], text: function (l) { return '+' + (l * 5) + '% extra on every winning round'; } },
+    { id: 'rounds', name: 'Night Shift', icon: 'moon', max: 5, cost: [3, 6, 9, 13, 18], text: function (l) { return '+' + (l * 2) + ' rounds every day'; } },
+    { id: 'safety', name: 'Safety Net', icon: 'umbrella', max: 4, cost: [5, 9, 14, 20], text: function (l) { return (l * 8) + '% of every losing round back'; } },
+    { id: 'start', name: 'Pocket Money', icon: 'purse', max: 5, cost: [3, 6, 10, 15, 21], text: function (l) { return 'Start every run with ' + CW.fmt(1000 + l * 250); } },
+    { id: 'magnet', name: 'Ticket Magnet', icon: 'magnet', max: 3, cost: [6, 12, 20], text: function (l) { return '+' + l + ' ticket' + (l === 1 ? '' : 's') + ' every cash-out'; } }
   ];
   var ITEMS = [
-    { id: 'insure', name: 'Insurance', icon: '🛡️', cost: 3, text: 'Your next losing round is paid back in full.' },
-    { id: 'double', name: 'Double Up', icon: '✨', cost: 4, text: 'Your next winning round pays double profit.' },
-    { id: 'time', name: 'Extra Time', icon: '⏱️', cost: 2, text: '+5 rounds today.' },
-    { id: 'lower', name: 'Sweet Talk', icon: '🤝', cost: 5, text: "Lowers today's goal by 10%." }
+    { id: 'insure', name: 'Insurance', icon: 'shield', cost: 3, text: 'Your next losing round is paid back in full.' },
+    { id: 'double', name: 'Double Up', icon: 'star', cost: 4, text: 'Your next winning round pays double profit.' },
+    { id: 'time', name: 'Extra Time', icon: 'clock', cost: 2, text: '+5 rounds today.' },
+    { id: 'lower', name: 'Sweet Talk', icon: 'chat', cost: 5, text: "Lowers today's goal by 10%." }
   ];
   R.UP = UP; R.ITEMS = ITEMS;
   function home() { var h = CW.home; h.up = h.up || {}; h.tickets = h.tickets | 0; h.board = h.board || []; if (!Array.isArray(h.board)) h.board = []; return h; }
@@ -85,10 +87,10 @@
     if (net > 0) {
       extra += Math.floor(net * lvl('luck') * 0.05);
       if (run.items.double) { run.items.double--; extra += net; note = 'Double Up! +' + CW.fmt(net); }
-      else if (extra) note = '🍀 Lucky Charm +' + CW.fmt(extra);
+      else if (extra) note = 'Lucky Charm +' + CW.fmt(extra);
     } else if (net < 0) {
-      if (run.items.insure) { run.items.insure--; extra = -net; note = '🛡️ Insurance paid back ' + CW.fmt(-net); }
-      else { extra = Math.floor(-net * lvl('safety') * 0.08); if (extra) note = '🪂 Safety Net +' + CW.fmt(extra); }
+      if (run.items.insure) { run.items.insure--; extra = -net; note = 'Insurance paid back ' + CW.fmt(-net); }
+      else { extra = Math.floor(-net * lvl('safety') * 0.08); if (extra) note = 'Safety Net +' + CW.fmt(extra); }
     }
     if (extra > 0) { CW.W.chips += extra; CW.toast(note); }
     run.last = Math.floor(CW.total());
@@ -128,9 +130,9 @@
     if (CW.Race.room) { CW.Race.push('playing'); CW.Race.room.send('day', { v: 2, day: done, chips: bank }); }
     R.menu();
     CW.modal('<div class="tag">Day ' + done + ' complete</div><h2>Cashed out ' + CW.fmt(bank) + '!</h2>' +
-      '<div class="tix">+' + t + ' 🎟</div><p class="tiny">You have ' + h.tickets + ' tickets to spend in the shop.</p>' +
+      '<div class="tix">+' + t + CW.icon('ticket') + '</div><p class="tiny">You have ' + h.tickets + ' tickets to spend in the shop.</p>' +
       '<div class="nextday"><small>Next up · Day ' + run.day + ' · ' + esc(next.title) + '</small><b>Goal ' + CW.fmt(next.target) + '</b><span>' + next.rounds + ' rounds · min bet ' + next.minBet + ' · ' + next.games.map(function (g) { return GAME_NAMES[g]; }).join(', ') + '</span></div>' +
-      '<div class="stack"><button class="b go" data-act="shop" data-focus>🛒 Shop</button><button class="b" data-act="close">Start day ' + run.day + '</button></div>',
+      '<div class="stack"><button class="b go" data-act="shop" data-focus>' + CW.icon('cart') + 'Shop</button><button class="b" data-act="close">Start day ' + run.day + '</button></div>',
       function (a) { if (a === 'shop') R.shop(); });
   };
   R.gameOver = function (why) {
@@ -149,8 +151,8 @@
     var head = why === 'bust' ? 'Busted!' : why === 'rounds' ? 'Out of rounds' : 'Run over';
     CW.modal('<div class="tag">Crew Run · day ' + run.day + '</div><h2>' + head + '</h2>' +
       '<div class="bigamt ' + (days ? 'ok' : 'no') + '">' + days + ' day' + (days === 1 ? '' : 's') + ' cleared</div>' +
-      '<p>You earned <b>' + run.tickets + ' 🎟</b> this run' + (rec ? ' and set a <b>new personal best</b>!' : '.') + ' Spend them on upgrades and go again.</p>' +
-      '<div class="stack"><button class="b go" data-act="shop" data-focus>🛒 Shop · ' + home().tickets + ' 🎟</button><button class="b" data-act="again">New run</button><button class="b alt" data-act="close">Menu</button></div>',
+      '<p>You earned <b>' + run.tickets + ' tickets</b> this run' + (rec ? ' and set a <b>new personal best</b>!' : '.') + ' Spend them on upgrades and go again.</p>' +
+      '<div class="stack"><button class="b go" data-act="shop" data-focus>' + CW.icon('cart') + 'Shop ' + TK(home().tickets) + '</button><button class="b" data-act="again">New run</button><button class="b alt" data-act="close">Menu</button></div>',
       function (a) { if (a === 'again') R.newRun(); if (a === 'shop') R.shop(); });
   };
 
@@ -160,15 +162,15 @@
     var h = home(), run = CW.run, keep = CW.modalOpen() && $('pn').classList.contains('shop') ? $('pn').scrollTop : 0;
     var ups = UP.map(function (u) {
       var l = lvl(u.id), maxed = l >= u.max, c = maxed ? 0 : u.cost[l];
-      return '<div class="shopi"><span class="si">' + u.icon + '</span><div class="st"><b>' + u.name + ' ' + dots(l, u.max) + '</b><span>' + (maxed ? u.text(l) + ' (max)' : u.text(l + 1)) + '</span></div>' +
-        '<button class="ib sbuy" data-act="up" data-id="' + u.id + '"' + (maxed || h.tickets < c ? ' disabled' : '') + '>' + (maxed ? 'Max' : c + ' 🎟') + '</button></div>';
+      return '<div class="shopi"><span class="si">' + CW.icon(u.icon) + '</span><div class="st"><b>' + u.name + ' ' + dots(l, u.max) + '</b><span>' + (maxed ? u.text(l) + ' (max)' : u.text(l + 1)) + '</span></div>' +
+        '<button class="ib sbuy" data-act="up" data-id="' + u.id + '"' + (maxed || h.tickets < c ? ' disabled' : '') + '>' + (maxed ? 'Max' : TK(c)) + '</button></div>';
     }).join('');
     var items = run ? ITEMS.map(function (it) {
       var have = run.items[it.id] | 0;
-      return '<div class="shopi"><span class="si">' + it.icon + '</span><div class="st"><b>' + it.name + (have ? ' <em class="have">×' + have + '</em>' : '') + '</b><span>' + it.text + '</span></div>' +
-        '<button class="ib sbuy" data-act="item" data-id="' + it.id + '"' + (h.tickets < it.cost ? ' disabled' : '') + '>' + it.cost + ' 🎟</button></div>';
+      return '<div class="shopi"><span class="si">' + CW.icon(it.icon) + '</span><div class="st"><b>' + it.name + (have ? ' <em class="have">×' + have + '</em>' : '') + '</b><span>' + it.text + '</span></div>' +
+        '<button class="ib sbuy" data-act="item" data-id="' + it.id + '"' + (h.tickets < it.cost ? ' disabled' : '') + '>' + TK(it.cost) + '</button></div>';
     }).join('') : '';
-    CW.modal('<div class="tag">Ticket shop</div><h2 class="tickh">' + h.tickets + ' 🎟</h2><p class="tiny">You earn tickets every time you cash out a day. More over the goal and rounds to spare give more.</p>' +
+    CW.modal('<div class="tag">Ticket shop</div><h2 class="tickh">' + TK(h.tickets) + '</h2><p class="tiny">You earn tickets every time you cash out a day. More over the goal and rounds to spare give more.</p>' +
       '<div class="lbl">Upgrades · yours to keep</div><div class="shopl">' + ups + '</div>' +
       (run ? '<div class="lbl">Items · for this run</div><div class="shopl">' + items + '</div>' : '<p class="tiny">Items (insurance, double up and more) are sold during a run.</p>') +
       '<div class="stack"><button class="b" data-act="close" data-focus>' + (run ? 'Play day ' + run.day : 'Done') + '</button></div>',
@@ -208,7 +210,7 @@
     if (run) {
       tot = CW.total();
       var it = run.items;
-      var badges = (it.insure ? '<span class="itb" title="Insurance">🛡️' + (it.insure > 1 ? it.insure : '') + '</span>' : '') + (it.double ? '<span class="itb" title="Double Up">✨' + (it.double > 1 ? it.double : '') + '</span>' : '');
+      var badges = (it.insure ? '<span class="itb" title="Insurance">' + CW.icon('shield') + (it.insure > 1 ? it.insure : '') + '</span>' : '') + (it.double ? '<span class="itb" title="Double Up">' + CW.icon('star') + (it.double > 1 ? it.double : '') + '</span>' : '');
       html += '<div class="rh"><span class="rhd">Day ' + run.day + '</span>' +
         '<span class="rhg"><small>Goal</small><b>' + CW.fmt(run.m.target) + '</b></span>' +
         '<div class="rbar"><i id="rbarI"></i></div>' + badges +
@@ -227,7 +229,7 @@
     var run = CW.run; if (!run) return;
     CW.modal('<div class="tag">Day ' + run.day + ' · ' + esc(run.m.title) + '</div><h2>' + CW.fmt(CW.total()) + ' run chips</h2>' +
       R.rules(run.m, run) + '<p class="tiny">Run chips are separate from your wallet, which waits for you outside the run.</p>' +
-      '<div class="stack"><button class="b" data-act="cash" data-focus>Cash out</button><button class="b alt" data-act="shop">🛒 Shop · ' + home().tickets + ' 🎟</button></div>',
+      '<div class="stack"><button class="b" data-act="cash" data-focus>Cash out</button><button class="b alt" data-act="shop">' + CW.icon('cart') + 'Shop ' + TK(home().tickets) + '</button></div>',
       function (a) { if (a === 'cash') R.cashAsk(); if (a === 'shop') R.shop(); });
   };
   R.rules = function (m, run) {
@@ -241,11 +243,11 @@
     var run = CW.run;
     var draw = function (el) {
       var m = run.m, st = R.stars(run.day), it = run.items;
-      var owned = ITEMS.filter(function (x) { return it[x.id]; }).map(function (x) { return x.icon + ' ' + x.name + (it[x.id] > 1 ? ' ×' + it[x.id] : ''); });
+      var owned = ITEMS.filter(function (x) { return it[x.id]; }).map(function (x) { return x.name + (it[x.id] > 1 ? ' ×' + it[x.id] : ''); });
       el.innerHTML = '<section class="mhead"><div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(5 - st) + '</i></div>' +
         '<div class="mday">Day ' + run.day + '</div><h1>' + esc(m.title) + '</h1>' + R.rules(m, run) +
         (owned.length ? '<p class="tiny">Ready: ' + owned.join(' · ') + '</p>' : '') +
-        '<div class="mrow"><button class="b alt" id="shopBtn">🛒 Shop · ' + home().tickets + ' 🎟</button></div></section>' +
+        '<div class="mrow"><button class="b alt" id="shopBtn">' + CW.icon('cart') + 'Shop ' + TK(home().tickets) + '</button></div></section>' +
         '<section class="games mg">' + m.games.map(function (g) {
           return '<button class="mgame t-' + g + '" data-g="' + g + '">' + CW.art(g) + '<b>' + GAME_NAMES[g] + '</b></button>';
         }).join('') + '</section>' +

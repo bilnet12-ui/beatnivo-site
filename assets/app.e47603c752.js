@@ -1,4 +1,4 @@
-window.BN_ICONS="/assets/icons.6dda32ab26.svg";window.BN_CATALOG="/data/catalog.json?v=1c9f6b357a";window.BN_ACCOUNT={"url":"https://rozbthuxamlavjucnsgo.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvemJ0aHV4YW1sYXZqdWNuc2dvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTk3MjQsImV4cCI6MjExMTk5NTcyNH0.UAZ9gHCfU1JT7M0uu9GcvYOyGy37nwfmKhroDUr07U0","storageKey":"mv:account","sdk":"/studio/lib/supabase.js"};
+window.BN_ICONS="/assets/icons.6dda32ab26.svg";window.BN_CATALOG="/data/catalog.json?v=c20f3fc223";window.BN_ACCOUNT={"url":"https://rozbthuxamlavjucnsgo.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvemJ0aHV4YW1sYXZqdWNuc2dvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTk3MjQsImV4cCI6MjExMTk5NTcyNH0.UAZ9gHCfU1JT7M0uu9GcvYOyGy37nwfmKhroDUr07U0","storageKey":"mv:account","sdk":"/studio/lib/supabase.js"};
 /* Shared between the Node build and the browser. Plain ES5, no dependencies. */
 (function (root) {
   'use strict';
