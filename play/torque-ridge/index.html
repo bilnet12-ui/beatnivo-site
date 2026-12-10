@@ -1,0 +1,83 @@
+<!doctype html><html lang="en" data-game="torque-ridge"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Torque Ridge</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="Side view of the track and your bike"></canvas>
+
+<header class="hud" id="hud" hidden>
+  <div class="hl">
+    <div class="pill lvl"><span class="lbl" id="hWorld">Dust Canyon</span><b id="hLevel">1-1</b></div>
+    <div class="pill time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="hTime">0.00</b></div>
+    <div class="pill pts"><span class="lbl">Tricks</span><b id="hPts">0</b></div>
+  </div>
+  <div class="hr">
+    <button id="restartBtn" class="ib" aria-label="Back to last checkpoint (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-8.5L4 10"/></svg></button>
+    <button id="pauseBtn" class="ib" aria-label="Pause (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</header>
+<div class="progress" id="progress" hidden><i id="progBar"></i></div>
+
+<div class="tc" id="tc" hidden>
+  <div class="tcl">
+    <button data-k="back" aria-label="Lean back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 1 0 3-9.5"/><path d="M7 2v4h4"/></svg><span>Lean</span></button>
+    <button data-k="fwd" aria-label="Lean forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 1 1-3-9.5"/><path d="M17 2v4h-4"/></svg><span>Lean</span></button>
+  </div>
+  <div class="tcr">
+    <button data-k="brake" class="brake" aria-label="Brake"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Brake</span></button>
+    <button data-k="gas" class="gas" aria-label="Throttle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l12 8-12 8z"/></svg><span>Gas</span></button>
+  </div>
+</div>
+
+<section class="menu" id="menu" hidden>
+  <div class="mtop">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>TORQUE<b>RIDGE</b></span></div>
+    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <div class="mstat"><span class="star" aria-hidden="true">★</span><b id="starTotal">0</b><small>/ 45</small><button id="helpBtn" class="ib" aria-label="How to play">?</button></div>
+  </div>
+  <div class="worlds" id="worlds"></div>
+  <div class="garage">
+    <h3>Garage <small id="garageNote">Earn stars to unlock new bikes</small></h3>
+    <div class="skins" id="skins"></div>
+  </div>
+</section>
+
+<section class="ov" id="pauseOv" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="col">
+      <button class="b" id="pResume">Resume</button>
+      <button class="b ghost" id="pRestart">Restart level</button>
+      <button class="b ghost" id="pLevels">Levels</button>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="endOv" hidden>
+  <div class="card end">
+    <div class="tag"><span class="dot"></span><span id="eLevel">1-1</span></div>
+    <h2 id="eTitle">Track cleared</h2>
+    <div class="estars" id="eStars"></div>
+    <ul class="goals" id="eGoals"></ul>
+    <div class="row">
+      <button class="b ghost" id="eLevels">Levels</button>
+      <button class="b ghost" id="eRetry">Retry</button>
+      <button class="b" id="eNext">Next track</button>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="helpOv" hidden>
+  <div class="card help">
+    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <h1>Torque <em>Ridge</em></h1>
+    <p class="lead">Ride a trial bike over 15 hand-built tracks. Keep your balance, land your flips and reach the finish flag.</p>
+    <ol class="steps">
+      <li><b>Gas and brake</b> with <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>S</kbd>. Holding gas lifts the front wheel.</li>
+      <li><b>Lean</b> back and forward with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd>. Lean on the ground to climb and balance, lean in the air to flip.</li>
+      <li><b>Land on your wheels.</b> If your helmet hits the ground you crash and go back to the last checkpoint. <kbd>R</kbd> does the same.</li>
+      <li><b>Three stars per track:</b> reach the finish, beat the target time and score enough trick points. Flips, wheelies and big air all count, and tricks in a row stack a combo.</li>
+    </ol>
+    <p class="note">On a phone: lean buttons on the left, brake and gas on the right. Progress is saved in this browser.</p>
+    <div class="row"><button class="b" id="helpClose">Let's ride</button></div>
+  </div>
+</section>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js"></script></body></html>
