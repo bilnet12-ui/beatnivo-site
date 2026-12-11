@@ -133,5 +133,13 @@
     }, this);
   };
 
+  // sound must never stop the game: any failure inside an audio call is reported once and ignored
+  Object.keys(Audio.prototype).forEach(function (k) {
+    var fn = Audio.prototype[k]; if (typeof fn !== 'function' || k === 'curve') return;
+    Audio.prototype[k] = function () {
+      try { return fn.apply(this, arguments); }
+      catch (e) { if (!this._errd) { this._errd = 1; if (G.SSshowError) G.SSshowError('audio.' + k + ': ' + (e && e.message)); } }
+    };
+  });
   SS.Audio = Audio;
 })(window);

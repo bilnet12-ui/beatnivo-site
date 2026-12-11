@@ -13,7 +13,7 @@
   // so keep controls away from the edges when the game fills the screen
   function edgeCheck() {
     var big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
-    var full = TOUCH && (window.innerWidth >= big - 4 || window.innerHeight >= big * 0.75);
+    var full = TOUCH && (window.innerWidth >= big * 0.9 || window.innerHeight >= big * 0.75);
     document.body.classList.toggle('edge', full);
   }
   edgeCheck(); window.addEventListener('resize', edgeCheck);
@@ -454,8 +454,8 @@
     var sw = Math.max(screen.width, screen.height), sh = Math.min(screen.width, screen.height);
     if (window.innerWidth * window.innerHeight < 0.6 * sw * sh) { try { window.parent.postMessage({ bn: 1, type: 'fullscreen', payload: null }, '*'); } catch (_) {} }
   }
-  $('mAttack').addEventListener('click', function () { wantBig(); startRun('attack'); });
-  $('mFree').addEventListener('click', function () { wantBig(); startRun('free'); });
+  $('mAttack').addEventListener('click', function () { try { wantBig(); startRun('attack'); } catch (e) { reportErr(e); } });
+  $('mFree').addEventListener('click', function () { try { wantBig(); startRun('free'); } catch (e) { reportErr(e); } });
   $('helpBtn').addEventListener('click', function () { showHelp(true); });
   $('helpClose').addEventListener('click', function () { showHelp(false); });
   $('pauseBtn').addEventListener('click', function () { audio.init(); pause(true); });
@@ -499,6 +499,17 @@
 
   function frame(now) {
     if (!CAPTURE) requestAnimationFrame(frame);
+    try { frameBody(now); } catch (e) { reportErr(e); }
+  }
+  var errSeen = {};
+  function reportErr(e) {
+    var msg = (e && e.message) || String(e), at = '';
+    var st = e && e.stack ? String(e.stack).split('\n') : [];
+    for (var i = 0; i < st.length; i++) { var m = /([\w.-]+\.js):(\d+)/.exec(st[i]); if (m) { at = ' @ ' + m[1] + ':' + m[2]; break; } }
+    var key = msg + at; if (errSeen[key]) return; errSeen[key] = 1;
+    if (window.SSshowError) SSshowError(msg + at);
+  }
+  function frameBody(now) {
     var rawDt = (now - last) / 1000;
     var dt = Math.min(0.1, rawDt); last = now;
     adapt(rawDt);
@@ -508,7 +519,7 @@
       var before = Math.ceil(countT);
       countT -= dt;
       var after = Math.ceil(countT);
-      if (after !== before) { if (after > 0) { showCount(String(after)); audio.chime([440], 0.08); } else { showCount('GO'); audio.chime([880, 1320], 0.1); mode = 'play'; setTimeout(function () { $('count').hidden = true; }, 700); } }
+      if (after !== before) { if (after > 0) { showCount(String(after)); audio.chime([440], 0.08); } else { mode = 'play'; showCount('GO'); setTimeout(function () { $('count').hidden = true; }, 700); audio.chime([880, 1320], 0.1); } }
     }
     acc += dt;
     var steps = 0;
