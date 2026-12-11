@@ -1,0 +1,119 @@
+<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="Your car on a mountain pass at dusk"></canvas>
+
+<header class="hud" id="hud" hidden>
+  <div class="hl">
+    <div class="pill total"><span class="lbl">Score</span><b id="hTotal">0</b></div>
+    <div class="pill time" id="hTimeWrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b id="hTime">2:00</b></div>
+    <div class="medals" id="hMedals"><i class="mdl mb"></i><i class="mdl ms"></i><i class="mdl mg"></i><span id="hNext"></span></div>
+  </div>
+  <div class="hr">
+    <button id="resetBtn" class="ib" aria-label="Reset car (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-8.5L4 10"/></svg></button>
+    <button id="pauseBtn" class="ib" aria-label="Pause (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</header>
+
+<div class="drift" id="drift" aria-live="off">
+  <div class="dnum"><b id="dPts">0</b><span class="mult" id="dMult">x1</span></div>
+  <div class="dbar"><i id="dBar"></i></div>
+  <div class="dlabel" id="dLabel">DRIFT</div>
+</div>
+<div class="pops" id="pops"></div>
+<div class="banner" id="banner" hidden></div>
+
+<div class="gauges" id="gauges" hidden>
+  <canvas id="angleG" width="200" height="110" aria-hidden="true"></canvas>
+  <canvas id="tach" width="220" height="220" aria-hidden="true"></canvas>
+</div>
+
+<div class="tc" id="tc" hidden>
+  <div class="pad" id="pad" aria-label="Steering: slide left and right"><span class="knob" id="knob"></span><span class="lab">Steer</span></div>
+  <div class="tcr">
+    <button data-k="hand" class="hand" aria-label="Handbrake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10"/><circle cx="12" cy="17" r="4"/></svg><span>E-brake</span></button>
+    <div class="col">
+      <button data-k="gas" class="gas" aria-label="Throttle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l12 8-12 8z"/></svg><span>Gas</span></button>
+      <button data-k="brake" class="brake" aria-label="Brake and reverse"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Brake</span></button>
+    </div>
+  </div>
+</div>
+
+<section class="menu" id="menu" hidden>
+  <div class="mcard">
+    <div class="tag"><span class="dot"></span>Beatnivo Original</div>
+    <h1>Sideways <em>Summit</em></h1>
+    <p class="lead">Throw the car sideways down a mountain pass at dusk. Hold the angle, kiss the glowing clip zones, chain the corners and bank the combo.</p>
+    <div class="modes">
+      <button class="mode" id="mAttack" data-mode="attack">
+        <span class="mt">Time Attack</span>
+        <span class="md">2 minutes. Hit bronze, silver and gold score targets.</span>
+        <span class="mb" id="bestAttack">No run yet</span>
+      </button>
+      <button class="mode" id="mFree" data-mode="free">
+        <span class="mt">Free Drift</span>
+        <span class="md">No timer. Practise lines, angles and long chains.</span>
+        <span class="mb" id="bestFree">Best drift: 0</span>
+      </button>
+    </div>
+    <div class="opts">
+      <div class="paints" id="paints" role="radiogroup" aria-label="Car colour"></div>
+      <label class="tog"><input type="checkbox" id="manualTog"><span>Manual gears</span></label>
+    </div>
+    <ul class="keys" id="keysHelp">
+      <li><kbd>W</kbd><kbd>↑</kbd> gas</li><li><kbd>S</kbd><kbd>↓</kbd> brake / reverse</li><li><kbd>A</kbd><kbd>D</kbd> steer</li>
+      <li><kbd>Space</kbd> handbrake</li><li><kbd>E</kbd>/<kbd>Shift</kbd> up, <kbd>Q</kbd>/<kbd>Ctrl</kbd> down</li><li><kbd>R</kbd> reset</li><li><kbd>Esc</kbd> pause</li>
+    </ul>
+    <button class="howto" id="helpBtn" aria-label="How to drift">How to drift</button>
+  </div>
+</section>
+
+<section class="ov" id="helpOv" hidden>
+  <div class="card help">
+    <h2>How to drift</h2>
+    <ol class="steps">
+      <li><b>Kick it out.</b> Steer into a corner and tap the <b>handbrake</b>, or lift off and stab the gas in a low gear.</li>
+      <li><b>Hold the angle.</b> The car counter-steers for you. More gas swings the tail wider, less gas straightens it. The sweet spot is 30° to 65°.</li>
+      <li><b>Get close.</b> Running near the barriers and through the glowing clip zones adds bonus points. A light rear-bumper tap on the wall counts too.</li>
+      <li><b>Chain it.</b> Keep drifting and flick into the next corner to build the multiplier up to x5.</li>
+      <li><b>Bank it.</b> Straighten out cleanly to bank the points. Spin out or hit a wall head-on and the unbanked points are gone.</li>
+    </ol>
+    <div class="row"><button class="b" id="helpClose">Got it</button></div>
+  </div>
+</section>
+
+<section class="ov" id="pauseOv" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="col">
+      <button class="b" id="pResume">Resume</button>
+      <button class="b ghost" id="pRestart">Restart run</button>
+      <button class="b ghost" id="pMenu">Menu</button>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="endOv" hidden>
+  <div class="card end">
+    <div class="medal" id="eMedal"></div>
+    <h2 id="eTitle">Time!</h2>
+    <div class="escore" id="eScore">0</div>
+    <div class="ebest" id="eBest"></div>
+    <ul class="estats" id="eStats"></ul>
+    <div class="row">
+      <button class="b ghost" id="eMenu">Menu</button>
+      <button class="b" id="eRetry">Go again</button>
+    </div>
+  </div>
+</section>
+
+<div class="count" id="count" hidden></div>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="three.min.js"></script>
+<script src="js/track.js"></script>
+<script src="js/car.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/world.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js"></script></body></html>
