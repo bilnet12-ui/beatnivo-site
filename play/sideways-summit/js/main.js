@@ -20,7 +20,8 @@
   /* ---------- renderer & world ---------- */
   var canvas = $('cv');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !TOUCH, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TOUCH ? 1.5 : 1.75));
+  var maxDpr = Math.min(window.devicePixelRatio || 1, TOUCH ? 1.25 : 1.75), curDpr = maxDpr;
+  renderer.setPixelRatio(curDpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -438,8 +439,14 @@
 
   function showHelp(on) { $('helpOv').hidden = !on; if (on) $('helpClose').focus(); }
 
-  $('mAttack').addEventListener('click', function () { startRun('attack'); });
-  $('mFree').addEventListener('click', function () { startRun('free'); });
+  // On a phone the game page shows the game in a small box: ask the site for full screen when a run starts.
+  function wantBig() {
+    if (!TOUCH || window.parent === window) return;
+    var sw = Math.max(screen.width, screen.height), sh = Math.min(screen.width, screen.height);
+    if (window.innerWidth * window.innerHeight < 0.6 * sw * sh) { try { window.parent.postMessage({ bn: 1, type: 'fullscreen', payload: null }, '*'); } catch (_) {} }
+  }
+  $('mAttack').addEventListener('click', function () { wantBig(); startRun('attack'); });
+  $('mFree').addEventListener('click', function () { wantBig(); startRun('free'); });
   $('helpBtn').addEventListener('click', function () { showHelp(true); });
   $('helpClose').addEventListener('click', function () { showHelp(false); });
   $('pauseBtn').addEventListener('click', function () { audio.init(); pause(true); });
@@ -483,7 +490,9 @@
 
   function frame(now) {
     if (!CAPTURE) requestAnimationFrame(frame);
-    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    var rawDt = (now - last) / 1000;
+    var dt = Math.min(0.1, rawDt); last = now;
+    adapt(rawDt);
     if (mode === 'paused') { renderer.render(scene, camera); return; }
     clock += dt;
     if (mode === 'countdown') {
@@ -508,6 +517,16 @@
     if (!skipRender) renderer.render(scene, camera);
   }
   var skipRender = false;
+  // drop the render resolution on slow phones so the game keeps moving
+  var slowT = 0, fastT = 0;
+  function adapt(rawDt) {
+    if (CAPTURE || !(rawDt > 0) || rawDt > 0.5 || document.hidden) return;
+    if (rawDt > 1 / 40) { slowT += rawDt; fastT = 0; } else { fastT += rawDt; slowT = Math.max(0, slowT - rawDt * 0.5); }
+    var next = curDpr;
+    if (slowT > 1.2 && curDpr > 0.75) { next = Math.max(0.75, curDpr - 0.15); slowT = 0; }
+    else if (fastT > 6 && curDpr < maxDpr) { next = Math.min(maxDpr, curDpr + 0.1); fastT = 0; }
+    if (next !== curDpr) { curDpr = next; renderer.setPixelRatio(curDpr); resize(); }
+  }
 
   SS.debug = { fx: fx, world: world, renderer: renderer, get sim() { return sim; } };
 
