@@ -24,7 +24,7 @@ PAGES = [  # order = reading order (pager)
 ]
 GROUPS = [
     ('start', '1', 'Start here'),
-    ('build', '2', 'Build'),
+    ('build', '2', 'Add the SDK'),
     ('test', '3', 'Test'),
     ('publish', '4', 'Publish'),
     ('help', '?', 'Help'),
