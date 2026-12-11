@@ -103,9 +103,11 @@
   });
 
   // gamepad (standard mapping)
-  var padPrev = {};
+  var padPrev = {}, padOk = !!navigator.getGamepads;
   function readGamepad() {
-    var gps = navigator.getGamepads ? navigator.getGamepads() : [];
+    // Safari throws when a game inside an iframe asks for gamepads: then simply play without one
+    var gps = [];
+    if (padOk) { try { gps = navigator.getGamepads() || []; } catch (e) { padOk = false; gps = []; } }
     for (var i = 0; i < gps.length; i++) {
       var g = gps[i]; if (!g || g.mapping !== 'standard') continue;
       var b = function (n) { return g.buttons[n] ? g.buttons[n].value : 0; };
