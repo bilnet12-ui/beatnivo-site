@@ -11,3 +11,8 @@ Static pages under `/developers/`, independent of the platform build:
 
 The platform build (`scripts/build.mjs`) wipes its output folder. If the site is rebuilt from source,
 copy this whole `developers/` folder to `src/public/developers/` first, or it disappears from the site.
+
+Navigation (sidebar with steps 1–4, search, breadcrumbs, pager) was converted once with `tools/devnav.py`
+(kept for reference; it expects the old page layout). Edit the pages directly now. When you add a page,
+add it to every sidebar and pager. `search-index.js` is the search index: add an entry when you add a
+heading, FAQ entry or SDK call (`t` title, `p` section, `u` URL, `x` snippet, `c: 1` for code titles).
