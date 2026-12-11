@@ -53,7 +53,8 @@ const OOF_WORDS = ['OOF!', 'OUCH!', 'BONK!', 'WHOOPS!', 'SPLAT!'];
 const GOAL_LINES = ['WHAT A FLOP!', 'UNBELIEVABLE!', 'PURE CHAOS!', 'NOBODY PLANNED THAT!', 'TEXTBOOK! (NOT REALLY)', 'GLORIOUS!', 'SCIENCE CANNOT EXPLAIN IT!'];
 
 /* ---------------- save ---------------- */
-let save = { mode: 'pvp', goals: 5, mute: false, played: 0, cpuWins: 0 };
+let save = { mode: 'pvp', goals: 5, mute: false, played: 0, cpuWins: 0, warmed: false };
+let forceWarm = false;
 function loadSave() {
   const d = BN.load('flopkick', null);
   if (d && typeof d === 'object') save = Object.assign(save, d);
@@ -175,6 +176,8 @@ function newMatch(mode) {
   }));
   state.lastArena = null;
   newRound();
+  if (mode !== 'demo' && !CLEAN && (forceWarm || !save.warmed)) startWarm();
+  forceWarm = false;
 }
 
 function chooseRound() {
@@ -268,8 +271,12 @@ function buildStatics() {
 
 /* ---------------- actions ---------------- */
 function teamPress(T) {
-  if (state.phase !== 'play' && state.phase !== 'goal' && state.phase !== 'over') return;
+  if (state.phase !== 'play' && state.phase !== 'goal' && state.phase !== 'over' && state.phase !== 'warm') return;
   for (const c of T.chars) charAct(c);
+  if (state.phase === 'warm') {
+    const W2 = state.warm;
+    for (const c of T.chars) { if (c.jumpCD === 0.2) W2.jump[T.i] = true; else if (c.airCD === 0.42 && W2.jump[T.i]) W2.flip[T.i] = true; }
+  }
   if (state.mode !== 'demo' && state.phase === 'play') T.stats.kicks++;
 }
 function charAct(c) {
@@ -343,6 +350,87 @@ function aiThink(T, dt) {
   }
   if (!want && Math.random() < 0.025) want = true;
   if (want && Math.random() < 0.8) { teamPress(T); T.aiT = rand(0.3, 0.65); }
+}
+
+/* ---------------- warm-up: learn the one button by using it ---------------- */
+function humans() { return state.teams.filter((T) => !T.cpu); }
+function startWarm() {
+  state.phase = 'warm'; state.phaseT = 0; state.banner = null;
+  state.warm = { t: 0, jump: [false, false], flip: [false, false], ball: false, done: 0 };
+}
+function warmStep(T) { const w = state.warm; return !w.jump[T.i] ? 0 : !w.flip[T.i] ? 1 : w.done ? 3 : 2; }
+function updateWarm(dt) {
+  const w = state.warm; w.t += dt;
+  const hs = humans();
+  if (!w.ball && hs.every((T) => w.jump[T.i] && w.flip[T.i])) {
+    w.ball = true;
+    const b = makeBall((state.arena.L + state.arena.R) / 2, Math.max(state.arena.ceil + 80, 170));
+    b.vx = rand(-40, 40); state.balls.push(b); state.bodies.push(b); sfx.whistle();
+  }
+  if (w.ball && !w.done) {
+    const slow = state.balls.every((b) => Math.hypot(b.vx, b.vy) < 35);
+    state.stall = slow ? state.stall + dt : 0;
+    if (state.stall > 3) { state.stall = 0; for (const b of state.balls) { b.vy = -rand(650, 850); b.vx = rand(-200, 200); } sfx.pop(); }
+  }
+  if (w.done) { w.done += dt; if (w.done > 1.8) endWarm(); }
+  else if (w.t > 75) endWarm();
+}
+function warmGoal(teamIdx, ball, side) {
+  const w = state.warm; if (w.done) return;
+  w.done = 0.001; w.scorer = teamIdx;
+  const T = state.teams[teamIdx];
+  confetti(side < 0 ? state.arena.L + 60 : state.arena.R - 60, ball.y, 70, [T.col.c, '#ffffff', '#ffd23f']);
+  sfx.goal();
+  state.balls.length = 0; state.bodies = state.chars.slice();
+}
+function endWarm() {
+  save.warmed = true; persist();
+  state.score = [0, 0]; state.round = 0; state.warm = null;
+  newRound();
+}
+function keycap(x, y, label, col, down) {
+  g.font = '800 24px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = Math.max(48, g.measureText(label).width + 26), h = 46, dy = down ? 4 : 0;
+  g.fillStyle = '#0f1a33'; rr(0, g, x - w / 2, y - h / 2 + 5, w, h, 10); g.fill();
+  g.fillStyle = '#fff'; rr(0, g, x - w / 2, y - h / 2 + dy, w, h, 10); g.fill();
+  g.lineWidth = 3; g.strokeStyle = col; rr(0, g, x - w / 2, y - h / 2 + dy, w, h, 10); g.stroke();
+  g.fillStyle = '#0f1a33'; g.fillText(label, x, y + dy + 1);
+}
+function arrowTo(x, y, dir, col, t) {
+  const o = Math.sin(t * 6) * 8 * dir;
+  g.save(); g.translate(x + o, y); g.scale(dir, 1);
+  g.fillStyle = col; g.strokeStyle = '#0f1a33'; g.lineWidth = 5; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-34, -10); g.lineTo(6, -10); g.lineTo(6, -24); g.lineTo(36, 0); g.lineTo(6, 24); g.lineTo(6, 10); g.lineTo(-34, 10); g.closePath(); g.stroke(); g.fill();
+  g.restore();
+}
+function drawWarm() {
+  const w = state.warm, t = state.t;
+  g.fillStyle = '#0f1a33cc'; rr(0, g, W / 2 - 110, 16, 220, 40, 12); g.fill();
+  g.font = '800 18px system-ui,sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('Warm-up', W / 2, 36);
+  g.font = '700 13px system-ui,sans-serif'; g.fillStyle = '#cfd8ee';
+  g.fillText(BN.touch ? '' : 'Enter skips', W / 2, 72);
+  for (const T of humans()) {
+    const st = warmStep(T), cs = T.chars;
+    const cx = (cs[0].x + cs[1].x) / 2, top = Math.min(cs[0].y, cs[1].y) - 150;
+    const key = state.mode === 'cpu' ? 'W' : (T.i === 0 ? 'W' : '\u2191');
+    const lbl = BN.touch ? 'Tap' : key;
+    if (st === 0) { keycap(cx, top, lbl, T.col.c, Math.sin(t * 5) > 0.4); outlined('jump', cx, top + 44, 22, '#fff'); }
+    else if (st === 1) {
+      const air = cs.some((c) => c.gT <= 0);
+      keycap(cx - 30, top, lbl, T.col.c, false); keycap(cx + 30, top, lbl, T.col.c, air && Math.sin(t * 10) > 0);
+      outlined(air ? 'now, in the air' : 'twice: flip kick', cx, top + 44, 22, air ? '#ffd23f' : '#fff');
+    } else if (st === 2) {
+      const dir = T.dir, gx = dir > 0 ? state.arena.R - 150 : state.arena.L + 150;
+      arrowTo(gx, GROUND - 260, dir, T.col.c, t);
+      outlined('score', gx, GROUND - 310, 26, '#fff');
+    }
+  }
+  if (w.done) {
+    const k = Math.min(1, w.done * 4);
+    g.save(); g.translate(W / 2, 260); g.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+    outlined('READY', 0, 0, 96, '#ffd23f'); g.restore();
+  }
 }
 
 /* ---------------- particles & text ---------------- */
@@ -483,10 +571,11 @@ function onImpact(b, p, other, vn, plane) {
 
 function checkGoals() {
   const A = state.arena;
+  const fn = state.phase === 'warm' ? warmGoal : goal;
   for (const b of state.balls) {
     if (b.y < state.cb + 6) continue;
-    if (b.x < A.L + A.depth - b.r * 0.4) return goal(1, b, -1);
-    if (b.x > A.R - A.depth + b.r * 0.4) return goal(0, b, 1);
+    if (b.x < A.L + A.depth - b.r * 0.4) return fn(1, b, -1);
+    if (b.x > A.R - A.depth + b.r * 0.4) return fn(0, b, 1);
   }
 }
 
@@ -567,6 +656,7 @@ function update(dt) {
     return;
   }
 
+  if (state.phase === 'warm') { updateWarm(dt); if (state.phase === 'warm') checkGoals(); }
   state.phaseT -= dt;
   if (state.phase === 'intro' && state.phaseT <= 0) {
     state.phase = 'play';
@@ -1044,6 +1134,7 @@ function render() {
   g.restore();
   if (state.flash > 0) { g.fillStyle = `rgba(255,255,255,${state.flash * 0.5})`; g.fillRect(0, 0, W, H); }
   if (state.phase === 'replay') drawReplayOverlay(t);
+  else if (state.phase === 'warm') drawWarm();
   else { drawHUD(); drawBanner(); }
 }
 
@@ -1063,6 +1154,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (k === 'Escape' || k === 'KeyP') { togglePause(); return; }
   if (!$('menu').hidden || !$('result').hidden || !$('pause').hidden) return;
+  if (k === 'Enter' && state.phase === 'warm') { endWarm(); return; }
   if (k === 'KeyW') press(0);
   else if (k === 'ArrowUp' || k === 'Numpad8') press(state.mode === 'cpu' ? 0 : 1);
   else if (k === 'Space' && state.mode === 'cpu') press(0);
@@ -1116,7 +1208,7 @@ function togglePause(force) {
 function showResult(w) {
   if (state.mode === 'demo') return;
   const T = state.teams[w], L = state.teams[1 - w];
-  $('resultTitle').textContent = state.mode === 'cpu' ? (w === 0 ? 'You win' : 'The CPU wins') : `Player ${w + 1} wins`;
+  $('resultTitle').textContent = state.mode === 'cpu' ? (w === 0 ? 'You win!' : 'The CPU wins') : `Player ${w + 1} wins!`;
   $('resultTitle').style.color = T.col.c;
   $('resultText').textContent = `${T.types[0].name} and ${T.types[1].name} take it ${state.score[w]}–${state.score[1 - w]}. ${pick(['Nobody knows how.', 'The fans are still confused.', 'Tactics: none. Result: glory.', 'A masterclass in flopping.'])}`;
   const s = (i) => state.teams[i].stats;
@@ -1140,6 +1232,7 @@ BN.ready(() => {
   setupTouch();
   updateMuteBtn();
   $('playBtn').onclick = play;
+  $('warmBtn').onclick = () => { forceWarm = true; play(); };
   $('resumeBtn').onclick = () => togglePause(false);
   $('restartBtn').onclick = () => { $('pause').hidden = true; play(); };
   $('quitBtn').onclick = () => { BN.gameplayStop(); showMenu(); };

@@ -12,7 +12,7 @@
   var WINGS = ['Brass Halls', 'Steam Works', 'Frost Vaults', 'Spire Heart'];
   var CHC = { a: '#ffd23f', b: '#c77dff', c: '#5ef0c8', d: '#ff6fae' };
   var SAVE_KEY = 'er-save';
-  var save = { done: {}, music: true, sfx: true, seenHelp: false };
+  var save = { done: {}, music: true, sfx: true, seenHelp: false, coach: {} }, tutorial = false;
 
   /* ---------------- canvas ---------------- */
   function resize() {
@@ -32,7 +32,7 @@
     keys[e.code] = true;
     if (e.code === 'Escape' || e.code === 'KeyP') {
       if (mode === 'play') pause(true); else if (mode === 'paused') pause(false);
-      else if (mode === 'levels') showMenu(); else if (!$('helpOv').hidden) closeHelp();
+      else if (mode === 'levels') showMenu();
     } else if (e.code === 'KeyR' && mode === 'play') restart(true);
     else if (e.code === 'Enter' && mode === 'won' && winShown) { if (!$('wNext').hidden) $('wNext').click(); }
   });
@@ -316,12 +316,15 @@
     snapCam(world);
     parts = []; deadT = 0; winShown = false; winT = 0; acc = 0;
     mode = 'play';
-    show('menu', false); show('levels', false); show('winOv', false); show('pauseOv', false); show('helpOv', false);
+    show('menu', false); show('levels', false); show('winOv', false); show('pauseOv', false);
     show('hud', !CLEAN); show('toast', false);
     $('hName').textContent = (i + 1) + ' · ' + LEVELS[i].name;
     updHud();
     if (!DEMO) { BN.levelStart(i + 1); BN.gameplayStart(); }
     if (!CLEAN) showBanner(i, fromRestart);
+    if (!DEMO && !CLEAN && window.ERCoach) ERCoach.start(world, i, { store: save.coach, forced: tutorial && i === 0 });
+    if (i !== 0) tutorial = false;
+    $('pHint').textContent = LEVELS[i].hint;
   }
   function restart(user) { if (user) sfx('click'); startLevel(levelIdx, true); }
   function showBanner(i, short) {
@@ -329,9 +332,9 @@
     $('bNum').textContent = 'Chamber ' + (i + 1) + ' · ' + WINGS[LEVELS[i].wing];
     $('bName').textContent = LEVELS[i].name;
     $('bHint').textContent = LEVELS[i].hint;
-    $('bHint').hidden = !!short;
+    $('bHint').hidden = true;
     b.classList.remove('out'); b.hidden = false; void b.offsetWidth;
-    bannerTimer = setTimeout(function () { b.classList.add('out'); bannerTimer = setTimeout(function () { b.hidden = true; }, 650); }, short ? 1200 : 4200);
+    bannerTimer = setTimeout(function () { b.classList.add('out'); bannerTimer = setTimeout(function () { b.hidden = true; }, 650); }, short ? 1200 : 2200);
   }
   function show(id, on) { $(id).hidden = !on; }
 
@@ -358,12 +361,12 @@
     var st = starsFor(levelIdx, w.time, allGems);
     var prev = save.done[levelIdx];
     var rec = { stars: Math.max(st, prev ? prev.stars : 0), time: prev && prev.time < w.time ? prev.time : w.time, gems: [Math.max(w.got[0], prev ? prev.gems[0] : 0), Math.max(w.got[1], prev ? prev.gems[1] : 0)] };
-    save.done[levelIdx] = rec; persist();
+    save.done[levelIdx] = rec; if (levelIdx === 0) save.coach.won = true; tutorial = false; persist();
     BN.levelComplete(levelIdx + 1); BN.gameplayStop(); BN.score(totalStars(), 'Stars', true);
     if (st === 3) BN.happyTime();
     var last = levelIdx === LEVELS.length - 1;
     $('wNum').textContent = 'Chamber ' + (levelIdx + 1) + ' · ' + LEVELS[levelIdx].name;
-    $('wTitle').textContent = last ? 'The Spire is yours' : (st === 3 ? 'Perfect run' : 'Chamber cleared');
+    $('wTitle').textContent = last ? 'The Spire is yours!' : (st === 3 ? 'Perfect run!' : 'Chamber cleared!');
     var se = $('wStars'); se.innerHTML = '';
     for (var i = 0; i < 3; i++) { var s = document.createElement('i'); s.textContent = '★'; if (i < st) s.className = 'on'; s.style.animationDelay = (0.15 + i * 0.18) + 's'; se.appendChild(s); }
     var gl = $('wGoals'); gl.innerHTML = '';
@@ -419,18 +422,15 @@
     var focusBtn = box.querySelector('.lv.next') || box.querySelector('.lv:not(:disabled)');
     if (focusBtn) setTimeout(function () { focusBtn.focus(); }, 30);
   }
-  function openHelp() { show('helpOv', true); $('helpClose').focus(); }
-  function closeHelp() { show('helpOv', false); save.seenHelp = true; persist(); if (mode === 'menu') $('playBtn').focus(); }
   function setToggle(kind, on) {
     save[kind] = on; persist();
     [kind + 'Tg', kind + 'Tg2'].forEach(function (id) { $(id).setAttribute('aria-pressed', on ? 'true' : 'false'); });
     applyVolumes();
   }
 
-  $('playBtn').addEventListener('click', function () { unlockAudio(); sfx('click'); if (!save.seenHelp) { openHelp(); $('helpClose').dataset.start = '1'; return; } startLevel(firstOpen()); });
+  $('playBtn').addEventListener('click', function () { unlockAudio(); sfx('click'); startLevel(firstOpen()); });
   $('levelsBtn').addEventListener('click', function () { unlockAudio(); sfx('click'); showLevels(); });
-  $('helpBtn').addEventListener('click', function () { unlockAudio(); sfx('click'); openHelp(); });
-  $('helpClose').addEventListener('click', function () { sfx('click'); closeHelp(); if ($('helpClose').dataset.start) { delete $('helpClose').dataset.start; startLevel(firstOpen()); } });
+  $('helpBtn').addEventListener('click', function () { unlockAudio(); sfx('click'); tutorial = true; startLevel(0); });
   $('lvBack').addEventListener('click', function () { sfx('click'); showMenu(); });
   $('restartBtn').addEventListener('click', function () { restart(true); cv.focus(); });
   $('pauseBtn').addEventListener('click', function () { sfx('click'); pause(true); });
@@ -565,6 +565,7 @@
     w.plates.forEach(function (p) { if (p.on) drawGlow(hexA(CHC[p.ch], 0.6), p.x + p.w / 2, p.y + 2, 26, 0.6); });
     drawParts(true);
     ctx.globalCompositeOperation = 'source-over';
+    if ((mode === 'play' || mode === 'paused') && window.ERCoach) ERCoach.draw(ctx, w, t);
     // vignette
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     var vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75);
@@ -885,6 +886,7 @@
         if (n >= 10) acc = 0;
       }
       handleEvents(w);
+      if (mode === 'play' && !DEMO && window.ERCoach) ERCoach.update(w, dt, inputs());
       updParts(dt);
       if (mode === 'play') {
         updHud();
@@ -911,7 +913,7 @@
 
   BN.ready(function () {
     var s = BN.load(SAVE_KEY, null);
-    if (s && typeof s === 'object') { save.done = s.done || {}; save.music = s.music !== false; save.sfx = s.sfx !== false; save.seenHelp = !!s.seenHelp; }
+    if (s && typeof s === 'object') { save.done = s.done || {}; save.music = s.music !== false; save.sfx = s.sfx !== false; save.seenHelp = !!s.seenHelp; save.coach = s.coach || {}; }
     setToggle('music', save.music); setToggle('sfx', save.sfx);
     var lv = parseInt(params.get('lvl'), 10);
     if (DEMO) { startLevel(0); }
