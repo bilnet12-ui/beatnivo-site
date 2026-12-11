@@ -28,7 +28,7 @@
   /* ---------- renderer & world ---------- */
   var canvas = $('cv');
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !TOUCH, powerPreference: 'high-performance' });
-  var maxDpr = Math.min(window.devicePixelRatio || 1, TOUCH ? 1.25 : 1.75), curDpr = maxDpr;
+  var maxDpr = Math.min(window.devicePixelRatio || 1, TOUCH ? 2 : 1.75), curDpr = maxDpr;
   renderer.setPixelRatio(curDpr);
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (window.SSshowError) SSshowError('graphics reset by the phone (WebGL context lost). Reloading...'); setTimeout(function () { location.reload(); }, 1500); });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -240,6 +240,7 @@
       for (var k = 0; k < 3; k++) { var got = sim.total >= MEDALS[k][1]; ms[k].classList.toggle('on', got); if (!got && !next) next = MEDALS[k]; }
       hud.next.textContent = next ? fmt(next[1]) : 'GOLD';
     }
+    var gm = $('gMode'); if (gm._auto !== sim.car.auto) { gm._auto = sim.car.auto; gm.textContent = sim.car.auto ? 'AUTO' : 'MANUAL'; gm.classList.toggle('man', !sim.car.auto); }
     drawTach(); drawAngle();
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').hidden = true; }
   }
@@ -360,7 +361,7 @@
     copyPrev();
   }
 
-  function startRun(m) {
+  function startRun(m) { adaptHold = 2;
     audio.init();
     gameMode = m || gameMode;
     resetRun();
@@ -440,7 +441,7 @@
       var b = document.createElement('button');
       b.className = 'paint'; b.style.background = c; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', 'Colour ' + (i + 1));
       b.setAttribute('aria-checked', i === save.paint ? 'true' : 'false');
-      b.addEventListener('click', function () {
+      tap(b, function () {
         save.paint = i; persist(); world.setPaint(c);
         Array.prototype.forEach.call(wrap.children, function (x, j) { x.setAttribute('aria-checked', j === i ? 'true' : 'false'); });
       });
@@ -456,17 +457,27 @@
     var sw = Math.max(screen.width, screen.height), sh = Math.min(screen.width, screen.height);
     if (window.innerWidth * window.innerHeight < 0.6 * sw * sh) { try { window.parent.postMessage({ bn: 1, type: 'fullscreen', payload: null }, '*'); } catch (_) {} }
   }
-  $('mAttack').addEventListener('click', function () { try { wantBig(); startRun('attack'); } catch (e) { reportErr(e); } });
-  $('mFree').addEventListener('click', function () { try { wantBig(); startRun('free'); } catch (e) { reportErr(e); } });
-  $('helpBtn').addEventListener('click', function () { showHelp(true); });
-  $('helpClose').addEventListener('click', function () { showHelp(false); });
-  $('pauseBtn').addEventListener('click', function () { audio.init(); pause(true); });
-  $('resetBtn').addEventListener('click', function () { if (mode === 'play' || mode === 'countdown') respawn(); });
-  $('pResume').addEventListener('click', function () { pause(false); });
-  $('pRestart').addEventListener('click', function () { $('pauseOv').hidden = true; startRun(gameMode); });
-  $('pMenu').addEventListener('click', toMenu);
-  $('eRetry').addEventListener('click', function () { startRun(gameMode); });
-  $('eMenu').addEventListener('click', toMenu);
+  // buttons react on finger lift as well as click, because some phones drop the click inside the game frame
+  function tap(el, fn) {
+    var lastTouch = 0;
+    function run(e) { try { fn(e); } catch (er) { reportErr(er); } }
+    el.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') return; lastTouch = Date.now(); run(e); });
+    el.addEventListener('click', function (e) { if (Date.now() - lastTouch < 600) return; run(e); });
+  }
+  tap($('mAttack'), function () { wantBig(); startRun('attack'); });
+  tap($('mFree'), function () { wantBig(); startRun('free'); });
+  tap($('helpBtn'), function () { showHelp(true); });
+  tap($('helpClose'), function () { showHelp(false); });
+  tap($('pauseBtn'), function () { audio.init(); pause(true); });
+  tap($('resetBtn'), function () { if (mode === 'play' || mode === 'countdown') respawn(); });
+  tap($('pResume'), function () { pause(false); });
+  tap($('pRestart'), function () { $('pauseOv').hidden = true; startRun(gameMode); });
+  tap($('pMenu'), function () { toMenu(); });
+  tap($('eRetry'), function () { startRun(gameMode); });
+  tap($('eMenu'), function () { toMenu(); });
+  tap($('gUp'), function () { shiftGear(1); });
+  tap($('gDn'), function () { shiftGear(-1); });
+  tap($('gMode'), function () { if (mode !== 'play') return; sim.car.auto = !sim.car.auto; save.manual = !sim.car.auto; $('manualTog').checked = save.manual; persist(); banner(sim.car.auto ? 'Automatic gears' : 'Manual gears'); });
   $('manualTog').addEventListener('change', function (e) { save.manual = e.target.checked; persist(); });
 
   BN.onPause(function (p) { if (p && (mode === 'play' || mode === 'countdown')) pause(true); });
@@ -540,12 +551,13 @@
   }
   var skipRender = false;
   // drop the render resolution on slow phones so the game keeps moving
-  var slowT = 0, fastT = 0;
+  var slowT = 0, fastT = 0, adaptHold = 4;
   function adapt(rawDt) {
-    if (CAPTURE || !(rawDt > 0) || rawDt > 0.5 || document.hidden) return;
+    if (adaptHold > 0) { adaptHold -= Math.min(rawDt, 0.1); return; }
+    if (CAPTURE || mode !== 'play' || !(rawDt > 0) || rawDt > 0.5 || document.hidden) return;
     if (rawDt > 1 / 40) { slowT += rawDt; fastT = 0; } else { fastT += rawDt; slowT = Math.max(0, slowT - rawDt * 0.5); }
     var next = curDpr;
-    if (slowT > 1.2 && curDpr > 0.75) { next = Math.max(0.75, curDpr - 0.15); slowT = 0; }
+    if (slowT > 2 && curDpr > 1) { next = Math.max(1, curDpr - 0.25); slowT = 0; }
     else if (fastT > 6 && curDpr < maxDpr) { next = Math.min(maxDpr, curDpr + 0.1); fastT = 0; }
     if (next !== curDpr) { curDpr = next; renderer.setPixelRatio(curDpr); resize(); }
   }

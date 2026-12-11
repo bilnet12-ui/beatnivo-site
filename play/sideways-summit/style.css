@@ -146,5 +146,9 @@ h1{font-size:22px;margin:0 0 8px}
 @media (orientation:landscape) and (max-height:500px){body.touch .hud{padding-left:64px}}
 @media (orientation:landscape){body.edge .tc{padding:0 52px 22px 52px}body.edge .hud{padding-left:64px;padding-right:52px}body.touch.edge .gauges{bottom:18px}}
 @media (orientation:portrait){body.edge .tc{padding-bottom:30px}body.edge .hud{padding-top:50px;padding-left:60px}body.touch.edge .gauges{top:104px}}
+.tc button.gb{width:46px;height:34px;border-radius:12px;font-size:14px;background:#160f24c0}
+.tc button.gm{font-size:9px;letter-spacing:.5px}.tc button.gm.man{color:#ff3fd2;border-color:#ff3fd299}
+.tcr .col.gears{gap:6px}
+@media (max-height:360px){.tc button.gb{width:40px;height:28px;font-size:12px}.tc button.gm{font-size:8px}.tcr .col.gears{gap:4px}}
 .errbox{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(92%,520px);z-index:50;background:#2a0b14e6;border:2px solid #ff4a5a;border-radius:10px;padding:6px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#ffd7dc;white-space:pre-wrap;word-break:break-word;max-height:30%;overflow:auto;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.pop,.count,.mult.bump{animation-duration:.01s}}

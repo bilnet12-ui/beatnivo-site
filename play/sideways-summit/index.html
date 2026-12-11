@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css?v=5"></head><body>
+<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css?v=6"></head><body>
 <canvas id="cv" aria-label="Your car on a mountain pass at dusk"></canvas>
 
 <header class="hud" id="hud" hidden>
@@ -29,6 +29,11 @@
 <div class="tc" id="tc" hidden>
   <div class="pad" id="pad" aria-label="Steering: slide left and right"><span class="knob" id="knob"></span><span class="lab">Steer</span></div>
   <div class="tcr">
+    <div class="col gears" aria-label="Gears">
+      <button id="gUp" class="gb" aria-label="Shift up">&#9650;</button>
+      <button id="gMode" class="gb gm" aria-label="Automatic or manual gears">AUTO</button>
+      <button id="gDn" class="gb" aria-label="Shift down">&#9660;</button>
+    </div>
     <button data-k="hand" class="hand" aria-label="Handbrake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10"/><circle cx="12" cy="17" r="4"/></svg><span>E-brake</span></button>
     <div class="col">
       <button data-k="gas" class="gas" aria-label="Throttle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l12 8-12 8z"/></svg><span>Gas</span></button>
@@ -115,7 +120,7 @@
     if (shown++ > 2) return;
     var b = document.getElementById('errbox');
     if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.className = 'errbox'; b.title = 'Tap to hide'; b.addEventListener('click', function () { b.remove(); }); (document.body || document.documentElement).appendChild(b); }
-    b.textContent += (b.textContent ? '\n' : '') + 'Error (v5): ' + msg;
+    b.textContent += (b.textContent ? '\n' : '') + 'Error (v6): ' + msg;
     try { window.BN && BN.error && BN.error(msg); } catch (_) {}
   }
   window.addEventListener('error', function (e) { show((e.message || 'unknown') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
@@ -125,11 +130,11 @@
 </script>
 <script src="../_sdk/bn-sdk.js"></script>
 <script src="three.min.js"></script>
-<script src="js/track.js?v=5"></script>
-<script src="js/car.js?v=5"></script>
-<script src="js/sim.js?v=5"></script>
-<script src="js/world.js?v=5"></script>
-<script src="js/fx.js?v=5"></script>
-<script src="js/audio.js?v=5"></script>
-<script src="js/main.js?v=5"></script>
-<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js?v=5"></script></body></html>
+<script src="js/track.js?v=6"></script>
+<script src="js/car.js?v=6"></script>
+<script src="js/sim.js?v=6"></script>
+<script src="js/world.js?v=6"></script>
+<script src="js/fx.js?v=6"></script>
+<script src="js/audio.js?v=6"></script>
+<script src="js/main.js?v=6"></script>
+<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js?v=6"></script></body></html>
