@@ -1,0 +1,106 @@
+# Beatnivo Games
+
+> Beatnivo (beatnivo.com) is a free collection of HTML5 browser games. Every game runs instantly in the browser on desktop, tablet or phone, with no download, no install and no account. The site has 50 games across action, racing, sports, puzzle and strategy, board and play-money casino, many of them playable by two players on one device or online with a room code. It also offers DJ Mixa, a browser music studio, and a developer portal for publishing HTML5 games on Beatnivo.
+
+Key facts:
+
+- All games are free to play. There is no sign-up; progress and favourites are saved locally in the browser.
+- Each game has an info page at `https://beatnivo.com/game/<id>/` (description, controls, players) and a full-screen player at `https://beatnivo.com/play/<id>/`.
+- "Beatnivo Originals" are games made for Beatnivo itself (28 of them). Many include a short interactive tutorial that teaches the controls by playing.
+- Casino games such as Cashout Crew use play money only. No real money can be bet or won.
+- The site uses cookie-free statistics. The site language is English.
+- The full machine-readable catalog is at https://beatnivo.com/data/catalog.json and all pages are listed in https://beatnivo.com/sitemap.xml.
+
+## Main pages
+
+- [Home](https://beatnivo.com/): Featured, new and popular games.
+- [All games](https://beatnivo.com/category/all/): The complete catalog.
+- [About](https://beatnivo.com/about/): What Beatnivo is and how it works.
+- [DJ Mixa studio](https://beatnivo.com/studio/): Make beats and songs in the browser: drums, piano roll, sampler, mixer and guided lessons.
+- [Licenses and credits](https://beatnivo.com/licenses/): Licenses and credits for every game and asset.
+- [Privacy](https://beatnivo.com/privacy/): Privacy policy.
+- [Terms](https://beatnivo.com/terms/): Terms of use.
+
+## Categories
+
+- [2 Player](https://beatnivo.com/category/multiplayer/)
+- [2 Player Co-op](https://beatnivo.com/category/co-op/)
+- [Battle mode](https://beatnivo.com/category/versus/)
+- [Beatnivo Originals](https://beatnivo.com/category/originals/)
+- [Action](https://beatnivo.com/category/action/)
+- [Racing](https://beatnivo.com/category/racing/)
+- [Sports](https://beatnivo.com/category/sports/)
+- [Puzzle & Strategy](https://beatnivo.com/category/puzzle/)
+- [Board](https://beatnivo.com/category/board/)
+- [Casino](https://beatnivo.com/category/casino/)
+
+## Beatnivo Originals
+
+- [Ember & Ripple](https://beatnivo.com/game/ember-and-ripple/): A two-player co-op puzzle platformer. Ember walks through lava, Ripple through water. Solve 20 chambers together on one keyboard. (local 2 players, co-op, desktop/keyboard)
+- [Boxline](https://beatnivo.com/game/boxline/): Draw lines between dots and close boxes to claim them. Dots and boxes against the computer, on one screen or online. (online multiplayer, local 1-2 players, works on mobile)
+- [Cashout Crew](https://beatnivo.com/game/cashout-crew/): Play-money casino run: hit each day's goal, cash out, earn tickets for upgrades and survive harder days. Slots, roulette, blackjack, poker. (online multiplayer, local 1-8 players, works on mobile)
+- [Endzone Dynasty](https://beatnivo.com/game/endzone-dynasty/): Retro pixel football: call the play, drag back to throw, juke past tacklers and build a team that wins the Golden Helmet. (works on mobile)
+- [Flipside](https://beatnivo.com/game/flipside/): Trap and flip your opponent's discs on an 8x8 board. Play the computer, a friend on the same screen or online with a room code. (online multiplayer, local 1-2 players, works on mobile)
+- [Flopkick](https://beatnivo.com/game/flopkick/): Chaotic one-button physics football for two players. Wobbly heroes flip, faceplant and kick their way to the silliest goals ever. (local 1-2 players, works on mobile)
+- [Fourfall](https://beatnivo.com/game/fourfall/): Drop discs into the grid and line up four in a row before your opponent does. Play the computer, a friend on the same screen or online. (online multiplayer, local 1-2 players, works on mobile)
+- [Hopjump](https://beatnivo.com/game/hopjump/): Checkers with compulsory captures, multi-jumps and kings. Play the computer, a friend on the same screen or online. (online multiplayer, local 1-2 players, works on mobile)
+- [Kingside Chess](https://beatnivo.com/game/kingside-chess/): Classic chess against the computer, with a friend on the same screen or online with a room code. Three difficulty levels, full rules, no account needed. (online multiplayer, local 1-2 players, works on mobile)
+- [Liar's Ledge](https://beatnivo.com/game/liars-ledge/): A platformer where every level lies. Floors drop, spikes pop up, ceilings fall and the door runs away. Die, learn the trick and escape all 15 levels. (works on mobile)
+- [Pebble Pits](https://beatnivo.com/game/pebble-pits/): Sow pebbles around the board, land in your store for an extra turn and capture from across. A sowing game for two. (online multiplayer, local 1-2 players, works on mobile)
+- [Torque Ridge](https://beatnivo.com/game/torque-ridge/): Ride a trial bike over 15 physics tracks. Balance on climbs, launch off ramps, land backflips and chase three stars on every track. (works on mobile)
+- [Trio](https://beatnivo.com/game/trio/): Three in a row on a 3x3 grid. Beat the computer, play a friend on the same screen or challenge someone online. (online multiplayer, local 1-2 players, works on mobile)
+- [Blaster Foundry Tycoon](https://beatnivo.com/game/blaster-foundry/): Run your own toy blaster factory. Buy presses, conveyors and upgraders, ship blasters for cash, build a second floor and rebirth for bigger profits. (works on mobile)
+- [Breakline Pool](https://beatnivo.com/game/breakline-pool/): Eight-ball in a cosy 3D billiard room against the computer or a friend. Pull back the cue, read the aim guide and add spin. (local 1-2 players, works on mobile)
+- [Chalkline Clash](https://beatnivo.com/game/chalkline-clash/): Stick-figure brawler for one or two players. Break open prize boxes for random weapons and knock your rival out or off the arena. (local 1-2 players, works on mobile)
+- [Chaos Cooking](https://beatnivo.com/game/chaos-cooking/): Co-op kitchen chaos for 1 to 4 cooks on one keyboard. Chop, cook and serve before the orders run out. (local 1-4 players, co-op, desktop/keyboard)
+- [Chronos Shift](https://beatnivo.com/game/chronos-shift/): A pixel platformer where every jump switches between past and present. Collect time shards and reach the gate. (works on mobile)
+- [Cloudstep Obby](https://beatnivo.com/game/cloudstep-obby/): Jump, dodge and climb through 32 stages of 3D sky parkour with a blocky hero. Beat lava, spinners and moving platforms and unlock outfits. (works on mobile)
+- [Echo Dash](https://beatnivo.com/game/echo-dash/): Explore dark sectors with sonar, recover signal beacons and reach the exit without waking the sentinels. (works on mobile)
+- [Harbor Dash](https://beatnivo.com/game/harbor-dash/): Steer a cargo boat around island harbors, pick up floating parcels and deliver them to the right dock before time runs out. (works on mobile)
+- [Lexilock](https://beatnivo.com/game/lexilock/): Crack the secret English word in six tries. Locked letters sit in the right slot, loose letters belong somewhere else. Daily vault, free play and Rush. (works on mobile)
+- [Lumen Line](https://beatnivo.com/game/lumen-line/): Drop a glowing hook into a deep ocean trench. The deeper you fish, the rarer the catch. Sell your haul, upgrade your gear and dive again. (works on mobile)
+- [Orbit Defender](https://beatnivo.com/game/orbit-defender/): Circle your planet, blast incoming asteroids and raise the shield to survive eight waves. (works on mobile)
+- [Patchworks Arena](https://beatnivo.com/game/patchworks-arena/): Draw a loop out of your land to claim new ground. Cut rivals off before they cut you off and take the whole map. (works on mobile)
+- [Spiral Drop](https://beatnivo.com/game/spiral-drop/): Rotate a tower of platforms and guide a bouncing ball through the gaps. Chain drops to smash a floor across 12 levels. (works on mobile)
+- [Twin Scoop Tycoon](https://beatnivo.com/game/twin-scoop/): Build an ice cream factory alone or with a friend in split screen. Buy churns and scoopers, serve treats for tips, catch fruit and rebirth. (local 1-2 players, co-op, works on mobile)
+- [Worm Rally](https://beatnivo.com/game/worm-rally/): Steer your worm, collect pellets and outgrow computer-controlled rivals in Classic or a three-minute Time trial. (works on mobile)
+
+## More games
+
+- [2048](https://beatnivo.com/game/2048/): Slide numbered tiles, merge matching pairs and try to build the 2048 tile. (works on mobile)
+- [Apex Circuit](https://beatnivo.com/game/apex-circuit/): Top-down racing against three rival drivers on two hand-built circuits. (works on mobile)
+- [Blip & Blop](https://beatnivo.com/game/blip-and-blop/): Pixel-art platformer for one or two players: run, jump, dash and stomp through four biomes and a boss. (local 1-2 players, co-op, desktop/keyboard)
+- [Business Tycoon](https://beatnivo.com/game/business-tycoon/): Grow a startup from a small studio to a large company: build offices, hire staff and win projects. (desktop/keyboard)
+- [Cimulity](https://beatnivo.com/game/cimulity/): Build a city on an isometric map: lay roads, zone neighbourhoods and keep power, water and services running. (desktop/keyboard)
+- [Flowline](https://beatnivo.com/game/flowline/): Rotate pipe tiles until water reaches every square. 40 levels from 4×4 to 9×9. (works on mobile)
+- [Harbor Tycoon](https://beatnivo.com/game/harbor-tycoon/): Build a shipping empire from one fishing trawler. Buy boats, open routes, upgrade the docks. (works on mobile)
+- [Header Duel](https://beatnivo.com/game/header-duel/): One-on-one football with big heads: jump, kick and outscore the computer in a 60-second match. (works on mobile)
+- [Hex Puzzle](https://beatnivo.com/game/hex-puzzle/): Drag hexagon shapes onto the board and fill complete lines to clear them before the 60 seconds run out. (works on mobile)
+- [Lantern Hop](https://beatnivo.com/game/lantern-hop/): A night-time platformer in five levels. Collect embers, avoid thorns and reach the lantern. (works on mobile)
+- [Ludo](https://beatnivo.com/game/ludo/): The classic board game against three computer players: roll the die and race your four tokens home. (works on mobile)
+- [Meteor Guard](https://beatnivo.com/game/meteor-guard/): Hold off a meteor storm from a small mining moon. Crack big rocks, grab power-ups and keep your hit streak going. (works on mobile)
+- [Orbit](https://beatnivo.com/game/orbit/): Roll a marble across floating blocks where gravity follows the surface, collect keys and reach the portal. (works on mobile)
+- [Outpost Command](https://beatnivo.com/game/outpost-command/): Quick strategy battles. Take villages, train troops and capture every base on the map before the rival commanders do. (works on mobile)
+- [Path Protocol](https://beatnivo.com/game/path-protocol/): Guide a token through 100 hazard chambers, avoid obstacles, collect coins and reach the target with the cleanest path. (desktop/keyboard)
+- [Pitch Clash](https://beatnivo.com/game/pitch-clash/): One-on-one football in a packed stadium. Wind up hard shots, beat the keeper and play the CPU or a friend. (local 1-2 players, works on mobile)
+- [Rooftop Run](https://beatnivo.com/game/rooftop-run/): Endless parkour across city rooftops. Jump the gaps, vault crates, slide under pipes. (works on mobile)
+- [Stack Tower](https://beatnivo.com/game/stack-tower/): Drop sliding blocks on top of each other and build a neon tower. Miss the edge and the block gets smaller. (works on mobile)
+- [Super Hero Tag](https://beatnivo.com/game/super-hero-tag/): Local tag for 2 to 4 players on one keyboard. Run, jump and pass the tag before the clock runs out. (local 2-4 players, desktop/keyboard)
+- [Tank Duel](https://beatnivo.com/game/tank-duel/): Two tanks, bouncing shells and crates full of trouble. Play a friend on one keyboard or tablet, or take on the CPU. (local 1-2 players, works on mobile)
+- [Unb1ok](https://beatnivo.com/game/unb1ok/): 3D sliding block puzzle: move the blocks on a 6×6 board and slide the red block out through the exit. (works on mobile)
+- [WebSoccer](https://beatnivo.com/game/websoccer/): Top-down arcade football in a 16-bit style against the computer or a friend on the same keyboard. (local 1-2 players, works on mobile)
+
+## For game developers
+
+- [Developer portal](https://beatnivo.com/developers/): Publish your HTML5 game on Beatnivo: overview and how it works.
+- [Quickstart](https://beatnivo.com/developers/quickstart/): Add the Beatnivo SDK: loading, rounds, levels, saves, scores, mute, pause and ad breaks, with code examples.
+- [SDK reference](https://beatnivo.com/developers/sdk/): Reference for the Beatnivo Games SDK v2 and its message protocol.
+- [Requirements](https://beatnivo.com/developers/requirements/): Technical requirements: packaging, sandbox, loading, screen, input, sound, saves, performance, content and rights.
+- [Test bench](https://beatnivo.com/developers/test-bench/): Run your game in the Beatnivo sandbox and inspect every SDK message.
+- [Submit a game](https://beatnivo.com/developers/submit/): What to send, how review works, and a manifest builder for beatnivo.json.
+- [Developer FAQ](https://beatnivo.com/developers/faq/): Cost, revenue, rights, engines, saves, multiplayer, size, review and updates.
+
+## Optional
+
+- [Game catalog (JSON)](https://beatnivo.com/data/catalog.json): Every game with id, title, description, categories, tags, mobile support and multiplayer modes.
+- [Sitemap](https://beatnivo.com/sitemap.xml): All public URLs.
