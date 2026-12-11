@@ -12,7 +12,7 @@
   var DT = 1 / 60;
   var ATTACK_TIME = +(params.get('time') || 120);
   var MEDALS = [['bronze', 15000], ['silver', 35000], ['gold', 60000]];
-  var PAINTS = ['#ff5a36', '#2ff3ff', '#ffd25a', '#f4f0ea', '#8a5bff', '#1d1d24'];
+  var PAINTS = ['#ffb400', '#ff5a36', '#2ff3ff', '#f4f0ea', '#8a5bff', '#1d1d24'];
   var SAVE_KEY = 'ss1';
 
   var save = { best: { attack: 0, free: 0 }, medal: 0, paint: 0, manual: false };

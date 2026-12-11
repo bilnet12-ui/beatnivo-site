@@ -380,65 +380,148 @@
   function buildCar(paint) {
     var car = new THREE.Group();
     var body = new THREE.Group(); car.add(body);
-    var paintMat = new THREE.MeshStandardMaterial({ color: paint, metalness: 0.55, roughness: 0.32 });
-    var dark = new THREE.MeshStandardMaterial({ color: '#15161c', metalness: 0.3, roughness: 0.6 });
-    var glass = new THREE.MeshStandardMaterial({ color: '#3a4a6e', metalness: 0.6, roughness: 0.15, emissive: new THREE.Color('#1a1030'), emissiveIntensity: 0.6 });
-    // lower body with a sloped hood and a short tail
-    var lower = new THREE.BoxGeometry(1.86, 0.46, 4.3, 2, 1, 4);
-    var lp = lower.attributes.position;
-    for (var k = 0; k < lp.count; k++) {
-      var z = lp.getZ(k), y = lp.getY(k);
-      if (y > 0 && z > 0.6) lp.setY(k, y - (z - 0.6) * 0.09);   // hood slopes down to the nose
-      if (y > 0 && z < -1.6) lp.setY(k, y + 0.04);              // little ducktail
-      if (y < 0 && Math.abs(z) > 2) lp.setY(k, y + 0.06);
+    var paintMat = new THREE.MeshStandardMaterial({ color: paint, metalness: 0.45, roughness: 0.3, flatShading: true });
+    var dark = new THREE.MeshStandardMaterial({ color: '#141419', metalness: 0.3, roughness: 0.55, flatShading: true });
+    var glass = new THREE.MeshStandardMaterial({ color: '#7fb4c4', metalness: 0.5, roughness: 0.12, emissive: new THREE.Color('#13202c'), emissiveIntensity: 0.8, flatShading: true });
+
+    /* Loft a closed shape through cross-sections along z. Each section is a list of
+       [x, y] points on the left half (x >= 0) from the bottom centre round to the top centre. */
+    function loft(stations, mat, capFront, capBack) {
+      var pos = [], idx = [], n = stations[0].pts.length, full = n * 2 - 2;
+      stations.forEach(function (st) {
+        var ring = st.pts.slice();
+        for (var k = n - 2; k >= 1; k--) ring.push([-st.pts[k][0], st.pts[k][1]]);
+        ring.forEach(function (p) { pos.push(p[0], p[1], st.z); });
+      });
+      for (var s = 0; s < stations.length - 1; s++) for (var k = 0; k < full; k++) {
+        var a = s * full + k, b = s * full + (k + 1) % full, c = a + full, d = b + full;
+        idx.push(a, b, c, b, d, c);
+      }
+      function cap(s, flip) {
+        var base = s * full, ci = pos.length / 3, cx = 0, cy = 0;
+        for (var k = 0; k < full; k++) { cx += pos[(base + k) * 3]; cy += pos[(base + k) * 3 + 1]; }
+        pos.push(cx / full, cy / full, stations[s].z);
+        for (k = 0; k < full; k++) { var a = base + k, b = base + (k + 1) % full; if (flip) idx.push(ci, a, b); else idx.push(ci, b, a); }
+      }
+      if (capFront) cap(stations.length - 1, false);
+      if (capBack) cap(0, true);
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g = g.toNonIndexed(); g.computeVertexNormals();
+      // make sure faces point outwards (flip if the first normal points into the body)
+      var m = new THREE.Mesh(g, mat);
+      return m;
     }
-    lower.computeVertexNormals();
-    var lowerM = new THREE.Mesh(lower, paintMat); lowerM.position.y = 0.52; body.add(lowerM);
-    // cabin: glasshouse tapered to a fastback, painted roof on top
-    var cab = new THREE.BoxGeometry(1.5, 0.44, 2.2, 1, 1, 1);
-    var cp = cab.attributes.position;
-    for (k = 0; k < cp.count; k++) { if (cp.getY(k) > 0) { cp.setX(k, cp.getX(k) * 0.84); cp.setZ(k, cp.getZ(k) > 0 ? 0.35 : -0.75); } }
-    cab.computeVertexNormals();
-    var cabM = new THREE.Mesh(cab, glass); cabM.position.set(0, 0.97, -0.2); body.add(cabM);
-    var roof = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.05, 1.12), paintMat); roof.position.set(0, 1.205, -0.4); body.add(roof);
-    // spoiler
-    var wing = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.05, 0.36), dark); wing.position.set(0, 1.05, -1.98); body.add(wing);
-    [-0.6, 0.6].forEach(function (x) { var st = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.12), dark); st.position.set(x, 0.9, -1.95); body.add(st); });
-    // side skirts, splitter, rear diffuser
-    var skirt = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.12, 2.9), dark); skirt.position.y = 0.3; body.add(skirt);
-    var lip = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.06, 0.3), dark); lip.position.set(0, 0.3, 2.08); body.add(lip);
-    var rbump = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, 0.16), dark); rbump.position.set(0, 0.38, -2.16); body.add(rbump);
-    // twin racing stripes over hood, roof and boot
-    var stripeMat = new THREE.MeshStandardMaterial({ color: '#f4f0ea', roughness: 0.4 });
-    [-0.2, 0.2].forEach(function (x) {
-      var h = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 1.6), stripeMat); h.position.set(x, 0.69, 1.3); h.rotation.x = 0.09; body.add(h);
-      var r = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 1.1), stripeMat); r.position.set(x, 1.235, -0.4); body.add(r);
-      var t = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.8), stripeMat); t.position.set(x, 0.8, -1.7); body.add(t);
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    // wheel arches: the body's lower edge lifts in a half circle over each wheel
+    function sill(z) {
+      var y = 0.24;
+      [1.18, -1.42].forEach(function (wz) { var d = Math.abs(z - wz); if (d < 0.5) y = Math.max(y, 0.33 + Math.sqrt(0.25 - d * d) * 0.82); });
+      return y;
+    }
+    // body profile (z from tail to nose): half width, shoulder height, deck height
+    var prof = [
+      [-2.22, 0.86, 0.62, 0.74], [-2.1, 0.92, 0.66, 0.84], [-1.8, 0.96, 0.68, 0.88], [-1.42, 0.98, 0.7, 0.9],
+      [-1.1, 0.97, 0.7, 0.9], [-0.8, 0.93, 0.68, 0.88], [-0.4, 0.9, 0.64, 0.8], [0.0, 0.9, 0.62, 0.74],
+      [0.4, 0.92, 0.62, 0.7], [0.8, 0.94, 0.62, 0.66], [1.18, 0.95, 0.6, 0.62], [1.55, 0.93, 0.55, 0.55],
+      [1.85, 0.88, 0.47, 0.47], [2.08, 0.8, 0.38, 0.38], [2.22, 0.7, 0.3, 0.31]
+    ];
+    var st = [];
+    for (var i = 0; i < prof.length - 1; i++) {
+      var A = prof[i], B = prof[i + 1], steps = (Math.abs(A[0]) < 1.7 && A[0] > -1.95) ? 4 : 1;
+      for (var s = 0; s < steps; s++) {
+        var t = s / steps, z = lerp(A[0], B[0], t), w = lerp(A[1], B[1], t), sh = lerp(A[2], B[2], t), dk = lerp(A[3], B[3], t);
+        var yb = sill(z);
+        st.push({ z: z, pts: [[0, 0.2], [w * 0.9, 0.2], [w * 0.97, yb], [w, Math.max(yb + 0.02, sh - 0.12)], [w * 0.97, sh], [w * 0.8, dk], [0, dk + 0.02]] });
+      }
+    }
+    var last = prof[prof.length - 1];
+    st.push({ z: last[0], pts: [[0, 0.2], [last[1] * 0.9, 0.2], [last[1] * 0.97, 0.24], [last[1], last[2] - 0.04], [last[1] * 0.97, last[2]], [last[1] * 0.8, last[3]], [0, last[3] + 0.02]] });
+    body.add(loft(st, paintMat, true, true));
+
+    // dark lower body inside the arches (so the wheel wells read as openings)
+    var tub = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 3.3), dark); tub.position.set(0, 0.36, -0.2); body.add(tub);
+
+    // glasshouse: steep raked windscreen, low roof, long buttresses to the engine cover
+    var cab = [
+      [0.62, 0.7, 0.68], [0.3, 0.74, 0.86], [-0.05, 0.72, 1.06], [-0.35, 0.66, 1.13], [-0.6, 0.62, 1.12], [-0.85, 0.66, 1.02], [-1.2, 0.74, 0.92], [-1.5, 0.78, 0.88]
+    ].map(function (c, k, arr) {
+      var base = c[0] > 0 ? 0.62 + (0.62 - c[0]) * 0.1 : 0.66;
+      var bw = c[1], tw = Math.min(c[1] - 0.12, 0.58);
+      return { z: c[0], pts: [[0, base - 0.02], [bw, base], [bw * 0.97, base + 0.04], [tw, c[2] - 0.03], [tw * 0.85, c[2]], [0, c[2] + 0.01]] };
     });
-    // lights
+    cab.reverse();
+    body.add(loft(cab, glass, true, true));
+    // painted roof panel and buttresses over the glass
+    var roofSt = [[0.05, 1.07], [-0.3, 1.145], [-0.62, 1.135], [-0.9, 1.04]].map(function (r) { return { z: r[0], pts: [[0, r[1]], [0.5, r[1] - 0.04], [0.52, r[1] - 0.02], [0, r[1] + 0.02]] }; }).reverse();
+    body.add(loft(roofSt, paintMat, true, true));
+    [-1, 1].forEach(function (sd) {
+      var bt = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.9), paintMat);
+      bt.position.set(sd * 0.68, 0.93, -1.15); bt.rotation.x = -0.18; body.add(bt);
+      // side air intake behind the door
+      var intake = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.55), dark);
+      intake.position.set(sd * 0.955, 0.56, -0.78); intake.rotation.y = sd * 0.12; body.add(intake);
+      // door shut line
+      var line = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 0.02), dark); line.position.set(sd * 0.92, 0.5, -0.32); body.add(line);
+      // mirror on a stalk
+      var mir = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.1), dark); mir.position.set(sd * 0.92, 0.86, 0.4); body.add(mir);
+      // side skirt
+      var sk = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 1.6), dark); sk.position.set(sd * 0.93, 0.26, -0.12); body.add(sk);
+    });
+    // engine cover louvres
+    for (var l = 0; l < 5; l++) {
+      var lv = new THREE.Mesh(new THREE.BoxGeometry(0.9 - l * 0.04, 0.025, 0.05), dark);
+      lv.position.set(0, 0.915 - l * 0.004, -1.25 - l * 0.13); body.add(lv);
+    }
+    // short ducktail spoiler
+    var duck = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.22), paintMat); duck.position.set(0, 0.88, -2.08); duck.rotation.x = -0.25; body.add(duck);
+    // front intakes and rear diffuser
+    [-0.55, 0.55].forEach(function (x) { var fi = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.06), dark); fi.position.set(x, 0.3, 2.18); body.add(fi); });
+    var diff = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 0.12), dark); diff.position.set(0, 0.3, -2.2); body.add(diff);
+
+    // lights: swept headlights on the nose, wide tail lights
     var headMat = new THREE.MeshBasicMaterial({ color: '#fff6dc' });
     var tailMat = new THREE.MeshBasicMaterial({ color: '#ff2a3a' });
-    [-0.62, 0.62].forEach(function (x) {
-      var h = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.09, 0.05), headMat); h.position.set(x, 0.58, 2.16); body.add(h);
-      var t = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.11, 0.05), tailMat); t.position.set(x, 0.66, -2.16); body.add(t);
+    [-1, 1].forEach(function (sd) {
+      var hg = new THREE.BufferGeometry();
+      hg.setAttribute('position', new THREE.Float32BufferAttribute([
+        sd * 0.42, 0.535, 1.86, sd * 0.78, 0.52, 1.72, sd * 0.72, 0.44, 2.02,
+        sd * 0.42, 0.535, 1.86, sd * 0.72, 0.44, 2.02, sd * 0.4, 0.46, 2.05], 3));
+      var hm = new THREE.Mesh(hg, headMat); hm.material.side = THREE.DoubleSide; body.add(hm);
+      var t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.05), tailMat); t.position.set(sd * 0.55, 0.64, -2.235); body.add(t);
+      var tb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.05), dark); tb.position.set(sd * 0.55, 0.55, -2.23); body.add(tb);
     });
-    var exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.25, 8), new THREE.MeshStandardMaterial({ color: '#888', metalness: 1, roughness: 0.3 }));
-    exhaust.rotation.x = Math.PI / 2; exhaust.position.set(0.55, 0.3, -2.2); body.add(exhaust);
+    var exhaustMat = new THREE.MeshStandardMaterial({ color: '#9a9aa2', metalness: 1, roughness: 0.3 });
+    [-0.09, 0.09].forEach(function (x) {
+      var ex = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 10), exhaustMat);
+      ex.rotation.x = Math.PI / 2; ex.position.set(x, 0.34, -2.25); body.add(ex);
+    });
 
-    // wheels with glowing brake discs
-    var wheelGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.26, 14); wheelGeo.rotateZ(Math.PI / 2);
-    var rimGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.27, 6); rimGeo.rotateZ(Math.PI / 2);
-    var discGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.04, 12); discGeo.rotateZ(Math.PI / 2);
-    var tyreMat = new THREE.MeshStandardMaterial({ color: '#111114', roughness: 0.95 });
-    var rimMat = new THREE.MeshStandardMaterial({ color: '#c9ccd6', metalness: 0.8, roughness: 0.3 });
+    // wheels: tyre, five-spoke rim, glowing brake disc + caliper
+    var wheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.27, 18); wheelGeo.rotateZ(Math.PI / 2);
+    var rimGeo = new THREE.CylinderGeometry(0.23, 0.23, 0.04, 18); rimGeo.rotateZ(Math.PI / 2);
+    var spokeGeo = new THREE.BoxGeometry(0.03, 0.4, 0.07);
+    var hubGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8); hubGeo.rotateZ(Math.PI / 2);
+    var discGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.03, 16); discGeo.rotateZ(Math.PI / 2);
+    var tyreMat = new THREE.MeshStandardMaterial({ color: '#121216', roughness: 0.95 });
+    var rimMat = new THREE.MeshStandardMaterial({ color: '#d7dae2', metalness: 0.85, roughness: 0.25 });
+    var rimDark = new THREE.MeshStandardMaterial({ color: '#2a2b31', metalness: 0.6, roughness: 0.4 });
     var discMat = new THREE.MeshStandardMaterial({ color: '#555', emissive: new THREE.Color('#ff4a10'), emissiveIntensity: 0, metalness: 0.6, roughness: 0.5 });
+    var calMat = new THREE.MeshStandardMaterial({ color: '#d8202c', roughness: 0.5 });
     var wheels = [];
     [[1.18, 0.84], [1.18, -0.84], [-1.42, 0.84], [-1.42, -0.84]].forEach(function (w, i) {
-      var pivot = new THREE.Group(); pivot.position.set(w[1], 0.33, w[0]);
+      var sd = Math.sign(w[1]);
+      var pivot = new THREE.Group(); pivot.position.set(w[1], 0.34, w[0]);
       var spin = new THREE.Group(); pivot.add(spin);
       spin.add(new THREE.Mesh(wheelGeo, tyreMat));
-      var rim = new THREE.Mesh(rimGeo, rimMat); spin.add(rim);
-      var disc = new THREE.Mesh(discGeo, discMat); disc.position.x = -Math.sign(w[1]) * 0.12; pivot.add(disc);
+      var face = new THREE.Group(); face.position.x = sd * 0.125; spin.add(face);
+      face.add(new THREE.Mesh(rimGeo, rimDark));
+      for (var k = 0; k < 5; k++) { var sp = new THREE.Mesh(spokeGeo, rimMat); sp.rotation.x = k / 5 * Math.PI * 2; sp.position.x = sd * 0.015; face.add(sp); }
+      var hub = new THREE.Mesh(hubGeo, rimMat); hub.position.x = sd * 0.02; face.add(hub);
+      var lip = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.018, 6, 24), rimMat); lip.rotation.y = Math.PI / 2; lip.position.x = sd * 0.01; face.add(lip);
+      var disc = new THREE.Mesh(discGeo, discMat); disc.position.x = sd * 0.08; pivot.add(disc);
+      var cal = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.09), calMat); cal.position.set(sd * 0.08, 0.13, w[0] > 0 ? -0.08 : 0.08); pivot.add(cal);
       car.add(pivot);
       wheels.push({ pivot: pivot, spin: spin, front: i < 2 });
     });
