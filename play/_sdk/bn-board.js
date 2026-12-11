@@ -286,8 +286,8 @@
     }
     function showEnd() {
       var r = S.over, w = r.winner, head;
-      if (S.mode === 'local' || S.mode === 'demo') head = w < 0 ? 'Draw' : esc(who(w)) + ' wins!';
-      else head = w < 0 ? 'Draw' : (w === S.mySide ? 'You win!' : (S.mode === 'online' ? esc(who(w)) + ' wins' : 'Computer wins'));
+      if (S.mode === 'local' || S.mode === 'demo') head = w < 0 ? 'Draw' : esc(who(w)) + ' wins';
+      else head = w < 0 ? 'Draw' : (w === S.mySide ? 'You win' : (S.mode === 'online' ? esc(who(w)) + ' wins' : 'Computer wins'));
       var again = S.mode === 'online'
         ? '<button class="b" data-act="rematch" id="rmBtn" data-focus>' + (NET && NET.theyWant ? 'Accept rematch' : 'Rematch') + '</button>'
         : '<button class="b" data-act="again" data-focus>Play again</button>';

@@ -341,7 +341,7 @@
       var t = turnSeat(), mine = t && !t.bot && ctl.mine(t.id) && betting(s) && !s.runout;
       var needCurtain = mine && multiLocal && !revealed[s.hand + ':' + t.id];
       $('curtain').hidden = !needCurtain;
-      if (needCurtain) $('curTxt').innerHTML = 'Pass the device to <b>' + CW.esc(t.name) + '</b>.<br>Others, look away!';
+      if (needCurtain) $('curTxt').innerHTML = 'Pass the device to <b>' + CW.esc(t.name) + '</b>.<br>Others, look away';
       $('pActs').hidden = !mine || needCurtain;
       $('pWait').hidden = !!mine && !needCurtain;
       if (mine && !needCurtain) {

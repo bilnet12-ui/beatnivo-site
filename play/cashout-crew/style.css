@@ -570,3 +570,19 @@ input[type=range] { width: 100%; accent-color: var(--pink); }
 .itb .ic { width: 18px; height: 18px; }
 .lnk { appearance: none; background: none; border: 0; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; padding: 4px 0; }
 .lnk:hover { color: var(--ink); }
+
+/* ---- Unslop pass (2026-12), polish mode: the poster look (Bungee, hard offset shadows) is the brand and stays.
+   Fixed: idle loops, uppercase tracked micro labels, the loud cyan tag.
+   Method: unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0). */
+.gift.ready, .dailycard.ready .ic { animation: none; }
+.a-roul i { animation: none; }
+.tag { background: none; color: var(--mute); padding: 0; font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.lbl, .goalrow small, .win small, .freebox small, .betv small, .rhg small, .rhl small, .nextday small {
+  text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12.5px; }
+.dealer .lab { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 13px; }
+.rules { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12.5px; }
+.hinfo .res { text-transform: none; letter-spacing: 0; }
+.brand small { font-weight: 500; }
+.pseat.won .pplate { box-shadow: 0 0 0 2px var(--good); }
+.card.glow { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .sym.hit svg, .cell.win { animation: none; } }

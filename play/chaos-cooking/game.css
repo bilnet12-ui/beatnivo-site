@@ -25,3 +25,13 @@
 
 /* v36: nothing can be clicked while an ad is fetched or shown */
 #ui-root.ad-wait{cursor:progress}#ui-root.ad-wait *{pointer-events:none!important}
+
+/* Unslop pass (2026-12), polish mode: the cartoon kitchen look is the game's brand and stays.
+   Idle loops that explain nothing stop; timers, danger and order alerts keep their motion.
+   unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0) */
+.logo-chaos span{animation:none}
+.screen-intro.logo-in .intro-logo .logo-chaos span{animation:intro-drop .7s cubic-bezier(.3,1.5,.5,1) backwards}
+.shop-stage-pic img{animation:none}
+.btn-open-chest:not(:disabled),.chest-continue{animation:none}
+.results-record{animation:none}
+@media (prefers-reduced-motion:reduce){.g-walker,.g-walker .g-chef,.g-cook,.hud-timer.final,.hud-timer.critical,.order-card.critical{animation:none}}

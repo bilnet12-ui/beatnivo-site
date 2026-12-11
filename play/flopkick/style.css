@@ -49,3 +49,38 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:#1d2f63;bor
 @media (pointer:coarse){.touchtip{display:block}}
 @media (max-width:820px){.howto{display:none}}
 @media (max-height:560px){.howto{display:none}.menu-card{padding:12px 18px}h1{font-size:44px;margin:6px 0 4px}.lead{display:none}.field{margin:6px 0}.primary{margin-top:8px;padding:11px 14px}}
+
+/* ---- Unslop pass (2026-12): quiet menu chrome so the arena behind it carries the color ----
+   Method: unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0). */
+:root{--surf:#14161c;--surf2:#1f232b;--hair:rgba(244,246,251,.1);--soft:#aab0bc}
+.screen{background:linear-gradient(90deg,rgba(12,14,18,.82) 0,rgba(12,14,18,.5) 55%,rgba(12,14,18,.1) 100%)}
+.screen.dim{background:rgba(10,11,14,.7)}
+.menu-card{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.howto,.picker{background:rgba(20,22,28,.92);border:1px solid var(--hair);border-radius:12px}
+.brandline{font-size:13px;font-weight:500;letter-spacing:0;color:var(--soft)}
+.brandline .dot{display:none}
+h1{font-weight:700;letter-spacing:-.035em}
+h1 em{color:inherit}
+h2{font-weight:650}
+.label{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--soft);margin-bottom:8px}
+.seg{background:#0e1014;border-color:var(--hair)}
+.seg button{font-weight:500;color:var(--soft)}
+.seg button.on{background:var(--surf2);color:#fff;box-shadow:inset 0 -2px 0 var(--sun),inset 0 0 0 1px var(--hair)}
+.primary{box-shadow:none;border-radius:10px;font-weight:650;transition:background-color .15s,transform .1s}
+.primary:hover{filter:none;background:#ffd85a}
+.primary:active{transform:scale(.98);box-shadow:none}
+.secondary{background:transparent;border:1px solid var(--hair);font-weight:500}
+.secondary:hover{background:rgba(255,255,255,.05)}
+.howto b{color:var(--ink);font-size:13px;letter-spacing:0;font-weight:600}
+.howto i,.ctl i{font-weight:600}
+.stats{border-color:var(--hair);font-size:12px;letter-spacing:0;text-transform:none}
+.stats strong{font-weight:600}
+.fighters button{background:var(--surf2)}
+.fighters button.on{background:#272b34}
+.fname{font-weight:600}
+.fname small{font-weight:400}
+.topbar button{background:rgba(14,16,20,.8);border-color:var(--hair);font-weight:600}
+kbd{background:#262a33;border-color:#3a3f4a;border-bottom-width:2px;font-weight:600}
+.tip .boxtip{letter-spacing:0}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.kp{background:#0e1014;border-left-width:3px}.kp span{font-weight:600}.kp small{font-weight:400}

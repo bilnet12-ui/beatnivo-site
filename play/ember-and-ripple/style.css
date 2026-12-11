@@ -119,3 +119,41 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .lg.spike{background:linear-gradient(135deg,transparent 50%,#d8d6e8 50%) 0 0/11px 22px repeat-x,linear-gradient(225deg,transparent 50%,#d8d6e8 50%) 0 0/11px 22px repeat-x}
 .lg.gem{background:linear-gradient(90deg,var(--ember) 50%,var(--ripple) 50%);transform:rotate(45deg) scale(.75);border-radius:4px}
 .note{color:var(--soft);font-size:13px;line-height:1.5;margin:4px 0 14px}
+
+/* ---- Unslop pass (2026-12): the spire and the two heroes carry the color, the chrome stays quiet ----
+   Method: unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0). */
+:root{--hair:rgba(240,236,255,.1);--surf:#17151f;--surf2:#211e2b}
+.menu{background:rgba(14,12,20,.45)}
+.tag{font:500 13px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.tag .dot{display:none}
+.logo{font-weight:700;letter-spacing:-.03em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.logo .e,.logo .r{background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+.logo .e{color:#ff8a3d}
+.logo .r{color:#56b8ff}
+.logo .amp{font-weight:500;color:#cfc7e6}
+.b{background:#f3efe6;color:#191521;box-shadow:none;border-radius:10px;font-weight:600;letter-spacing:0;transition:background-color .15s,transform .1s}
+.b:hover{filter:none;background:#fff}
+.b:active{transform:scale(.98)}
+.b.big{background:#f3efe6;color:#191521;box-shadow:0 12px 32px rgba(0,0,0,.35);letter-spacing:0;font-size:22px;font-weight:650;border-radius:12px}
+.b.ghost{background:rgba(20,17,28,.6);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);font-weight:500}
+.b.ghost:hover{background:rgba(32,28,44,.8)}
+.tg{background:rgba(20,17,28,.6);border-color:var(--hair);font-weight:500;border-radius:8px}
+.kp .who{font:600 13px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+kbd{font-weight:600;border-bottom-width:2px;border-radius:4px}
+.pill,.ib{background:rgba(18,15,26,.82);border-color:var(--hair);font-weight:600}
+.pill .lbl{font-size:12px;letter-spacing:0;text-transform:none}
+.gem.ember .gi,.gem.ripple .gi{box-shadow:none}
+.banner small{font:500 14px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.banner b{font-weight:700;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.toast{font-weight:600;border-radius:10px}
+.stars{font-weight:600}
+.lhead h2,.card h2{font-weight:650;letter-spacing:-.01em}
+.wing h3{font:600 15px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.wing h3 small{font-weight:400;letter-spacing:0}
+.lv{background:var(--surf2);border-color:var(--hair);border-radius:12px}
+.lv .n{font-weight:600}
+.lv .nm{font-weight:500}
+.lv.next{border-color:#f3efe6;box-shadow:inset 0 -3px 0 #f3efe6}
+.card{background:var(--surf);border-color:var(--hair);border-radius:16px;padding:24px}
+.win h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.wstars i.on{text-shadow:none}

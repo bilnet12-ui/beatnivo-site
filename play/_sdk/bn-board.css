@@ -106,3 +106,51 @@ button { font: inherit; color: inherit; }
 .clean .bb-players { visibility: hidden; }
 .clean .bb-stage { overflow: visible; }
 .clean .bb-board { transform: perspective(1100px) rotateX(24deg) rotateZ(-6deg) scale(1.28) translateY(2%); }
+
+/* ---- Unslop pass (2026-12): quiet chrome, the board carries the color ----
+   Method: unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0). */
+:root { --surf: #1a1d23; --surf2: #22262e; --hair: rgba(238, 240, 243, .09); --sec: #b9bfc8; }
+.bb { background: var(--bg); }
+.bb-title { font-weight: 600; letter-spacing: 0; }
+.ib { border-color: var(--hair); background: transparent; border-radius: 8px; font-weight: 500; }
+.ib:hover { background: rgba(255,255,255,.06); }
+.bb-net { border-radius: 6px; font-weight: 500; }
+.pc { border-color: var(--hair); background: var(--surf); border-radius: 12px; position: relative; }
+.pc.turn { border-color: var(--hair); background: var(--surf2); box-shadow: inset 0 -2px 0 var(--accent); }
+.pc .nm { font-weight: 600; }
+.pc .nm small { font-weight: 400; }
+.pc .sc { font-weight: 600; }
+.bb-msg { font-weight: 500; }
+.bb-banner { background: var(--surf2); border-color: var(--hair); border-radius: 8px; font-weight: 500; }
+.ov { background: rgba(8, 9, 12, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pn { background: var(--surf); border-color: var(--hair); border-radius: 16px; padding: 24px; text-align: left;
+  box-shadow: 0 24px 64px rgba(0,0,0,.45); }
+.pn .art { height: 64px; margin: 0 0 16px; justify-content: flex-start; }
+.pn .tag { margin-bottom: 2px; }
+.pn h1 { font-size: 28px; font-weight: 600; letter-spacing: -.015em; }
+.pn h2 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px; }
+.pn p { color: var(--sec); }
+.pn .tag { color: var(--mute); font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.stack { gap: 8px; margin-top: 20px; }
+.b { border-radius: 10px; padding: 14px 16px; font-weight: 600; justify-content: flex-start; gap: 12px; transition: background-color .15s, transform .1s; }
+.b:hover { filter: none; background: color-mix(in srgb, var(--accent) 88%, #fff); }
+.b:active { transform: scale(.98); }
+.b.alt { background: transparent; border: 1px solid var(--hair); color: var(--ink); font-weight: 500; }
+.b.alt:hover { background: rgba(255,255,255,.05); }
+.b.ghost { border-color: transparent; justify-content: center; font-weight: 500; }
+.b.ghost:hover { background: rgba(255,255,255,.05); color: var(--ink); }
+.b:focus-visible, .ib:focus-visible, .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.b svg { width: 18px; height: 18px; stroke-width: 1.75; }
+.b.alt svg { color: var(--mute); }
+.row2 .b { justify-content: center; }
+.lbl { font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; margin: 16px 0 8px; }
+.seg { background: var(--bg); border-color: var(--hair); border-radius: 10px; }
+.seg button { font-weight: 500; border-radius: 8px; }
+.seg button[aria-pressed="true"] { background: var(--surf2); box-shadow: inset 0 0 0 1px var(--hair); }
+.inp { background: var(--bg); border-color: var(--hair); border-radius: 10px; font-weight: 500; }
+.inp.code { font-weight: 600; }
+.bigcode { font-weight: 600; border-color: var(--hair); border-radius: 12px; background: var(--bg); }
+.tiny { margin-top: 16px; line-height: 1.5; }
+.res { color: var(--sec); }
+.tally { justify-content: flex-start; gap: 32px; margin: 16px 0 4px; font-weight: 600; font-size: 32px; }
+.tally span small { font-weight: 400; font-size: 13px; }

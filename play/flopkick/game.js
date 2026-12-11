@@ -1116,7 +1116,7 @@ function togglePause(force) {
 function showResult(w) {
   if (state.mode === 'demo') return;
   const T = state.teams[w], L = state.teams[1 - w];
-  $('resultTitle').textContent = state.mode === 'cpu' ? (w === 0 ? 'You win!' : 'The CPU wins') : `Player ${w + 1} wins!`;
+  $('resultTitle').textContent = state.mode === 'cpu' ? (w === 0 ? 'You win' : 'The CPU wins') : `Player ${w + 1} wins`;
   $('resultTitle').style.color = T.col.c;
   $('resultText').textContent = `${T.types[0].name} and ${T.types[1].name} take it ${state.score[w]}–${state.score[1 - w]}. ${pick(['Nobody knows how.', 'The fans are still confused.', 'Tactics: none. Result: glory.', 'A masterclass in flopping.'])}`;
   const s = (i) => state.teams[i].stats;

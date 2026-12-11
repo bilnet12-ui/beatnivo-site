@@ -363,7 +363,7 @@
     if (st === 3) BN.happyTime();
     var last = levelIdx === LEVELS.length - 1;
     $('wNum').textContent = 'Chamber ' + (levelIdx + 1) + ' · ' + LEVELS[levelIdx].name;
-    $('wTitle').textContent = last ? 'The Spire is yours!' : (st === 3 ? 'Perfect run!' : 'Chamber cleared!');
+    $('wTitle').textContent = last ? 'The Spire is yours' : (st === 3 ? 'Perfect run' : 'Chamber cleared');
     var se = $('wStars'); se.innerHTML = '';
     for (var i = 0; i < 3; i++) { var s = document.createElement('i'); s.textContent = '★'; if (i < st) s.className = 'on'; s.style.animationDelay = (0.15 + i * 0.18) + 's'; se.appendChild(s); }
     var gl = $('wGoals'); gl.innerHTML = '';
