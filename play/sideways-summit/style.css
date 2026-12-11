@@ -128,4 +128,12 @@ body.touch .keys{display:none}
 .count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;font-size:96px;font-weight:900;font-style:italic;pointer-events:none;text-shadow:0 0 30px var(--pink),0 4px 0 #0008;animation:cnt .9s ease-out}
 @keyframes cnt{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{opacity:.9}}
 .clean .hud,.clean .tc,.clean .gauges,.clean .menu,.clean .pops,.clean .drift,.clean .banner{display:none!important}
+/* tiny game box (phone, not full screen): smaller controls that do not cover each other */
+@media (max-height:360px){
+.pad{height:64px;width:min(38vw,200px);border-radius:32px}.pad .knob{width:50px;height:50px;margin:-25px 0 0 -25px}.pad .lab{display:none}
+.tc{padding:0 8px 8px 8px}.tcr{gap:6px}.tcr .col{gap:6px}
+.tc button,.tc button.hand{width:50px;height:50px;border-radius:14px;font-size:8px}.tc button.gas{width:60px;height:60px}.tc button.brake{height:40px}.tc button svg{width:20px;height:20px}
+body.touch .gauges{transform:translateX(-50%) scale(.7);transform-origin:50% 100%;bottom:2px}
+body.touch #angleG{display:none}
+}
 @media (prefers-reduced-motion:reduce){.pop,.count,.mult.bump{animation-duration:.01s}}
