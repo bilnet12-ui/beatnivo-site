@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css?v=4"></head><body>
 <canvas id="cv" aria-label="Your car on a mountain pass at dusk"></canvas>
 
 <header class="hud" id="hud" hidden>
@@ -114,8 +114,8 @@
   function show(msg) {
     if (shown++ > 2) return;
     var b = document.getElementById('errbox');
-    if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.className = 'errbox'; (document.body || document.documentElement).appendChild(b); }
-    b.textContent += (b.textContent ? '\n' : '') + 'Error: ' + msg;
+    if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.className = 'errbox'; b.title = 'Tap to hide'; b.addEventListener('click', function () { b.remove(); }); (document.body || document.documentElement).appendChild(b); }
+    b.textContent += (b.textContent ? '\n' : '') + 'Error (v4): ' + msg;
     try { window.BN && BN.error && BN.error(msg); } catch (_) {}
   }
   window.addEventListener('error', function (e) { show((e.message || 'unknown') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
@@ -125,11 +125,11 @@
 </script>
 <script src="../_sdk/bn-sdk.js"></script>
 <script src="three.min.js"></script>
-<script src="js/track.js"></script>
-<script src="js/car.js"></script>
-<script src="js/sim.js"></script>
-<script src="js/world.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/main.js"></script>
-<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js"></script></body></html>
+<script src="js/track.js?v=4"></script>
+<script src="js/car.js?v=4"></script>
+<script src="js/sim.js?v=4"></script>
+<script src="js/world.js?v=4"></script>
+<script src="js/fx.js?v=4"></script>
+<script src="js/audio.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
+<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js?v=4"></script></body></html>
