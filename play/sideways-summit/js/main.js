@@ -90,13 +90,13 @@
     touch.steer = -dx / half;   // + = left
     knob.style.transform = 'translateX(' + dx + 'px)';
   }
-  pad.addEventListener('pointerdown', function (e) { e.preventDefault(); padId = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch (_) {} pad.classList.add('on'); padMove(e); audio.init(); });
+  pad.addEventListener('pointerdown', function (e) { try { e.preventDefault(); padId = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch (_) {} pad.classList.add('on'); padMove(e); audio.init(); } catch (er) { reportErr(er); } });
   pad.addEventListener('pointermove', function (e) { if (e.pointerId === padId) padMove(e); });
   function padEnd(e) { if (e.pointerId !== padId) return; padId = null; touch.steer = 0; knob.style.transform = ''; pad.classList.remove('on'); }
   pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd); pad.addEventListener('lostpointercapture', padEnd);
   Array.prototype.forEach.call(document.querySelectorAll('.tc button[data-k]'), function (el) {
     var k = el.getAttribute('data-k');
-    var on = function (e) { e.preventDefault(); touch[k] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (_) {} audio.init(); };
+    var on = function (e) { try { e.preventDefault(); touch[k] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (_) {} audio.init(); } catch (er) { reportErr(er); } };
     var off = function () { touch[k] = false; el.classList.remove('on'); };
     el.addEventListener('pointerdown', on);
     el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
