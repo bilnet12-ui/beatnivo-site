@@ -88,7 +88,7 @@
     L.push({ name: 'Wrong way', hint: 'Keep your hands where they are.', map: done(g),
       ents: [
         say(zone(9, 1), 'Left is right now.', [{ t: 'mod', k: 'reverse', v: true }]),
-        say(zone(24, 1), 'Okay, back to normal!', [{ t: 'mod', k: 'reverse', v: false }])
+        say(zone(24, 1), 'Okay, back to normal', [{ t: 'mod', k: 'reverse', v: false }])
       ] });
   })();
 

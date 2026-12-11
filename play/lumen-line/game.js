@@ -240,7 +240,7 @@ function land() {
     const b = document.createElement('b'); b.textContent = '+' + g.sp.v * g.n;
     li.append(c, d, b); list.appendChild(li);
   });
-  $('resTitle').textContent = total > prevBest && total > 0 && save.dives > 1 ? 'New best haul!' : (arr.length ? 'Haul landed' : 'Empty hook');
+  $('resTitle').textContent = total > prevBest && total > 0 && save.dives > 1 ? 'New best haul' : (arr.length ? 'Haul landed' : 'Empty hook');
   $('resSub').textContent = 'Reached ' + Math.round(st.deepM) + ' m · ' + st.caught.length + ' fish' + (st.lost.length ? ' · ' + st.lost.length + ' lost to jellies' : '');
   $('resTotal').textContent = total;
   setTimeout(() => { if (st.phase === 'land') { show($('resOv'), $('resMain')); if (total) sfx.coin(); } }, AUTOPLAY ? 0 : 450);

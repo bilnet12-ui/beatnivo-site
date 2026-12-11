@@ -224,7 +224,7 @@
 
  function ui() {
   let playing = phase !== 'menu' && phase !== 'over';
-  $('modeText').textContent = mode === 'practice' ? 'PRACTICE · FREE PLAY' : mode === 'ai' ? `8-BALL · COMPUTER ${LEVELS[level].label.toUpperCase()}` : '8-BALL · CLUB TABLE';
+  $('modeText').textContent = mode === 'practice' ? 'Practice · Free play' : mode === 'ai' ? `8-ball · Computer ${LEVELS[level].label.toLowerCase()}` : '8-ball · Club table';
   $('name0').textContent = name(0);
   $('name1').textContent = mode === 'practice' ? 'Free play' : name(1);
   $('turn').textContent = turnText();

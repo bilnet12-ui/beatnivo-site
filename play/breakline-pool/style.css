@@ -9,3 +9,11 @@
 #assist[aria-pressed=false],#sound[aria-pressed=false]{color:var(--muted)}
 @media(max-width:650px){.level{margin:2px 0 6px}.menu-card .level button{padding:5px 2px;font-size:11px}.result b{font-size:22px}.result small{font-size:11px}footer span{display:none}}
 #stage:has(.overlay:not([hidden])) .scene-tag{display:none}
+
+/* Unslop pass (2026-12), polish mode: sentence case labels, no wide tracking. unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0) */
+.brand b{letter-spacing:-.01em;font-size:18px;font-weight:600}
+.brand small{letter-spacing:0;font-size:12px}
+.eyebrow{font-size:13px;letter-spacing:0;font-weight:500}
+.scene-tag{font-size:12px;letter-spacing:0}
+.control label{font-size:12px;font-weight:500;letter-spacing:0}
+.level>span{font-size:12px;letter-spacing:0;font-weight:500;text-transform:none}

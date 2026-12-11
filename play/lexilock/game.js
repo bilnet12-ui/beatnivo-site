@@ -304,7 +304,7 @@ function showResult(o) {
     const r = rush || { score: 0 };
     const fresh = o.rushEnd;
     $('resTag').innerHTML = '<span class="dot"></span>RUSH';
-    $('resTitle').textContent = fresh ? (r.score > (o.prev || 0) ? 'New best!' : 'Time is up') : 'Rush';
+    $('resTitle').textContent = fresh ? (r.score > (o.prev || 0) ? 'New best' : 'Time is up') : 'Rush';
     $('resText').textContent = fresh ? ('You cracked ' + r.score + (r.score === 1 ? ' code' : ' codes') + '.' + (g.answer && !g.won ? ' The last word was ' + g.answer.toUpperCase() + '.' : '')) : 'Crack as many five-letter codes as you can. You start with ' + RUSH_START + ' seconds, and each code you crack adds ' + RUSH_BONUS + ' more.';
     $('resStats').innerHTML = statsHTML([[fresh ? r.score : '–', 'This run'], [save.rushBest, 'Best'], [save.rushRuns, 'Runs'], [RUSH_BONUS + 's', 'Per code']]);
     main.innerHTML = (fresh ? 'Play again' : 'Start rush') + ' <span>→</span>';

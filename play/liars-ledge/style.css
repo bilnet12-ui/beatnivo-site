@@ -100,3 +100,25 @@ kbd { background: #3a2f6b; border-radius: 5px; padding: 1px 7px; font: 700 11px 
 @media (max-width: 520px) {
   .pill small { display: none; }
 }
+
+/* ---- Unslop pass (2026-12): quiet panels so the trap-filled ledge carries the color ----
+   Method: unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0). */
+.ov { background: rgba(14, 11, 24, .62); }
+.card { text-align: left; background: #17141f; border: 1px solid rgba(244, 239, 255, .1); border-radius: 16px; }
+.tag { font-size: 13px; letter-spacing: 0; color: #a99cd6; font-weight: 500; }
+.tag .dot { display: none; }
+.logo { font-weight: 700; letter-spacing: -.03em; font-size: clamp(36px, 7vw, 56px); }
+.logo em { color: inherit; text-shadow: none; transform: rotate(-3deg) translateY(2px); }
+.lead { margin-left: 0; color: #cfc8e4; }
+.lead b { color: #f4efff; }
+.row { justify-content: flex-start; }
+.b { font-weight: 600; border-radius: 10px; box-shadow: none; transition: background-color .15s, transform .1s; }
+.b:active { transform: scale(.98); box-shadow: none; }
+.b.alt { background: transparent; color: #f4efff; box-shadow: inset 0 0 0 1px rgba(244, 239, 255, .14); }
+.b.alt:hover { background: rgba(255, 255, 255, .06); }
+kbd { background: #2a2536; font-weight: 600; border-radius: 4px; }
+.pill .lbl { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.lv { background: #221e2d; border-color: rgba(244, 239, 255, .1); border-radius: 10px; }
+.lv b { font-weight: 600; }
+.lv.done { background: #1d2a29; border-color: rgba(124, 245, 208, .5); }
+.lv:hover:not(:disabled) { filter: none; border-color: rgba(244, 239, 255, .4); }

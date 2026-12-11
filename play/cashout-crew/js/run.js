@@ -102,7 +102,7 @@
       if (tot >= run.m.target) { CW.toast('Goal reached! Cashing out…'); setTimeout(function () { if (CW.run === run) R.dayDone(); }, 1700); }
       else { CW.toast('Out of rounds'); setTimeout(function () { if (CW.run === run) R.gameOver('rounds'); }, 1800); }
     } else if (tot < run.m.minBet) setTimeout(function () { if (CW.run === run) R.gameOver('bust'); }, 1500);
-    else if (run.left <= 3) CW.toast(run.left === 1 ? 'Last round!' : run.left + ' rounds left');
+    else if (run.left <= 3) CW.toast(run.left === 1 ? 'Last round' : run.left + ' rounds left');
   };
   R.cashAsk = function () {
     var run = CW.run; if (!run) return;

@@ -119,3 +119,4 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;backgr
 .lg.spike{background:linear-gradient(135deg,transparent 50%,#d8d6e8 50%) 0 0/11px 22px repeat-x,linear-gradient(225deg,transparent 50%,#d8d6e8 50%) 0 0/11px 22px repeat-x}
 .lg.gem{background:linear-gradient(90deg,var(--ember) 50%,var(--ripple) 50%);transform:rotate(45deg) scale(.75);border-radius:4px}
 .note{color:var(--soft);font-size:13px;line-height:1.5;margin:4px 0 14px}
+.phint{margin:-6px 0 14px;color:var(--soft);font-size:14px;line-height:1.45}

@@ -227,7 +227,7 @@
   CW.dailyDialog = function () {
     if (CW.run) { CW.toast('The daily spin waits until you leave the run'); return; }
     if (!CW.dailyReady()) {
-      CW.modal('<div class="tag">Daily spin</div><h2>See you tomorrow!</h2><p>You have already spun the wheel today. It resets at midnight. There are no streaks, so missing a day never costs you anything.</p>' +
+      CW.modal('<div class="tag">Daily spin</div><h2>See you tomorrow</h2><p>You have already spun the wheel today. It resets at midnight. There are no streaks, so missing a day never costs you anything.</p>' +
         '<div class="stack"><button class="b" data-act="close" data-focus>OK</button></div>');
       return;
     }

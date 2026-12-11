@@ -145,3 +145,49 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:5px;backgr
 @media (max-height:360px){.pill.time b,.pill.gem b,.pill.dth b{font-size:14px}.pill .lbl{font-size:9px}}
 .touch .tb.jump{display:grid}
 @media (max-width:520px){.toast{top:max(108px,calc(env(safe-area-inset-top) + 104px))}}
+
+/* ---- Unslop pass (2026-12): quiet chrome so the voxel world carries the color ----
+   Method: unslop by Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0). */
+:root{--surf:#14161bf2;--surf2:#1f232b;--hair:rgba(244,246,251,.1);--soft:#aeb4c0;--ink-on-sun:#1b1404}
+.ov{background:rgba(10,12,16,.4)}
+.card{background:var(--surf);border-color:var(--hair);border-radius:16px;padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.card h1{margin:12px 0 8px;font-size:32px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.card h1 em{color:inherit}
+.card h2{font-weight:650;letter-spacing:-.01em}
+.tag{background:none;padding:0;border-radius:0;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--soft)}
+.tag .dot{display:none}
+.lead,.sub,.note,.ctrl{color:var(--soft)}
+.sub b{color:var(--ink)}
+.steps{color:#d9dde5}
+.steps li::marker{color:var(--soft)}
+.b{background:var(--sun);color:var(--ink-on-sun);box-shadow:none;border-radius:10px;font-weight:650;font-size:16px;min-height:48px;transition:background-color .15s,transform .1s}
+.b:hover{filter:none;background:#ffd666}
+.b:active{transform:scale(.98);box-shadow:none}
+.b.gold{background:var(--sun);box-shadow:none}
+.b.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);font-weight:500}
+.b.ghost:hover{background:rgba(255,255,255,.06)}
+.b.danger{background:#e0654d;color:#fff;box-shadow:none}
+.b.sm{border-radius:8px}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pill,.ib{background:rgba(14,16,20,.82);border-color:var(--hair);border-radius:12px;box-shadow:none;font-weight:600}
+.ib:hover{background:rgba(32,36,44,.9)}
+.pill small{font-weight:500}
+.pill .lbl{background:none;color:var(--soft);font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;padding:0}
+.pill .bar i,.prog i{background:var(--sun)}
+.pill.time.practice::after{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+.toast{background:rgba(14,16,20,.9);border-color:var(--hair);border-radius:12px}
+.toast b{font-weight:650}
+.toast small{font-weight:500}
+.goal{background:rgba(14,16,20,.85);border-color:var(--hair);border-radius:12px}
+.goal .gl{background:none;color:var(--soft);font-size:13px;letter-spacing:0;text-transform:none;font-weight:500;padding:0 0 0 6px}
+.goal em{font-weight:650}
+.stats li{background:transparent;border:1px solid var(--hair);border-radius:10px}
+.stats span{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+.stats b{font-weight:600}
+.star{text-shadow:none}
+.ft{font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+kbd{border-radius:4px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);font-weight:600}
+@media (prefers-reduced-motion:reduce){.toast{transition:opacity .2s}}
+
+/* Learn by playing: the start card stays short, the tutor teaches the rest in the game */
+.card.help .steps,.card.help .ctrl{display:none!important}

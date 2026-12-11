@@ -1,7 +1,7 @@
 <!doctype html><html lang="en" data-game="lexilock"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lexilock</title><link rel="stylesheet" href="style.css"></head><body>
 <div id="app" class="app">
   <header class="top">
-    <div class="brand" aria-label="Lexilock"><span class="lockmark" aria-hidden="true"><i></i></span><span>LEXI<b>LOCK</b></span></div>
+    <div class="brand" aria-label="Lexilock"><span class="lockmark" aria-hidden="true"><i></i></span><span>Lexi<b>lock</b></span></div>
     <div class="tools">
       <button id="helpBtn" class="ib" aria-label="How to play">?</button>
       <button id="statsBtn" class="ib" aria-label="Statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6" /></svg></button>
@@ -33,9 +33,9 @@
 
 <section class="ov" id="helpOv" hidden>
   <div class="card">
-    <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL</div>
+    <div class="tag"><span class="dot"></span>Beatnivo Original</div>
     <h1>Lexi<em>lock</em></h1>
-    <p class="lead">Crack the secret English word. Every guess must be a real word, and each try tells you how close you are.</p>
+    <p class="lead">Crack the secret word in a few tries.</p>
     <div class="legend">
       <div class="lrow"><span class="t hit">L<i></i></span><p><b>Locked.</b> Right letter in the right slot.</p></div>
       <div class="lrow"><span class="t near">O<i></i></span><p><b>Loose.</b> The letter is in the word, but in another slot.</p></div>
@@ -54,7 +54,7 @@
 <section class="ov" id="resOv" hidden>
   <div class="card">
     <div class="tag" id="resTag"><span class="dot"></span>VAULT OPEN</div>
-    <h2 id="resTitle">Cracked!</h2>
+    <h2 id="resTitle">Cracked</h2>
     <div class="reveal" id="resWord"></div>
     <p class="lead" id="resText"></p>
     <div class="stats" id="resStats"></div>
@@ -67,4 +67,4 @@
 
 <script src="../_sdk/bn-sdk.js"></script>
 <script src="words.js"></script>
-<script src="game.js"></script></body></html>
+<script src="game.js"></script><script src="../_sdk/bn-tutor.js"></script><script src="tutor.js"></script></body></html>
