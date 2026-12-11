@@ -107,6 +107,22 @@
 
 <div class="count" id="count" hidden></div>
 
+<script>
+// show crashes on screen so a player can send a screenshot
+(function () {
+  var shown = 0;
+  function show(msg) {
+    if (shown++ > 2) return;
+    var b = document.getElementById('errbox');
+    if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.className = 'errbox'; (document.body || document.documentElement).appendChild(b); }
+    b.textContent += (b.textContent ? '\n' : '') + 'Error: ' + msg;
+    try { window.BN && BN.error && BN.error(msg); } catch (_) {}
+  }
+  window.addEventListener('error', function (e) { show((e.message || 'unknown') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
+  window.addEventListener('unhandledrejection', function (e) { show('promise: ' + (e.reason && e.reason.message || e.reason)); });
+  window.SSshowError = show;
+})();
+</script>
 <script src="../_sdk/bn-sdk.js"></script>
 <script src="three.min.js"></script>
 <script src="js/track.js"></script>

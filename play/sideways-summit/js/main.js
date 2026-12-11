@@ -9,6 +9,14 @@
   var CAPTURE = params.get('capture') === '1';   // media capture: frames advanced by script, not by the clock
   var TOUCH = !!BN.touch || matchMedia('(pointer:coarse)').matches;
   if (TOUCH) document.body.classList.add('touch');
+  // full screen on a phone: the site draws under the notch and rounded corners, which the game box cannot see,
+  // so keep controls away from the edges when the game fills the screen
+  function edgeCheck() {
+    var big = Math.max(screen.width, screen.height), small = Math.min(screen.width, screen.height);
+    var full = TOUCH && (window.innerWidth >= big - 4 || window.innerHeight >= big * 0.75);
+    document.body.classList.toggle('edge', full);
+  }
+  edgeCheck(); window.addEventListener('resize', edgeCheck);
   var DT = 1 / 60;
   var ATTACK_TIME = +(params.get('time') || 120);
   var MEDALS = [['bronze', 15000], ['silver', 35000], ['gold', 60000]];
@@ -22,6 +30,7 @@
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !TOUCH, powerPreference: 'high-performance' });
   var maxDpr = Math.min(window.devicePixelRatio || 1, TOUCH ? 1.25 : 1.75), curDpr = maxDpr;
   renderer.setPixelRatio(curDpr);
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (window.SSshowError) SSshowError('graphics reset by the phone (WebGL context lost). Reloading...'); setTimeout(function () { location.reload(); }, 1500); });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
