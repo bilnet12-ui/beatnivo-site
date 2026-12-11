@@ -1,0 +1,100 @@
+<!doctype html><html lang="en" data-game="ember-and-ripple"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ember &amp; Ripple</title><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="cv" aria-label="The chamber with Ember and Ripple"></canvas>
+
+<header class="hud" id="hud" hidden>
+  <div class="pill gem ember" title="Ember's gems"><i class="gi"></i><b id="hE">0/0</b></div>
+  <div class="mid">
+    <div class="pill lvl"><span class="lbl" id="hName">First Light</span><b id="hTime">0:00.0</b></div>
+  </div>
+  <div class="hr">
+    <div class="pill gem ripple" title="Ripple's gems"><i class="gi"></i><b id="hR">0/0</b></div>
+    <button id="restartBtn" class="ib" aria-label="Restart level (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-8.5L4 10"/></svg></button>
+    <button id="pauseBtn" class="ib" aria-label="Pause (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden><small id="bNum">Chamber 1</small><b id="bName">First Light</b><span id="bHint"></span></div>
+<div class="toast" id="toast" hidden></div>
+
+<section class="menu" id="menu" hidden>
+  <div class="tag"><span class="dot"></span>BEATNIVO ORIGINAL · 2 PLAYERS</div>
+  <h1 class="logo"><span class="e">Ember</span><span class="amp">&amp;</span><span class="r">Ripple</span></h1>
+  <p class="sub">Two elements. One way out. Climb the Clockwork Spire together on one keyboard.</p>
+  <div class="col">
+    <button class="b big" id="playBtn">PLAY</button>
+    <div class="row">
+      <button class="b ghost" id="levelsBtn">Levels</button>
+      <button class="b ghost" id="helpBtn">How to play</button>
+    </div>
+  </div>
+  <div class="keys">
+    <div class="kp ember"><span class="who">Ember</span><kbd>W</kbd><div><kbd>A</kbd><kbd>D</kbd></div></div>
+    <div class="kp ripple"><span class="who">Ripple</span><kbd>↑</kbd><div><kbd>←</kbd><kbd>→</kbd></div></div>
+  </div>
+  <div class="toggles">
+    <button class="tg" id="musicTg" aria-pressed="true">Music</button>
+    <button class="tg" id="sfxTg" aria-pressed="true">Sound</button>
+    <span class="stars"><span class="star">★</span><b id="starTotal">0</b>/60</span>
+  </div>
+</section>
+
+<section class="levels" id="levels" hidden>
+  <div class="lhead">
+    <button class="ib" id="lvBack" aria-label="Back to menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Choose a chamber</h2>
+    <span class="stars"><span class="star">★</span><b id="starTotal2">0</b>/60</span>
+  </div>
+  <div class="wings" id="wings"></div>
+</section>
+
+<section class="ov" id="pauseOv" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="col">
+      <button class="b" id="pResume">Resume</button>
+      <button class="b ghost" id="pRestart">Restart level</button>
+      <button class="b ghost" id="pLevels">Levels</button>
+      <button class="b ghost" id="pMenu">Main menu</button>
+    </div>
+    <div class="toggles"><button class="tg" id="musicTg2" aria-pressed="true">Music</button><button class="tg" id="sfxTg2" aria-pressed="true">Sound</button></div>
+  </div>
+</section>
+
+<section class="ov" id="winOv" hidden>
+  <div class="card win">
+    <div class="tag"><span class="dot"></span><span id="wNum">Chamber 1</span></div>
+    <h2 id="wTitle">Chamber cleared!</h2>
+    <div class="wstars" id="wStars"></div>
+    <ul class="goals" id="wGoals"></ul>
+    <div class="row">
+      <button class="b ghost" id="wLevels">Levels</button>
+      <button class="b ghost" id="wRetry">Replay</button>
+      <button class="b" id="wNext">Next chamber</button>
+    </div>
+  </div>
+</section>
+
+<section class="ov" id="helpOv" hidden>
+  <div class="card help">
+    <div class="tag"><span class="dot"></span>HOW TO PLAY</div>
+    <h2>Ember <em>&amp;</em> Ripple</h2>
+    <div class="hcols">
+      <div class="hk ember"><b>Ember</b><span><kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> jump</span><small>Safe in lava. Water puts Ember out. Melts frost blocks.</small></div>
+      <div class="hk ripple"><b>Ripple</b><span><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> jump</span><small>Safe in water. Lava boils Ripple away. Douses cinder blocks.</small></div>
+    </div>
+    <ul class="legend">
+      <li><i class="lg plate"></i><span><b>Plates</b> work while someone or a crate stands on them.</span></li>
+      <li><i class="lg lever"></i><span><b>Levers</b> flip when you walk into them and stay that way.</span></li>
+      <li><i class="lg gate"></i><span><b>Gates and lifts</b> share the colour of the plate or lever that moves them.</span></li>
+      <li><i class="lg fan"></i><span><b>Vents</b> blow you upwards. <b>Crates</b> can be pushed.</span></li>
+      <li><i class="lg spike"></i><span><b>Spikes and saws</b> hurt you both. Cracked stone crumbles.</span></li>
+      <li><i class="lg gem"></i><span><b>Gems:</b> each of you collects your own colour.</span></li>
+    </ul>
+    <p class="note">Both of you must stand in your own door to clear a chamber. Stars: clear it, collect every gem, beat the target time. <kbd>R</kbd> restarts, <kbd>Esc</kbd> pauses.</p>
+    <div class="row"><button class="b" id="helpClose">Got it</button></div>
+  </div>
+</section>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="core.js"></script>
+<script src="game.js"></script></body></html>
