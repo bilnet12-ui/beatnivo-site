@@ -1,12 +1,12 @@
 # Beatnivo Games
 
-> Beatnivo (beatnivo.com) is a free collection of HTML5 browser games. Every game runs instantly in the browser on desktop, tablet or phone, with no download, no install and no account. The site has 50 games across action, racing, sports, puzzle and strategy, board and play-money casino, many of them playable by two players on one device or online with a room code. It also offers DJ Mixa, a browser music studio, and a developer portal for publishing HTML5 games on Beatnivo.
+> Beatnivo (beatnivo.com) is a free collection of HTML5 browser games. Every game runs instantly in the browser on desktop, tablet or phone, with no download, no install and no account. The site has 51 games across action, racing, sports, puzzle and strategy, board and play-money casino, many of them playable by two players on one device or online with a room code. It also offers DJ Mixa, a browser music studio, and a developer portal for publishing HTML5 games on Beatnivo.
 
 Key facts:
 
 - All games are free to play. There is no sign-up; progress and favourites are saved locally in the browser.
 - Each game has an info page at `https://beatnivo.com/game/<id>/` (description, controls, players) and a full-screen player at `https://beatnivo.com/play/<id>/`.
-- "Beatnivo Originals" are games made for Beatnivo itself (28 of them). Many include a short interactive tutorial that teaches the controls by playing.
+- "Beatnivo Originals" are games made for Beatnivo itself (29 of them). Many include a short interactive tutorial that teaches the controls by playing.
 - Casino games such as Cashout Crew use play money only. No real money can be bet or won.
 - The site uses cookie-free statistics. The site language is English.
 - The full machine-readable catalog is at https://beatnivo.com/data/catalog.json and all pages are listed in https://beatnivo.com/sitemap.xml.
@@ -36,6 +36,7 @@ Key facts:
 
 ## Beatnivo Originals
 
+- [Sideways Summit](https://beatnivo.com/game/sideways-summit/): Throw a tuned coupe sideways down a mountain pass at dusk. Hold big angles, clip the glowing zones, chain corners for a x5 combo and bank the points. Time Attack with bronze, silver and gold targets, plus Free Drift. (works on mobile)
 - [Ember & Ripple](https://beatnivo.com/game/ember-and-ripple/): A two-player co-op puzzle platformer. Ember walks through lava, Ripple through water. Solve 20 chambers together on one keyboard. (local 2 players, co-op, desktop/keyboard)
 - [Boxline](https://beatnivo.com/game/boxline/): Draw lines between dots and close boxes to claim them. Dots and boxes against the computer, on one screen or online. (online multiplayer, local 1-2 players, works on mobile)
 - [Cashout Crew](https://beatnivo.com/game/cashout-crew/): Play-money casino run: hit each day's goal, cash out, earn tickets for upgrades and survive harder days. Slots, roulette, blackjack, poker. (online multiplayer, local 1-8 players, works on mobile)
