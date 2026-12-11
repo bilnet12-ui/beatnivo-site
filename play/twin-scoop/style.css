@@ -173,3 +173,6 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 kbd{border-radius:4px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);font-weight:600}
 @media (prefers-reduced-motion:reduce){.toast{transition:opacity .2s}}
 #start2{background:transparent;color:var(--ink);border:1px solid var(--hair);font-weight:500}#start2:hover{background:rgba(255,255,255,.06)}
+
+/* Learn by playing: the start card stays short, the tutor teaches the rest in the game */
+.card.help .steps,.card.help .ctrl{display:none!important}

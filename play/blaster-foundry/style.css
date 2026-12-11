@@ -145,3 +145,6 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ft{font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.55)}
 kbd{border-radius:4px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);font-weight:600}
 @media (prefers-reduced-motion:reduce){.toast{transition:opacity .2s}}
+
+/* Learn by playing: the start card stays short, the tutor teaches the rest in the game */
+.card.help .steps,.card.help .ctrl{display:none!important}

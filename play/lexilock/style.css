@@ -208,3 +208,6 @@ body{background:#121419}
 .stats span{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
 .dist .dr{font-weight:500}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Learn by playing: the start card stays short, the tutor teaches the rest in the game */
+#helpOv .steps,#helpOv .legend,#helpOv .rules{display:none!important}

@@ -191,3 +191,6 @@ kbd{border-radius:4px;background:rgba(255,255,255,.1);border-color:rgba(255,255,
 .pill .lbl{font-size:12px}
 .dive small{color:rgba(27,20,4,.72);font-weight:500}
 .tabs button[aria-selected=true]{background:var(--surf2);box-shadow:inset 0 -2px 0 var(--sun)}
+
+/* Learn by playing: the start card stays short, the tutor teaches the rest in the game */
+#helpOv .steps,#helpOv .legend,#helpOv .rules{display:none!important}

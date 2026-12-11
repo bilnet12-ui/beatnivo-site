@@ -169,3 +169,6 @@ kbd{border-radius:4px;background:rgba(255,255,255,.1);border-color:rgba(255,255,
 .goals li b{font-weight:600}
 .progress i{background:var(--sun)}
 .tc button{border-radius:16px;background:rgba(14,16,20,.7);border:1px solid rgba(255,255,255,.18)}
+
+/* Learn by playing: the start card stays short, the tutor teaches the rest in the game */
+#helpOv .steps,#helpOv .legend,#helpOv .rules{display:none!important}
