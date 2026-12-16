@@ -200,6 +200,121 @@
       ] });
   })();
 
+  /* 16. Fake platforms, invisible real ones */
+  (function () {
+    var g = room(); cut(g, 9, 14, 13); put(g, 2, 13, 1, 1, 'P'); put(g, 28, 13, 1, 1, 'D');
+    L.push({ name: 'Hollow promises', hint: 'Looks solid. Looks can lie.', map: done(g),
+      ents: [
+        { x: 12, y: 12, w: 3, h: 1, solid: false },
+        { x: 17, y: 12, w: 3, h: 1, solid: false },
+        { x: 12, y: 14, w: 3, h: 1, ghost: true },
+        { x: 17, y: 14, w: 3, h: 1, ghost: true }
+      ] });
+  })();
+
+  /* 17. Rising spikes */
+  (function () {
+    var g = room(16);
+    put(g, 6, 14, 4, 1, '#'); put(g, 12, 12, 4, 1, '#'); put(g, 18, 10, 4, 1, '#'); put(g, 24, 8, 6, 1, '#');
+    put(g, 2, 15, 1, 1, 'P'); put(g, 28, 7, 1, 1, 'D');
+    L.push({ name: 'The floor is rising', hint: 'Climb. Now.', map: done(g),
+      ents: [
+        say(zone(4, 1), 'Did the floor just move?'),
+        { kind: 'spike', dir: 'up', x: 1, y: 15, oy: 1, w: 30, trig: zone(4, 1), delay: 20, steps: [{ t: 'move', dy: -9, sp: 0.8 }] }
+      ] });
+  })();
+
+  /* 18. Three doors */
+  (function () {
+    var g = room(); put(g, 2, 13, 1, 1, 'P'); put(g, 19, 13, 1, 1, 'D');
+    L.push({ name: 'Pick a door', hint: 'Only one of them is honest.', map: done(g),
+      ents: [
+        { kind: 'door', id: 'f1', x: 10, y: 13, fake: true },
+        { kind: 'door', id: 'f2', x: 28, y: 13, fake: true },
+        { x: 10, y: 4, w: 2, h: 2, style: 'crusher', trig: zone(8, 2, { ground: true }), steps: [{ t: 'shake', f: 2 }, { t: 'move', dy: 8, sp: 14, thud: true }] },
+        { x: 28, y: 4, w: 1, h: 2, style: 'crusher', trig: zone(27, 1, { ground: true }), steps: [{ t: 'shake', f: 2 }, { t: 'move', dy: 8, sp: 14, thud: true }] },
+        pop(16, 13, 2, zone(14, 1))
+      ] });
+  })();
+
+  /* 19. Speed */
+  (function () {
+    var g = room(); put(g, 2, 13, 1, 1, 'P'); put(g, 29, 13, 1, 1, 'D');
+    put(g, 11, 13, 2, 1, '^'); put(g, 18, 13, 2, 1, '^'); put(g, 27, 13, 1, 1, '^');
+    L.push({ name: 'Too much coffee', hint: 'Fast is fine. Accuracy is final.', map: done(g),
+      ents: [
+        say(zone(6, 1), 'Whoa. Caffeine.', [{ t: 'mod', k: 'speed', v: 1.6 }]),
+        pop(23, 13, 1, zone(21, 1, { ground: true }))
+      ] });
+  })();
+
+  /* 20. Low gravity */
+  (function () {
+    var g = room(); cut(g, 7, 14, 14); cut(g, 24, 14, 3); put(g, 2, 13, 1, 1, 'P'); put(g, 28, 13, 1, 1, 'D');
+    L.push({ name: 'Moon shoes', hint: 'That gap is far too wide. Or is it?', map: done(g),
+      ents: [
+        say(zone(4, 1), 'Gravity is optional today.', [{ t: 'mod', k: 'grav', v: 0.25 }]),
+        say(zone(21, 6, { ground: true }), 'Gravity is back.', [{ t: 'mod', k: 'grav', v: 1 }]),
+        drop(24, 14, 3, 4, zone(21, 6, { ground: true }), { shake: 2 })
+      ] });
+  })();
+
+  /* 21. Saw patrol */
+  (function () {
+    var g = room(); put(g, 2, 13, 1, 1, 'P'); put(g, 29, 13, 1, 1, 'D');
+    put(g, 9, 11, 3, 1, '#'); put(g, 19, 11, 3, 1, '#');
+    L.push({ name: 'Rush hour', hint: 'Wait for a gap. Or make one.', map: done(g),
+      ents: [
+        { kind: 'saw', x: 14, y: 13.4, r: 0.6, trig: 'start', loop: true, steps: [{ t: 'move', dx: 3, sp: 2.2 }, { t: 'move', dx: -3, sp: 2.2 }] },
+        { kind: 'saw', x: 25, y: 13.4, r: 0.6, trig: 'start', delay: 30, loop: true, steps: [{ t: 'move', dx: -2, sp: 2.4 }, { t: 'move', dx: 2, sp: 2.4 }] },
+        { kind: 'saw', x: 20.5, y: 6, r: 0.6, trig: zone(18, 1), steps: [{ t: 'move', dy: 4, sp: 5 }] }
+      ] });
+  })();
+
+  /* 22. Do not jump */
+  (function () {
+    var g = room(); cut(g, 13, 14, 5); put(g, 2, 13, 1, 1, 'P'); put(g, 27, 13, 1, 1, 'D');
+    L.push({ name: 'Cold feet', hint: 'Jumping is for people who do not trust floors.', map: done(g),
+      door: { trig: zone(1, 30, { jump: true }), steps: [{ t: 'move', dy: -9, sp: 5 }] },
+      ents: [
+        { x: 13, y: 14, w: 5, h: 1, ghost: true }
+      ] });
+  })();
+
+  /* 23. Lift down */
+  (function () {
+    var g = room(); put(g, 1, 7, 9, 1, '#'); cut(g, 10, 14, 20); put(g, 10, 17, 20, 1, '^');
+    put(g, 26, 10, 4, 1, '#');
+    put(g, 3, 6, 1, 1, 'P'); put(g, 28, 9, 1, 1, 'D');
+    L.push({ name: 'Going down', hint: 'Every lift has a last stop.', map: done(g),
+      ents: [
+        { x: 11, y: 8, w: 3, h: 1, style: 'lift', trig: { stand: true }, steps: [{ t: 'wait', f: 10 }, { t: 'move', dx: 10, sp: 2.4 }, { t: 'wait', f: 16 }, { t: 'drop' }] },
+        pop(27, 9, 1, zone(25, 1, { y: 0, h: 10 }), { delay: 6 })
+      ] });
+  })();
+
+  /* 24. Reverse and crumble */
+  (function () {
+    var g = room(); cut(g, 6, 14, 20); put(g, 2, 13, 1, 1, 'P'); put(g, 28, 13, 1, 1, 'D');
+    var ents = [say(zone(5, 1), 'Left is right. Also, run.', [{ t: 'mod', k: 'reverse', v: true }])];
+    for (var c = 6; c < 26; c++) ents.push({ x: c, y: 14, w: 1, h: 1, style: 'brick', trig: zone(5, 1), delay: 45 + (c - 6) * 7, steps: [{ t: 'shake', f: 8 }, { t: 'drop' }] });
+    L.push({ name: 'Mirror run', hint: 'Your hands will argue with you.', map: done(g), ents: ents });
+  })();
+
+  /* 25. Final final */
+  (function () {
+    var g = room(); cut(g, 8, 14, 6); cut(g, 23, 14, 3); put(g, 2, 13, 1, 1, 'P'); put(g, 29, 13, 1, 1, 'D');
+    L.push({ name: 'The real last lie', hint: 'You said the last one was the last one.', map: done(g),
+      door: { trig: zone(24, 1), steps: [{ t: 'move', dy: -1, sp: 6 }, { t: 'move', dx: -25, sp: 9 }, { t: 'move', dy: 1, sp: 2 }] },
+      ents: [
+        { x: 9, y: 12, w: 4, h: 1, solid: false },
+        { x: 9, y: 14, w: 4, h: 1, ghost: true },
+        say(zone(15, 1), 'Fast forward.', [{ t: 'mod', k: 'speed', v: 1.5 }]),
+        pop(19, 13, 2, zone(17, 1)),
+        drop(23, 14, 3, 4, zone(22, 1), { style: '' })
+      ] });
+  })();
+
   var api = { levels: L };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LLLevels = api;
 })(typeof self !== 'undefined' ? self : this);
