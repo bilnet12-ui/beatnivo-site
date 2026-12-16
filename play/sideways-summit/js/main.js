@@ -19,11 +19,21 @@
   edgeCheck(); window.addEventListener('resize', edgeCheck);
   var DT = 1 / 60;
   var ATTACK_TIME = +(params.get('time') || 120);
-  var MEDALS = [['bronze', 15000], ['silver', 35000], ['gold', 60000]];
+  var MEDAL_SETS = {
+    attack: [['bronze', 15000], ['silver', 35000], ['gold', 60000]],
+    challenge: [['bronze', 12000], ['silver', 25000], ['gold', 40000]]
+  };
+  var MEDALS = MEDAL_SETS.attack;
+  var CHAL_TIME = 60;
   var PAINTS = ['#ffb400', '#ff5a36', '#2ff3ff', '#f4f0ea', '#8a5bff', '#1d1d24'];
   var SAVE_KEY = 'ss1';
 
-  var save = { best: { attack: 0, free: 0 }, medal: 0, paint: 0, manual: false };
+  var save = { best: { attack: 0, free: 0 }, medal: 0, medals: {}, paint: 0, manual: false, map: 'summit' };
+  // best scores are kept per map; the first map keeps the old keys
+  function bk(m) { return T.mapId === 'summit' ? m : T.mapId + '_' + m; }
+  function best(m) { return save.best[bk(m)] || 0; }
+  function medalOf(m) { return m === 'attack' && T.mapId === 'summit' ? Math.max(save.medal | 0, save.medals[bk(m)] | 0) : (save.medals[bk(m)] | 0); }
+  function timed() { return gameMode === 'attack' || gameMode === 'challenge'; }
 
   /* ---------- renderer & world ---------- */
   var canvas = $('cv');
@@ -233,7 +243,7 @@
     shownTotal += (sim.total - shownTotal) * Math.min(1, dt * 8);
     if (Math.abs(sim.total - shownTotal) < 1) shownTotal = sim.total;
     hud.total.textContent = fmt(shownTotal);
-    if (gameMode === 'attack') {
+    if (timed()) {
       hud.time.textContent = fmtTime(Math.ceil(timeLeft));
       hud.timeWrap.classList.toggle('low', timeLeft < 15);
       var ms = hud.medals.querySelectorAll('.mdl'), next = null;
@@ -241,7 +251,7 @@
       hud.next.textContent = next ? fmt(next[1]) : 'GOLD';
     }
     var gm = $('gMode'); if (gm._auto !== sim.car.auto) { gm._auto = sim.car.auto; gm.textContent = sim.car.auto ? 'AUTO' : 'MANUAL'; gm.classList.toggle('man', !sim.car.auto); }
-    drawTach(); drawAngle();
+    drawTach(); drawAngle(); drawMini();
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) $('banner').hidden = true; }
   }
 
@@ -255,13 +265,15 @@
           fx.sparksAt(e.x, e.y, e.z, e.nx, e.nz, e.impact, sim.car.vx, sim.car.vz);
           shake = Math.max(shake, Math.min(1, 0.12 + e.impact * 0.06));
           if (e.impact > 5) audio.thud(e.impact); audio.scrape(e.impact);
+          if (live && e.impact > 6) addTime(-1);
           break;
-        case 'crash': shake = 1; if (live) pop('CRASHED', 'bad'); break;
-        case 'spin': if (live) pop('SPUN OUT', 'bad'); break;
+        case 'crash': shake = 1; if (live) { pop('CRASHED', 'bad'); addTime(-5); } break;
+        case 'spin': if (live) { pop('SPUN OUT', 'bad'); addTime(-3); } break;
         case 'lost': if (live) pop('-' + fmt(e.pts), 'bad'); break;
         case 'bank':
           if (live) {
             pop('+' + fmt(e.pts), 'bank');
+            if (e.pts >= 2000) addTime(e.pts >= 8000 ? 4 : 2);
             if (e.pts >= 8000) audio.chime([659, 831, 988, 1319], 0.12);
             else if (e.pts >= 2000) audio.chime([659, 988, 1319], 0.1);
             else audio.chime([880, 1319], 0.07);
@@ -276,6 +288,40 @@
       }
     }
     ev.length = 0;
+  }
+
+  // Challenge: big drifts add time, mistakes take it away
+  function addTime(sec) {
+    if (gameMode !== 'challenge' || mode !== 'play') return;
+    timeLeft = Math.max(0, timeLeft + sec);
+    pop((sec > 0 ? '+' : '') + sec + 's', sec > 0 ? 'zone' : 'bad');
+  }
+
+  /* ---------- minimap ---------- */
+  var mini = { cv: $('minimap'), base: null };
+  function buildMini() {
+    var W = mini.cv.width, P = T.pts, minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    P.forEach(function (p) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z); });
+    var sc = (W - 28) / Math.max(maxX - minX, maxZ - minZ), ox = (W - (maxX - minX) * sc) / 2, oz = (W - (maxZ - minZ) * sc) / 2;
+    mini.f = function (x, z) { return [ox + (x - minX) * sc, oz + (z - minZ) * sc]; };
+    var b = document.createElement('canvas'); b.width = b.height = W; var g = b.getContext('2d');
+    g.fillStyle = 'rgba(22,15,36,0.72)'; g.beginPath(); g.arc(W / 2, W / 2, W / 2 - 2, 0, Math.PI * 2); g.fill();
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    function path() { g.beginPath(); for (var i = 0; i <= P.length; i += 3) { var q = mini.f(P[i % P.length].x, P[i % P.length].z); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.closePath(); }
+    g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 12; path(); g.stroke();
+    g.strokeStyle = 'rgba(240,230,251,0.85)'; g.lineWidth = 5; path(); g.stroke();
+    var st = mini.f(P[T.start].x, P[T.start].z); g.fillStyle = '#ff3fd2'; g.fillRect(st[0] - 4, st[1] - 4, 8, 8);
+    mini.base = b;
+  }
+  function drawMini() {
+    if (mini.cv.hidden) return;
+    if (!mini.base) buildMini();
+    var g = mini.cv.getContext('2d'), W = mini.cv.width, c = sim.car, q = mini.f(c.x, c.z);
+    g.clearRect(0, 0, W, W); g.drawImage(mini.base, 0, 0);
+    g.save(); g.translate(q[0], q[1]); g.rotate(-c.psi + Math.PI);
+    g.fillStyle = '#2ff3ff'; g.shadowColor = '#2ff3ff'; g.shadowBlur = 10;
+    g.beginPath(); g.moveTo(0, -11); g.lineTo(7, 8); g.lineTo(-7, 8); g.closePath(); g.fill();
+    g.restore();
   }
 
   /* ---------- camera ---------- */
@@ -349,14 +395,15 @@
   function showHud(on) {
     $('hud').hidden = !on; $('gauges').hidden = !on;
     $('tc').hidden = !(on && TOUCH);
-    $('hTimeWrap').hidden = gameMode !== 'attack'; $('hMedals').hidden = gameMode !== 'attack';
+    $('hTimeWrap').hidden = !timed(); $('hMedals').hidden = !timed();
+    $('minimap').hidden = !on;
   }
 
   function resetRun() {
     sim = new SS.Sim();
     sim.car.auto = !save.manual;
     fx.clear(); camInit = false; shake = 0; shownTotal = 0;
-    timeLeft = ATTACK_TIME; runTime = 0;
+    timeLeft = gameMode === 'challenge' ? CHAL_TIME : ATTACK_TIME; runTime = 0;
     steerIn = thrIn = brkIn = 0;
     copyPrev();
   }
@@ -364,6 +411,7 @@
   function startRun(m) { adaptHold = 2;
     audio.init();
     gameMode = m || gameMode;
+    MEDALS = MEDAL_SETS[gameMode] || MEDAL_SETS.attack;
     resetRun();
     $('menu').hidden = true; $('endOv').hidden = true; $('pauseOv').hidden = true; $('helpOv').hidden = true;
     showHud(true);
@@ -407,9 +455,9 @@
     BN.gameplayStop();
     var total = sim.total, medal = 0;
     for (var k = 0; k < 3; k++) if (total >= MEDALS[k][1]) medal = k + 1;
-    var isBest = total > save.best.attack;
-    if (isBest) save.best.attack = total;
-    save.medal = Math.max(save.medal, medal);
+    var isBest = total > best(gameMode);
+    if (isBest) save.best[bk(gameMode)] = total;
+    save.medals[bk(gameMode)] = Math.max(save.medals[bk(gameMode)] | 0, medal);
     persist();
     BN.score(total, 'Points', true);
     var md = $('eMedal');
@@ -419,7 +467,7 @@
     $('eScore').textContent = fmt(total);
     var eb = $('eBest');
     var nextM = MEDALS[medal] ? MEDALS[medal] : null;
-    eb.textContent = isBest && total > 0 ? 'New personal best' : 'Best ' + fmt(save.best.attack) + (nextM ? ' · ' + nextM[0] + ' at ' + fmt(nextM[1]) : '');
+    eb.textContent = isBest && total > 0 ? 'New personal best' : 'Best ' + fmt(best(gameMode)) + (nextM ? ' · ' + nextM[0] + ' at ' + fmt(nextM[1]) : '');
     eb.classList.toggle('new', isBest && total > 0);
     $('eStats').innerHTML =
       '<li>Biggest drift<b>' + fmt(sim.stats.best) + '</b></li>' +
@@ -431,8 +479,11 @@
   }
 
   function refreshMenu() {
-    $('bestAttack').textContent = save.best.attack ? 'Best ' + fmt(save.best.attack) + (save.medal ? ' · ' + MEDALS[save.medal - 1][0] : '') : 'Bronze ' + fmt(MEDALS[0][1]) + ' · Gold ' + fmt(MEDALS[2][1]);
-    $('bestFree').textContent = 'Best drift ' + fmt(save.best.free);
+    function lbl(m) { var b = best(m), md = medalOf(m), set = MEDAL_SETS[m]; return b ? fmt(b) + (md ? ' · ' + set[md - 1][0] : '') : (m === 'challenge' ? '1:00' : '2:00'); }
+    $('bestAttack').textContent = lbl('attack');
+    $('bestChal').textContent = lbl('challenge');
+    $('bestFree').textContent = best('free') ? 'Best ' + fmt(best('free')) : 'No timer';
+    Array.prototype.forEach.call($('maps').children, function (x) { x.setAttribute('aria-checked', x.getAttribute('data-map') === T.mapId ? 'true' : 'false'); });
   }
 
   function buildPaints() {
@@ -466,6 +517,20 @@
   }
   tap($('mAttack'), function () { wantBig(); startRun('attack'); });
   tap($('mFree'), function () { wantBig(); startRun('free'); });
+  tap($('mChal'), function () { wantBig(); startRun('challenge'); });
+  function goMap(id) {
+    if (id === T.mapId || !T.maps[id]) return;
+    save.map = id; persist();
+    var q = location.search.replace(/[?&]map=[a-z]+/, '').replace(/^&/, '?');
+    q += (q ? '&' : '?') + 'map=' + id;
+    setTimeout(function () { location.replace(location.pathname + q); }, 120);
+  }
+  Object.keys(T.maps).forEach(function (id) {
+    var b = document.createElement('button');
+    b.className = 'mapb'; b.textContent = T.maps[id].name; b.setAttribute('role', 'radio'); b.setAttribute('data-map', id);
+    tap(b, function () { goMap(id); });
+    $('maps').appendChild(b);
+  });
   tap($('helpBtn'), function () { showHelp(true); });
   tap($('helpClose'), function () { showHelp(false); });
   tap($('pauseBtn'), function () { audio.init(); pause(true); });
@@ -500,8 +565,8 @@
     fx.step(DT, sim.car, sim);
     if (mode === 'play') {
       runTime += DT;
-      if (gameMode === 'attack') { timeLeft -= DT; if (timeLeft <= 0) { timeLeft = 0; finishAttack(); } }
-      else if (sim.stats.best > save.best.free) { save.best.free = sim.stats.best; if (sim.stats.best - freeBestShown > 0) { freeBestShown = sim.stats.best; persistSoon(); } }
+      if (timed()) { timeLeft -= DT; if (timeLeft <= 0) { timeLeft = 0; finishAttack(); } }
+      else if (sim.stats.best > best('free')) { save.best[bk('free')] = sim.stats.best; if (sim.stats.best - freeBestShown > 0) { freeBestShown = sim.stats.best; persistSoon(); } }
     }
     // a stuck demo car (menu) gets put back on the road
     if (mode === 'menu' && sim.car.speed() < 1) { sim._stuck = (sim._stuck || 0) + DT; if (sim._stuck > 2.5) { sim._stuck = 0; sim.resetCar(sim.loc.i + 10, 15); copyPrev(); } } else sim._stuck = 0;
@@ -568,13 +633,16 @@
     var s = BN.load(SAVE_KEY, null);
     if (s && typeof s === 'object') {
       save.best = Object.assign({ attack: 0, free: 0 }, s.best || {});
+      save.medals = s.medals && typeof s.medals === 'object' ? s.medals : {};
+      if (s.map && T.maps[s.map]) save.map = s.map;
+      if (save.map !== T.mapId && !/[?&]map=/.test(location.search) && !AUTOPLAY && !CAPTURE) { goMap(save.map); return; }
       save.medal = s.medal | 0; save.paint = Math.min(PAINTS.length - 1, s.paint | 0); save.manual = !!s.manual;
     }
     world.setPaint(PAINTS[save.paint]);
     $('manualTog').checked = save.manual;
     buildPaints();
     toMenu();
-    if (AUTOPLAY) { $('menu').hidden = true; mode = 'play'; gameMode = 'free'; showHud(!document.documentElement.classList.contains('clean')); sim.resetCar(T.start + 1400, 18); copyPrev(); }
+    if (AUTOPLAY) { $('menu').hidden = true; mode = 'play'; gameMode = 'free'; showHud(!document.documentElement.classList.contains('clean')); sim.resetCar((T.start + 1400) % T.n, 18); copyPrev(); }
     if (CAPTURE) {
       var fake = 0; last = 0;
       SS.debug.tick = function (n, fps, quick) { for (var i = 0; i < (n || 1); i++) { fake += 1000 / (fps || 30); skipRender = !!quick && i < n - 1; frame(fake); } skipRender = false; };
