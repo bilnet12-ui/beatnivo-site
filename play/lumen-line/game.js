@@ -12,14 +12,16 @@ if (BN.touch) document.documentElement.classList.add('touch');
 /* ---------- world ---------- */
 const W = 440;            // world column width
 const M = 12;             // world units per metre
-const FLOOR = 830;        // trench floor in metres
+const FLOOR = 1730;       // bottom of the deepest sea in metres
 
 const ZONES = [
   { id: 'sun', name: 'Sunlit Shallows', from: 0, note: 'Warm, bright water full of small fry.', jelly: '#BFE9FF' },
   { id: 'reef', name: 'Twilight Reef', from: 50, note: 'Coral ledges where the light starts to fade.', jelly: '#FF9FD0' },
   { id: 'drift', name: 'Midnight Drift', from: 160, note: 'Dark open water. Bring a good lantern.', jelly: '#9C8CFF' },
   { id: 'glow', name: 'Abyssal Glow', from: 320, note: 'Everything down here makes its own light.', jelly: '#38D9C5' },
-  { id: 'core', name: 'Trench Core', from: 520, note: 'The bottom of the world. Legends live here.', jelly: '#FF795F' }
+  { id: 'core', name: 'Trench Core', from: 520, note: 'The bottom of the old trench. Legends live here.', jelly: '#FF795F' },
+  { id: 'rift', name: 'Hadal Rift', from: 830, note: 'A crack below the trench. Only a Deep Trawler can reach it.', jelly: '#FF4F8B', boat: 1 },
+  { id: 'star', name: 'Starless Sea', from: 1250, note: 'Far out where no map goes. Bring the Abyss Cutter.', jelly: '#B48CFF', boat: 2 }
 ];
 function zoneAt(m) { let z = 0; for (let i = 0; i < ZONES.length; i++) if (m >= ZONES[i].from) z = i; return z; }
 
@@ -32,6 +34,9 @@ const SPECIES = [
   { id: 'goby', name: 'Bubble Goby', z: 0, shape: 'fish', col: '#A6F0E4', fin: '#5FC9B8', v: 3, d: [2, 50], w: 8, s: 8 },
   { id: 'sandsnout', name: 'Sandsnout', z: 0, shape: 'eel', col: '#E8C27A', fin: '#C99A4A', v: 5, d: [5, 65], w: 4, s: 10 },
   { id: 'rippleray', name: 'Ripple Ray', z: 0, shape: 'ray', col: '#7FB8FF', fin: '#4F8BE0', v: 7, d: [12, 70], w: 3, s: 12 },
+  { id: 'glassfry', name: 'Glass Fry', z: 0, shape: 'fish', col: '#E6F6FF', fin: '#9FD8FF', v: 4, d: [4, 60], w: 6, s: 7 },
+  { id: 'surfcrab', name: 'Surf Skimmer', z: 0, shape: 'ray', col: '#FFB36B', fin: '#FF795F', v: 8, d: [8, 72], w: 3, s: 10 },
+  { id: 'rainbow', name: 'Rainbow Minnow', z: 0, shape: 'fish', col: '#FF6FAE', fin: '#38D9C5', v: 120, d: [6, 70], w: 0.12, s: 11, rare: true, stripes: '#FFCA42' },
   { id: 'crown', name: 'Crown Snapper', z: 0, shape: 'fish', col: '#FF795F', fin: '#FFCA42', v: 40, d: [25, 75], w: 0.45, s: 19, trophy: true },
 
   { id: 'ribbon', name: 'Ribbon Eel', z: 1, shape: 'eel', col: '#FF9F2E', fin: '#FFCA42', v: 14, d: [48, 150], w: 6, s: 14 },
@@ -41,6 +46,9 @@ const SPECIES = [
   { id: 'kelpwrasse', name: 'Kelp Wrasse', z: 1, shape: 'fish', col: '#7BD66A', fin: '#38D9C5', v: 16, d: [50, 140], w: 6, s: 12, stripes: '#4FB44A' },
   { id: 'tidepuffer', name: 'Tide Puffer', z: 1, shape: 'puffer', col: '#FFCA42', fin: '#FF9F2E', v: 21, d: [60, 160], w: 4, s: 12 },
   { id: 'dusksquid', name: 'Dusk Squid', z: 1, shape: 'squid', col: '#B48CFF', fin: '#8A62E0', v: 27, d: [90, 180], w: 3, s: 13, glow: '#C8B5FF' },
+  { id: 'anemfish', name: 'Anemone Darter', z: 1, shape: 'fish', col: '#FF9F2E', fin: '#F4F6FB', v: 19, d: [52, 150], w: 5, s: 11, stripes: '#F4F6FB' },
+  { id: 'reefnaut', name: 'Reef Nautilus', z: 1, shape: 'nautilus', col: '#FFD9B0', fin: '#FF7F8F', v: 33, d: [85, 180], w: 2.5, s: 12 },
+  { id: 'opal', name: 'Opal Seahorse', z: 1, shape: 'eel', col: '#F1E6FF', fin: '#38D9C5', v: 420, d: [70, 175], w: 0.1, s: 13, rare: true, glow: '#F1E6FF' },
   { id: 'sovereign', name: 'Reef Sovereign', z: 1, shape: 'fish', col: '#2459F5', fin: '#FFCA42', v: 120, d: [100, 165], w: 0.4, s: 24, trophy: true, stripes: '#FFCA42' },
 
   { id: 'hatchet', name: 'Hatchet Gleam', z: 2, shape: 'fish', col: '#C9D6F5', fin: '#8B9CCB', v: 45, d: [158, 300], w: 6, s: 12, glow: '#BFE9FF', tall: true },
@@ -50,6 +58,9 @@ const SPECIES = [
   { id: 'gloomskate', name: 'Gloomskate', z: 2, shape: 'ray', col: '#3B4A8C', fin: '#9C8CFF', v: 52, d: [165, 320], w: 5, s: 17, glow: '#9C8CFF' },
   { id: 'inkling', name: 'Inkling', z: 2, shape: 'squid', col: '#2A2F60', fin: '#FF795F', v: 68, d: [180, 330], w: 4, s: 12, glow: '#FF795F' },
   { id: 'spinebelly', name: 'Spinebelly', z: 2, shape: 'puffer', col: '#5B6FB0', fin: '#38D9C5', v: 82, d: [200, 340], w: 3, s: 13, glow: '#38D9C5' },
+  { id: 'mooneye', name: 'Mooneye', z: 2, shape: 'fish', col: '#DDE6FF', fin: '#5B8CFF', v: 64, d: [170, 330], w: 4, s: 13, glow: '#DDE6FF', tall: true },
+  { id: 'driftray', name: 'Midnight Manta', z: 2, shape: 'ray', col: '#141F4A', fin: '#FFCA42', v: 95, d: [220, 340], w: 2, s: 21, glow: '#FFCA42' },
+  { id: 'aurora', name: 'Aurora Ribbon', z: 2, shape: 'eel', col: '#38D9C5', fin: '#FF6FAE', v: 1200, d: [200, 330], w: 0.09, s: 18, rare: true, glow: '#9CFFE9' },
   { id: 'leviathan', name: 'Drift Leviathan', z: 2, shape: 'eel', col: '#2459F5', fin: '#38D9C5', v: 350, d: [235, 320], w: 0.35, s: 30, trophy: true, glow: '#38D9C5' },
 
   { id: 'angler', name: 'Lumen Angler', z: 3, shape: 'angler', col: '#3A2F6B', fin: '#5B4BA8', v: 140, d: [318, 500], w: 6, s: 15, glow: '#FFCA42' },
@@ -59,6 +70,9 @@ const SPECIES = [
   { id: 'bristle', name: 'Bristlemouth', z: 3, shape: 'fish', col: '#24305E', fin: '#38D9C5', v: 155, d: [320, 520], w: 6, s: 13, glow: '#38D9C5', teeth: true, long: true },
   { id: 'ghostnaut', name: 'Ghost Nautilus', z: 3, shape: 'nautilus', col: '#DDE6FF', fin: '#9C8CFF', v: 190, d: [340, 530], w: 4, s: 13, glow: '#DDE6FF' },
   { id: 'abysspuff', name: 'Abyss Puffer', z: 3, shape: 'puffer', col: '#3A2F6B', fin: '#FFCA42', v: 230, d: [380, 540], w: 3, s: 14, glow: '#FFCA42' },
+  { id: 'lampjaw', name: 'Lampjaw', z: 3, shape: 'angler', col: '#1F1A44', fin: '#FF6FAE', v: 245, d: [360, 540], w: 4, s: 15, glow: '#FF6FAE' },
+  { id: 'veilsquid', name: 'Veil Squid', z: 3, shape: 'squid', col: '#5B4BA8', fin: '#38D9C5', v: 200, d: [330, 530], w: 4, s: 14, glow: '#38D9C5' },
+  { id: 'starfire', name: 'Starfire Koi', z: 3, shape: 'fish', col: '#FFCA42', fin: '#FF795F', v: 3200, d: [340, 540], w: 0.08, s: 17, rare: true, glow: '#FFE08A', stripes: '#FF795F' },
   { id: 'glowmaw', name: 'Glowmaw', z: 3, shape: 'angler', col: '#2A1E5C', fin: '#38D9C5', v: 900, d: [420, 520], w: 0.3, s: 28, trophy: true, glow: '#38D9C5' },
 
   { id: 'obsidian', name: 'Obsidian Grouper', z: 4, shape: 'fish', col: '#2E3450', fin: '#38D9C5', v: 380, d: [518, 800], w: 6, s: 17, glow: '#38D9C5', stripes: '#38D9C5' },
@@ -68,32 +82,66 @@ const SPECIES = [
   { id: 'magmaeel', name: 'Magma Eel', z: 4, shape: 'eel', col: '#3A1A14', fin: '#FF795F', v: 420, d: [525, 800], w: 5, s: 19, glow: '#FF795F' },
   { id: 'trenchang', name: 'Trench Angler', z: 4, shape: 'angler', col: '#141A33', fin: '#FF795F', v: 520, d: [560, 800], w: 4, s: 17, glow: '#FF795F' },
   { id: 'prismpuff', name: 'Prism Puffer', z: 4, shape: 'puffer', col: '#BFF5EE', fin: '#2459F5', v: 620, d: [600, 800], w: 3, s: 15, glow: '#BFF5EE' },
-  { id: 'monarch', name: 'Pale Monarch', z: 4, shape: 'fish', col: '#F4F6FB', fin: '#FFCA42', v: 2500, d: [700, 800], w: 0.3, s: 34, trophy: true, glow: '#FFCA42', stripes: '#FFCA42' }
+  { id: 'cinder', name: 'Cinder Ray', z: 4, shape: 'ray', col: '#2A1410', fin: '#FF9F2E', v: 480, d: [560, 820], w: 4, s: 20, glow: '#FF9F2E' },
+  { id: 'basalt', name: 'Basalt Puffer', z: 4, shape: 'puffer', col: '#2E3450', fin: '#FF795F', v: 440, d: [540, 820], w: 4, s: 15, glow: '#FF795F' },
+  { id: 'diamond', name: 'Diamond Nautilus', z: 4, shape: 'nautilus', col: '#F4F6FB', fin: '#5B8CFF', v: 7500, d: [600, 820], w: 0.07, s: 16, rare: true, glow: '#FFFFFF' },
+  { id: 'monarch', name: 'Pale Monarch', z: 4, shape: 'fish', col: '#F4F6FB', fin: '#FFCA42', v: 2500, d: [700, 820], w: 0.3, s: 34, trophy: true, glow: '#FFCA42', stripes: '#FFCA42' },
+
+  { id: 'riftcod', name: 'Rift Cod', z: 5, shape: 'fish', col: '#3A1A2A', fin: '#FF4F8B', v: 900, d: [828, 1260], w: 6, s: 17, glow: '#FF4F8B' },
+  { id: 'hadalsnail', name: 'Hadal Shell', z: 5, shape: 'nautilus', col: '#FFC2D6', fin: '#FF4F8B', v: 1050, d: [850, 1260], w: 5, s: 15, glow: '#FFC2D6' },
+  { id: 'smokeeel', name: 'Smoker Eel', z: 5, shape: 'eel', col: '#2A2030', fin: '#FF9F2E', v: 1150, d: [870, 1260], w: 5, s: 20, glow: '#FF9F2E' },
+  { id: 'chimney', name: 'Chimney Puffer', z: 5, shape: 'puffer', col: '#5A2A20', fin: '#FFCA42', v: 1250, d: [900, 1260], w: 4, s: 16, glow: '#FFCA42' },
+  { id: 'ventray', name: 'Vent Ray', z: 5, shape: 'ray', col: '#1A0E1A', fin: '#FF4F8B', v: 1400, d: [950, 1260], w: 4, s: 23, glow: '#FF4F8B' },
+  { id: 'gulper', name: 'Pink Gulper', z: 5, shape: 'angler', col: '#3A1030', fin: '#FF9FD0', v: 1600, d: [1000, 1260], w: 3, s: 18, glow: '#FF9FD0' },
+  { id: 'riftking', name: 'Rift Kraken', z: 5, shape: 'squid', col: '#FF4F8B', fin: '#FFCA42', v: 6000, d: [1080, 1250], w: 0.28, s: 32, trophy: true, glow: '#FF4F8B' },
+  { id: 'phoenix', name: 'Phoenix Eel', z: 5, shape: 'eel', col: '#FF795F', fin: '#FFE08A', v: 18000, d: [900, 1260], w: 0.06, s: 22, rare: true, glow: '#FFE08A' },
+
+  { id: 'starling', name: 'Starling', z: 6, shape: 'fish', col: '#20184A', fin: '#B48CFF', v: 2200, d: [1248, 1720], w: 6, s: 15, glow: '#B48CFF' },
+  { id: 'nebula', name: 'Nebula Jelly-fin', z: 6, shape: 'ray', col: '#2A1E5C', fin: '#FF9FD0', v: 2500, d: [1270, 1720], w: 5, s: 22, glow: '#FF9FD0' },
+  { id: 'quasar', name: 'Quasar Squid', z: 6, shape: 'squid', col: '#DDE6FF', fin: '#B48CFF', v: 2900, d: [1300, 1720], w: 4, s: 17, glow: '#DDE6FF' },
+  { id: 'cometpuff', name: 'Comet Puffer', z: 6, shape: 'puffer', col: '#0E1030', fin: '#38D9C5', v: 3100, d: [1350, 1720], w: 4, s: 16, glow: '#38D9C5' },
+  { id: 'orbitnaut', name: 'Orbit Nautilus', z: 6, shape: 'nautilus', col: '#B48CFF', fin: '#FFCA42', v: 3500, d: [1400, 1720], w: 3, s: 16, glow: '#FFCA42' },
+  { id: 'voidangler', name: 'Void Angler', z: 6, shape: 'angler', col: '#0A0820', fin: '#B48CFF', v: 4000, d: [1450, 1720], w: 3, s: 19, glow: '#B48CFF', teeth: true },
+  { id: 'eclipse', name: 'Eclipse Whale-eel', z: 6, shape: 'eel', col: '#0A0820', fin: '#FFCA42', v: 15000, d: [1550, 1720], w: 0.25, s: 38, trophy: true, glow: '#FFCA42' },
+  { id: 'celestial', name: 'Celestial Koi', z: 6, shape: 'fish', col: '#F4F6FB', fin: '#B48CFF', v: 50000, d: [1350, 1720], w: 0.05, s: 20, rare: true, glow: '#FFFFFF', stripes: '#FFCA42' }
 ];
 const SP = {}; SPECIES.forEach((s) => { SP[s.id] = s; });
 
 /* ---------- upgrades ---------- */
 const UPG = [
-  { id: 'line', name: 'Longer line', icon: 'line', col: C.mint, vals: [40, 70, 110, 160, 220, 300, 400, 520, 650, 800], cost: [25, 60, 140, 280, 520, 950, 1700, 3000, 5200], fmt: (v) => v + ' m' },
-  { id: 'reel', name: 'Faster reel', icon: 'reel', col: C.sun, vals: [9, 11, 13, 16, 19, 23, 27, 32], cost: [30, 90, 200, 420, 800, 1500, 2800], fmt: (v) => v + ' m/s' },
-  { id: 'bucket', name: 'Bigger bucket', icon: 'bucket', col: C.coral, vals: [3, 4, 5, 6, 8, 10, 12, 15, 18], cost: [20, 55, 120, 240, 480, 900, 1600, 2900], fmt: (v) => v + ' fish' },
-  { id: 'lamp', name: 'Brighter lantern', icon: 'lamp', col: C.sun, vals: [70, 95, 125, 160, 200, 245], cost: [90, 240, 520, 1100, 2200], fmt: (v) => Math.round(v / M) + ' m glow' },
-  { id: 'lure', name: 'Glow lure', icon: 'lure', col: C.mint, vals: [0, 22, 38, 56, 78], cost: [160, 450, 1100, 2500], fmt: (v) => (v ? Math.round(v / M * 10) / 10 + ' m pull' : 'none') }
+  { id: 'boat', name: 'Bigger boat', icon: 'boat', col: C.coral, vals: [0, 1, 2], cost: [9000, 60000], fmt: (v) => BOATS[v].name, note: (v) => 'reaches ' + BOATS[v].cap + ' m' },
+  { id: 'line', name: 'Longer line', icon: 'line', col: C.mint, vals: [40, 70, 110, 160, 220, 300, 400, 520, 650, 800, 950, 1100, 1240, 1450, 1720], cost: [25, 60, 140, 280, 520, 950, 1700, 3000, 5200, 11000, 18000, 28000, 45000, 70000], fmt: (v) => v + ' m' },
+  { id: 'reel', name: 'Faster reel', icon: 'reel', col: C.sun, vals: [9, 11, 13, 16, 19, 23, 27, 32, 38, 45, 52], cost: [30, 90, 200, 420, 800, 1500, 2800, 6000, 14000, 30000], fmt: (v) => v + ' m/s' },
+  { id: 'bucket', name: 'Bigger bucket', icon: 'bucket', col: C.coral, vals: [3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 26, 30], cost: [20, 55, 120, 240, 480, 900, 1600, 2900, 7000, 16000, 34000], fmt: (v) => v + ' fish' },
+  { id: 'lamp', name: 'Brighter lantern', icon: 'lamp', col: C.sun, vals: [70, 95, 125, 160, 200, 245, 290, 340], cost: [90, 240, 520, 1100, 2200, 6500, 15000], fmt: (v) => Math.round(v / M) + ' m glow' },
+  { id: 'lure', name: 'Glow lure', icon: 'lure', col: C.mint, vals: [0, 22, 38, 56, 78, 100, 125], cost: [160, 450, 1100, 2500, 7000, 18000], fmt: (v) => (v ? Math.round(v / M * 10) / 10 + ' m pull' : 'none') },
+  { id: 'guard', name: 'Rubber-coated line', icon: 'guard', col: C.blue, vals: [0, 1, 2, 3, 5], cost: [400, 1500, 5000, 16000], fmt: (v) => (v ? v + (v > 1 ? ' zaps' : ' zap') + ' blocked' : 'none') },
+  { id: 'luck', name: 'Lucky charm', icon: 'luck', col: C.sun, vals: [1, 1.6, 2.3, 3, 4, 5], cost: [700, 2400, 8000, 22000, 55000], fmt: (v) => (v > 1 ? '×' + v + ' super rares' : 'normal luck') }
 ];
+const BOATS = [
+  { name: 'Coral Skiff', cap: 820, hull: '#FF795F', cabin: '#2459F5' },
+  { name: 'Deep Trawler', cap: 1240, hull: '#FFCA42', cabin: '#101D3D' },
+  { name: 'Abyss Cutter', cap: 1720, hull: '#38D9C5', cabin: '#6C59D9' }
+];
+function boatCap() { return BOATS[lv('boat')].cap; }
+function lineLen() { return Math.min(stat('line'), boatCap()); }
 const UP = {}; UPG.forEach((u) => { UP[u.id] = u; });
 const ICONS = {
   line: '<path d="M6 3v10a6 6 0 0 0 12 0" stroke="#38D9C5"/><path d="M18 13l-2-2M18 13l2-2" stroke="#38D9C5"/>',
   reel: '<circle cx="12" cy="12" r="7" stroke="#FFCA42"/><circle cx="12" cy="12" r="2" stroke="#FFCA42"/><path d="M12 5v-2M19 12h2" stroke="#FFCA42"/>',
   bucket: '<path d="M5 8h14l-2 12H7z" stroke="#FF795F"/><path d="M7 8a5 5 0 0 1 10 0" stroke="#FF795F"/>',
   lamp: '<path d="M9 4h6M8 7h8l-1 9H9z" stroke="#FFCA42"/><path d="M12 10v3" stroke="#FFCA42"/><path d="M10 19h4" stroke="#FFCA42"/>',
-  lure: '<circle cx="12" cy="9" r="3" stroke="#38D9C5"/><path d="M12 12v4a3 3 0 0 1-6 0" stroke="#38D9C5"/><path d="M5 5l2 2M19 5l-2 2M12 2v2" stroke="#38D9C5"/>'
+  lure: '<circle cx="12" cy="9" r="3" stroke="#38D9C5"/><path d="M12 12v4a3 3 0 0 1-6 0" stroke="#38D9C5"/><path d="M5 5l2 2M19 5l-2 2M12 2v2" stroke="#38D9C5"/>',
+  boat: '<path d="M3 14h18l-3 5H6z" stroke="#FF795F"/><path d="M8 14V8h6v6M11 8V4" stroke="#FF795F"/>',
+  guard: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" stroke="#5B8CFF"/><path d="M13 7l-3 5h4l-3 5" stroke="#FFCA42"/>',
+  luck: '<path d="M12 12c-3-5-8-3-6 1 2 3 6-1 6-1zM12 12c5-3 3-8-1-6-3 2 1 6 1 6zM12 12c3 5 8 3 6-1-2-3-6 1-6 1zM12 12c-5 3-3 8 1 6 3-2-1-6-1-6z" stroke="#FFCA42"/>'
 };
 function lv(id) { return save.lv[id] || 0; }
 function stat(id) { const u = UP[id]; return u.vals[Math.min(lv(id), u.vals.length - 1)]; }
 
 /* ---------- save ---------- */
 let save;
-function freshSave() { return { coins: 0, lv: { line: 0, reel: 0, bucket: 0, lamp: 0, lure: 0 }, log: {}, zone: 0, best: 0, deepest: 0, dives: 0, mute: false, seenHelp: false }; }
+function freshSave() { return { coins: 0, lv: { boat: 0, line: 0, reel: 0, bucket: 0, lamp: 0, lure: 0, guard: 0, luck: 0 }, log: {}, zone: 0, best: 0, deepest: 0, dives: 0, mute: false, seenHelp: false }; }
 function loadSave() {
   const d = BN.load(SAVE_KEY, null);
   save = Object.assign(freshSave(), d && typeof d === 'object' ? d : {});
@@ -150,6 +198,7 @@ function rand(a, b) { return a + rnd() * (b - a); }
 
 function spawnWorld(maxM) {
   st.fish = []; st.jellies = [];
+  const luck = stat('luck');
   let y = 4 * M;
   const end = (maxM + 6) * M;
   while (y < end) {
@@ -157,16 +206,17 @@ function spawnWorld(maxM) {
     const n = rnd() < 0.45 ? 2 : 1;
     for (let k = 0; k < n; k++) {
       const pool = SPECIES.filter((s) => m >= s.d[0] && m <= s.d[1]);
-      let tot = 0; pool.forEach((s) => { tot += s.w; });
+      const wt = (s) => s.w * (s.rare ? luck : 1);
+      let tot = 0; pool.forEach((s) => { tot += wt(s); });
       let r = rnd() * tot, sp = pool[0];
-      for (const s of pool) { r -= s.w; if (r <= 0) { sp = s; break; } }
+      for (const s of pool) { r -= wt(s); if (r <= 0) { sp = s; break; } }
       if (!sp) continue;
       const dir = rnd() < 0.5 ? -1 : 1;
-      st.fish.push({ sp, x: rand(24, W - 24), y: y + rand(-14, 14), dir, spd: rand(18, 42) * (sp.trophy ? 1.5 : 1) * (sp.shape === 'puffer' || sp.shape === 'nautilus' ? 0.5 : 1), ph: rnd() * 6.28, flee: 0 });
+      st.fish.push({ sp, x: rand(24, W - 24), y: y + rand(-14, 14), dir, spd: rand(18, 42) * (sp.trophy ? 1.5 : sp.rare ? 1.8 : 1) * (sp.shape === 'puffer' || sp.shape === 'nautilus' ? 0.5 : 1), ph: rnd() * 6.28, flee: 0 });
     }
-    // jellies get more common with depth
-    if (m > 42) {
-      const jc = Math.min(0.34, 0.08 + m / 2800);
+    // jellies get a little more common with depth, but stay rare
+    if (m > 60) {
+      const jc = Math.min(0.15, 0.035 + m / 9000);
       if (rnd() < jc) {
         const z = zoneAt(m);
         st.jellies.push({ x: rand(30, W - 30), y: y + rand(-10, 10), r: rand(11, 16) + z * 1.2, ph: rnd() * 6.28, col: ZONES[z].jelly, vx: rand(-12, 12) });
@@ -178,7 +228,7 @@ function spawnWorld(maxM) {
 
 function startDive() {
   if (st.phase !== 'hub') return;
-  st.maxM = stat('line');
+  st.maxM = lineLen(); st.shield = stat('guard');
   spawnWorld(st.maxM);
   st.caught = []; st.pops = []; st.lost = []; st.seen = {}; st.fullNote = false;
   st.deepM = 0; st.reason = ''; st.newZone = -1;
@@ -236,7 +286,7 @@ function land() {
     d.innerHTML = '<span></span><small></small>';
     d.firstChild.textContent = g.sp.name;
     if (newOnes.includes(g.sp.id)) { const n = document.createElement('span'); n.className = 'new'; n.textContent = 'NEW'; d.firstChild.appendChild(n); }
-    d.lastChild.textContent = g.n + ' × ' + g.sp.v + (g.sp.trophy ? ' · Trophy' : '');
+    d.lastChild.textContent = g.n + ' × ' + g.sp.v + (g.sp.trophy ? ' · Trophy' : g.sp.rare ? ' · Super rare' : '');
     const b = document.createElement('b'); b.textContent = '+' + g.sp.v * g.n;
     li.append(c, d, b); list.appendChild(li);
   });
@@ -270,25 +320,28 @@ function banner(top, big, warn) {
 function hud() {
   const m = st.phase === 'hub' || st.phase === 'land' ? 0 : Math.max(0, Math.round(st.hook.y / M));
   $('hDepth').textContent = m;
-  $('hMax').textContent = '/ ' + (st.phase === 'hub' ? stat('line') : st.maxM) + ' m';
+  $('hMax').textContent = '/ ' + (st.phase === 'hub' ? lineLen() : st.maxM) + ' m';
   const cap = stat('bucket');
   $('hCatch').textContent = st.caught.length + '/' + cap;
   $('hCatchPill').classList.toggle('full', st.caught.length >= cap);
   $('hCoins').textContent = save.coins.toLocaleString('en-US');
 }
 function renderHub() {
-  $('diveSub').textContent = 'Line reaches ' + stat('line') + ' m · bucket holds ' + stat('bucket');
+  $('diveSub').textContent = BOATS[lv('boat')].name + ' · line reaches ' + lineLen() + ' m · bucket holds ' + stat('bucket');
   const ul = $('upList'); ul.innerHTML = '';
   UPG.forEach((u) => {
     const l = lv(u.id), max = l >= u.vals.length - 1;
+    const needBoat = u.id === 'line' && !max && u.vals[l + 1] > boatCap();
     const row = document.createElement('div'); row.className = 'up';
     const cost = max ? 0 : u.cost[l];
     row.innerHTML = '<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[u.icon] + '</svg></div>' +
       '<div><h3></h3><p></p><div class="pips">' + u.vals.map((_, i) => '<i class="' + (i <= l ? 'on' : '') + '"></i>').join('') + '</div></div>';
     row.querySelector('h3').textContent = u.name;
-    row.querySelector('p').innerHTML = max ? '<b>' + u.fmt(u.vals[l]) + '</b> · max' : u.fmt(u.vals[l]) + ' → <b>' + u.fmt(u.vals[l + 1]) + '</b>';
+    row.querySelector('p').innerHTML = max ? '<b>' + u.fmt(u.vals[l]) + '</b> · max' : u.fmt(u.vals[l]) + ' → <b>' + u.fmt(u.vals[l + 1]) + '</b>' + (u.note ? ' · ' + u.note(u.vals[l + 1]) : '');
+    if (needBoat) row.querySelector('p').innerHTML = u.fmt(u.vals[l]) + ' · <b>needs a bigger boat</b>';
     const b = document.createElement('button'); b.className = 'buy' + (max ? ' max' : '');
     if (max) { b.textContent = 'MAX'; b.disabled = true; b.setAttribute('aria-label', u.name + ' is maxed'); }
+    else if (needBoat) { b.className = 'buy max'; b.textContent = 'BOAT'; b.disabled = true; b.setAttribute('aria-label', 'Buy a bigger boat first'); }
     else {
       b.innerHTML = '<i class="coin" aria-hidden="true"></i><span></span>';
       b.lastChild.textContent = cost.toLocaleString('en-US');
@@ -309,14 +362,14 @@ function renderHub() {
     box.innerHTML = '<h3><b></b><span></span></h3><p class="zl"></p><div class="fishes"></div>';
     box.querySelector('b').textContent = (zi + 1) + '. ' + z.name;
     box.querySelector('h3 span').textContent = open ? got + '/' + sp.length : 'from ' + z.from + ' m';
-    box.querySelector('.zl').textContent = open ? z.note : 'Undiscovered. Upgrade your line to reach ' + z.from + ' m.';
+    box.querySelector('.zl').textContent = open ? z.note : (z.boat && lv('boat') < z.boat ? 'Undiscovered. You need the ' + BOATS[z.boat].name + ' to sail here.' : 'Undiscovered. Upgrade your line to reach ' + z.from + ' m.');
     const grid = box.querySelector('.fishes');
     sp.forEach((s) => {
       const n = save.log[s.id] || 0;
-      const fc = document.createElement('div'); fc.className = 'fc' + (n ? '' : ' unk') + (s.trophy ? ' trophy' : '');
+      const fc = document.createElement('div'); fc.className = 'fc' + (n ? '' : ' unk') + (s.trophy ? ' trophy' : '') + (s.rare ? ' rare' : '');
       const c = document.createElement('canvas'); c.width = 88; c.height = 56; drawIcon(c, s, !!n);
       const name = document.createElement('span'); name.textContent = n ? s.name : '???';
-      const em = document.createElement('em'); em.textContent = n ? s.v + '¢' : (s.trophy ? 'Trophy' : '');
+      const em = document.createElement('em'); em.textContent = n ? s.v + '¢' : (s.trophy ? 'Trophy' : s.rare ? 'Super rare' : '');
       fc.title = n ? s.name + ': worth ' + s.v + ', caught ' + n : 'Not caught yet';
       fc.append(c, name, em); grid.appendChild(fc);
     });
@@ -327,10 +380,12 @@ function renderHub() {
 function buy(id) {
   const u = UP[id], l = lv(id);
   if (l >= u.vals.length - 1) return;
+  if (id === 'line' && u.vals[l + 1] > boatCap()) { sfx.no(); return; }
   if (save.coins < u.cost[l]) { sfx.no(); return; }
   save.coins -= u.cost[l]; save.lv[id] = l + 1;
   persist(); sfx.buy(); renderHub(); hud();
-  if (id === 'line') { const z = zoneAt(stat('line')); if (z > save.zone) banner('Your line now reaches', ZONES[z].name); }
+  if (id === 'line') { const z = zoneAt(lineLen()); if (z > save.zone) banner('Your line now reaches', ZONES[z].name); }
+  if (id === 'boat') banner('New boat', BOATS[lv('boat')].name + ' · new seas open');
 }
 function setTab(t) {
   $('tabUp').setAttribute('aria-selected', t === 'up'); $('tabLog').setAttribute('aria-selected', t === 'log');
@@ -358,6 +413,12 @@ function drawCreature(g, s, x, y, dir, t, scale, glowOnly) {
   }
   g.lineJoin = 'round';
   if (s.trophy) { g.shadowColor = C.sun; g.shadowBlur = 14; }
+  if (s.rare) {
+    g.shadowColor = s.glow || '#fff'; g.shadowBlur = 18;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) { const a = t * 1.7 + i * 1.57, rr = z * 1.5; const px = Math.cos(a) * rr, py = Math.sin(a) * rr * 0.6, k2 = z * 0.18 * (0.6 + 0.4 * Math.sin(t * 6 + i)); g.fillStyle = i % 2 ? '#FFE08A' : '#FFFFFF'; g.beginPath(); g.moveTo(px, py - k2 * 2); g.lineTo(px + k2 * 0.5, py); g.lineTo(px, py + k2 * 2); g.lineTo(px - k2 * 0.5, py); g.fill(); }
+    g.restore();
+  }
   const eye = (ex, ey, r) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill(); g.fillStyle = '#0b1020'; g.beginPath(); g.arc(ex + r * 0.25, ey, r * 0.55, 0, 7); g.fill(); };
   if (s.shape === 'fish' || s.shape === 'angler') {
     const len = z * (s.long ? 1.5 : 1.2), h = z * (s.tall ? 0.95 : 0.6) * (s.shape === 'angler' ? 1.15 : 1);
@@ -487,7 +548,7 @@ function wallEdge(y, side) {
   return -(1 - t) * 500 + t * (4 + n * 22);
 }
 function waterCol(m) {
-  const stops = [[0, [62, 140, 245]], [40, [36, 89, 245]], [140, [24, 50, 140]], [300, [16, 29, 61]], [550, [9, 15, 36]], [850, [4, 7, 18]]];
+  const stops = [[0, [62, 140, 245]], [40, [36, 89, 245]], [140, [24, 50, 140]], [300, [16, 29, 61]], [550, [9, 15, 36]], [850, [4, 7, 18]], [1000, [26, 6, 18]], [1250, [14, 4, 12]], [1400, [10, 6, 30]], [1750, [4, 3, 16]]];
   for (let i = 1; i < stops.length; i++) {
     if (m <= stops[i][0]) {
       const a = stops[i - 1], b = stops[i], f = (m - a[0]) / (b[0] - a[0]);
@@ -664,13 +725,23 @@ function drawBoat(t) {
   for (let x = viewL; x <= viewR + 20; x += 20) ctx.lineTo(x, Math.sin(x * 0.04 + t * 1.8) * 3 - 1);
   ctx.lineTo(viewR, 6); ctx.fill();
   ctx.save(); ctx.translate(BOAT_X, bob); ctx.rotate(tilt);
+  const bt = save ? Math.min(2, lv('boat')) : 0, B = BOATS[bt];
+  if (bt) { ctx.scale(1 + bt * 0.12, 1 + bt * 0.12); }
+  if (bt >= 1) { // winch crane at the stern
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-56, -16); ctx.lineTo(-56, -78); ctx.lineTo(-30, -78); ctx.stroke();
+    ctx.fillStyle = B.hull; ctx.beginPath(); ctx.arc(-56, -26, 6, 0, 7); ctx.fill();
+  }
+  if (bt >= 2) { // radar dish and flag
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.ellipse(-12, -62, 9, 4, -0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = C.coral; ctx.beginPath(); ctx.moveTo(-27, -86); ctx.lineTo(-12, -81); ctx.lineTo(-27, -76); ctx.fill();
+  }
   // hull
-  ctx.fillStyle = C.coral;
+  ctx.fillStyle = B.hull;
   ctx.beginPath(); ctx.moveTo(-62, -16); ctx.lineTo(66, -16); ctx.quadraticCurveTo(58, 8, 36, 10); ctx.lineTo(-46, 10); ctx.quadraticCurveTo(-60, 4, -62, -16); ctx.fill();
   ctx.fillStyle = C.ink; ctx.fillRect(-60, -18, 126, 5);
   ctx.fillStyle = '#d95a44'; ctx.fillRect(-50, -4, 92, 3);
   // cabin
-  ctx.fillStyle = C.blue; ctx.fillRect(-46, -44, 46, 28);
+  ctx.fillStyle = B.cabin; ctx.fillRect(-46, -44, 46, 28);
   ctx.fillStyle = C.mid; ctx.fillRect(-46, -48, 50, 6);
   ctx.fillStyle = C.mint; ctx.fillRect(-38, -38, 12, 10); ctx.fillRect(-20, -38, 12, 10);
   // lamp on mast
@@ -833,11 +904,12 @@ function update(dt) {
           }
           f.gone = true; st.caught.push(f);
           const firstNew = !save.log[f.sp.id] && !st.seen[f.sp.id];
-          st.pops.push({ x: f.x, y: f.y, txt: '+' + f.sp.v, col: f.sp.trophy ? C.sun : C.ink, t: 0, big: f.sp.trophy });
-          if (f.sp.trophy) { sfx.trophy(); banner('Trophy catch', f.sp.name); } else sfx.catch(f.sp.v);
-          if (firstNew && !f.sp.trophy) st.pops.push({ x: f.x, y: f.y - 18, txt: 'NEW', col: C.mint, t: 0 });
+          st.pops.push({ x: f.x, y: f.y, txt: '+' + f.sp.v, col: f.sp.trophy || f.sp.rare ? C.sun : C.ink, t: 0, big: f.sp.trophy || f.sp.rare });
+          if (f.sp.rare) { sfx.trophy(); setTimeout(() => sfx.trophy(), 380); banner('Super rare!', f.sp.name); }
+          else if (f.sp.trophy) { sfx.trophy(); banner('Trophy catch', f.sp.name); } else sfx.catch(f.sp.v);
+          if (firstNew && !f.sp.trophy && !f.sp.rare) st.pops.push({ x: f.x, y: f.y - 18, txt: 'NEW', col: C.mint, t: 0 });
           st.seen[f.sp.id] = 1;
-          if (st.caught.length >= cap && !st.fullNote) { st.fullNote = true; if (!f.sp.trophy) banner('Bucket full', 'Better fish swap out the cheapest'); }
+          if (st.caught.length >= cap && !st.fullNote) { st.fullNote = true; if (!f.sp.trophy && !f.sp.rare) banner('Bucket full', 'Better fish swap out the cheapest'); }
         }
       }
     }
@@ -846,6 +918,7 @@ function update(dt) {
     if (h.inv <= 0) {
       for (const j of st.jellies) {
         if (Math.hypot(j.x - h.x, j.y - h.y) < j.r + 6) {
+          if (st.shield > 0) { st.shield--; h.inv = 1.2; sfx.t(880, 0.12, 'sine', 0.25, 440); st.pops.push({ x: h.x, y: h.y, txt: 'Blocked!', col: '#5B8CFF', t: 0 }); break; }
           h.stun = 0.7; h.inv = 1.4; sfx.zap();
           if (st.caught.length) { const f = st.caught.pop(); f.x = h.x; f.y = h.y + 12; f.dir = rnd() < 0.5 ? -1 : 1; f.t = 0; st.lost.push(f); st.pops.push({ x: h.x, y: h.y, txt: '-' + f.sp.name, col: C.coral, t: 0 }); }
           else st.pops.push({ x: h.x, y: h.y, txt: 'Zap!', col: C.coral, t: 0 });
