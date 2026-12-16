@@ -23,9 +23,9 @@ const VAL = { c:[3,25], r:[30,120], e:[150,500], l:[800,2600] };
 const COLLECT = [].concat(ITEMS.r.map(x=>['r',x]), ITEMS.e.map(x=>['e',x]), ITEMS.l.map(x=>['l',x]));
 const TIERS = [
   { id:'locker',    name:'LOCKER',    icon:'🗄️', slots:8,  cols:4, mult:1,   inc:10,   unlock:0,     rw:[70,24,5.5,.5] },
-  { id:'garage',    name:'GARAGE',    icon:'🏠', slots:12, cols:4, mult:5,   inc:50,   unlock:2000,  rw:[66,25,8,1] },
-  { id:'warehouse', name:'WAREHOUSE', icon:'🏭', slots:15, cols:5, mult:25,  inc:250,  unlock:15000, rw:[62,26,10,2] },
-  { id:'vault',     name:'VAULT',     icon:'🏦', slots:15, cols:5, mult:120, inc:1000, unlock:80000, rw:[57,27,12.5,3.5] }
+  { id:'garage',    name:'GARAGE',    icon:'🏠', slots:12, cols:4, mult:5,   inc:50,   unlock:2000,  lvl:3,  rw:[66,25,8,1] },
+  { id:'warehouse', name:'WAREHOUSE', icon:'🏭', slots:15, cols:5, mult:25,  inc:250,  unlock:15000, lvl:6, rw:[62,26,10,2] },
+  { id:'vault',     name:'VAULT',     icon:'🏦', slots:15, cols:5, mult:120, inc:1000, unlock:80000, lvl:10, rw:[57,27,12.5,3.5] }
 ];
 const RIVALS = [
   { f:'🤠', n:'Tex',    c:'#e0913f', noise:.45, greed:.80 },
@@ -70,7 +70,7 @@ function load(){ try {
 
 /* ---------- Audio ---------- */
 const AU = { ctx:null, out:null };
-function au(){ if (AU.ctx) return AU.ctx; try { const C = window.AudioContext||window.webkitAudioContext; AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = S.mute?0:.5; AU.out.connect(AU.ctx.destination); } catch(e){} return AU.ctx; }
+function au(){ if (AU.ctx){ if (AU.ctx.state==='suspended') try{ AU.ctx.resume(); }catch(e){} return AU.ctx; } try { const C = window.AudioContext||window.webkitAudioContext; AU.ctx = new C(); AU.out = AU.ctx.createGain(); AU.out.gain.value = S.mute?0:.5; AU.out.connect(AU.ctx.destination); } catch(e){} return AU.ctx; }
 function tone(f, d, type, vol, slide, delay){ const c = AU.ctx; if (!c || S.mute) return; try {
   const t = c.currentTime + (delay||0), o = c.createOscillator(), g = c.createGain();
   o.type = type||'square'; o.frequency.setValueAtTime(f,t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t+d);
@@ -92,11 +92,18 @@ const SFX = {
   coin(){ tone(988,.08,'square',.1); tone(1319,.2,'square',.1,null,.08); },
   sad(){ tone(300,.25,'triangle',.15,180); },
   flash(){ tone(1800,.3,'sine',.06,600); },
+  door(){ noise(.75,.22,600); tone(70,.7,'sawtooth',.05,110); for (let i=0;i<7;i++) noise(.03,.12,2500,i*.09); },
+  light(){ tone(2200,.04,'square',.05); tone(110,.5,'sine',.06,null,.02); },
+  reveal(r){ const sc = { c:[523], r:[523,784], e:[523,659,988], l:[523,659,784,1047,1319] }[r];
+    sc.forEach((f,i)=>{ tone(f,.16,'triangle',.13,null,i*.07); tone(f*2,.1,'sine',.04,null,i*.07+.02); });
+    if (r!=='c') noise(.25,.05,6000, sc.length*.07); },
   buy(){ [0,.07,.14].forEach((d,i)=>tone(600+i*220,.1,'square',.08,null,d)); }
 };
 
 /* ---------- Helpers ---------- */
-const tierOk = t => S.best >= t.unlock || S.cash >= t.unlock;
+const tierOk = t => (S.best >= t.unlock || S.cash >= t.unlock) && S.level >= (t.lvl||1);
+const LV_T = ['Rookie Picker','Yard Sale Fan','Junk Hunter','Box Cracker','Locker Pro','Flip Artist','Treasure Nose','Auction Shark','Vault Raider','Gavel Legend'];
+const lvTitle = l => LV_T[Math.min(LV_T.length-1, Math.floor((l-1)/2))];
 const streakMult = () => 1 + .05*Math.min(S.streak, 10);
 const sellMult = () => 1 + .06*S.lv.haggle + .01*Object.keys(S.col).length + .05*(S.wk.appraiser||0);
 function roundTo(v, inc){ return Math.max(inc, Math.round(v/inc)*inc); }
@@ -107,7 +114,7 @@ function hud(){
   const canBuy = UPG.some(u => S.lv[u.id] < u.cost.length && S.cash >= u.cost[S.lv[u.id]]*1.5);
   $('upDot').classList.toggle('hidden', !canBuy);
   $('wkDot').classList.toggle('hidden', !WK.some(w => !(w.max && (S.wk[w.id]||0) >= w.max) && S.cash >= wkCost(w)*1.3));
-  $('lvl').textContent = S.level; $('xpFill').style.width = Math.min(100, 100*S.xp/xpNeed(S.level)) + '%';
+  $('lvl').textContent = 'Lv.' + S.level; $('lvlT').textContent = lvTitle(S.level); $('xpFill').style.width = Math.min(100, 100*S.xp/xpNeed(S.level)) + '%';
   $('streakPill').classList.toggle('hidden', S.streak < 2); $('streak').textContent = 'x' + streakMult().toFixed(2).replace(/0$/,'');
   if (!$('menu').classList.contains('hidden')) renderMenu();
 }
@@ -129,7 +136,7 @@ function genLot(ti){
   const items = [];
   for (let i=0;i<t.slots;i++){
     const it = genItem(t,q); const v = Math.random();
-    const sv = .28 + .08*S.lv.insider; it.vis = v < sv ? 'seen' : v < sv + .34 ? 'shadow' : 'box';
+    const sv = .12 + .06*S.lv.insider; it.vis = v < sv ? 'seen' : v < sv + .5 ? 'shadow' : 'box';
     items.push(it);
   }
   if (!items.some(i=>i.vis==='seen')) items[RI(0,items.length-1)].vis = 'seen';
@@ -186,7 +193,7 @@ function gainXP(n){
     S.xp -= xpNeed(S.level); S.level++;
     const top = TIERS.filter(tierOk).pop(), reward = Math.round(60*S.level*top.mult);
     S.cash += reward; S.best = Math.max(S.best,S.cash);
-    setTimeout(()=>{ banner('LEVEL ' + S.level, '⭐ +' + money(reward)); confetti(innerWidth/2, innerHeight*.4, 120, 6.3); [0,.1,.2,.3,.45].forEach((d,i)=>tone(523*Math.pow(1.19,i),.25,'square',.09,null,d)); hud(); countCash(); }, 1400);
+    setTimeout(()=>{ banner('LEVEL ' + S.level, lvTitle(S.level) + ' · +' + money(reward)); confetti(innerWidth/2, innerHeight*.4, 120, 6.3); [0,.1,.2,.3,.45].forEach((d,i)=>tone(523*Math.pow(1.19,i),.25,'square',.09,null,d)); hud(); countCash(); }, 1400);
   }
 }
 
@@ -244,7 +251,7 @@ function renderHub(){
     const b = document.createElement('button');
     b.className = 'lotc t-' + L.t.id + (L.locked?' locked':'');
     if (L.locked){
-      b.innerHTML = `<div class="door"><span class="emo">${L.t.icon}</span></div><div class="tname chunky">${L.t.name}</div><div class="meta"><span><span class="emo">💵</span>${money(L.t.unlock)}</span></div>`;
+      b.innerHTML = `<div class="door"><span class="emo">${L.t.icon}</span></div><div class="tname chunky">${L.t.name}</div><div class="meta"><span><span class="emo">⭐</span>${L.t.lvl||1}</span><span><span class="emo">💵</span>${money(L.t.unlock)}</span></div>`;
       b.onclick = () => { SFX.sad(); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),400); };
     } else {
       b.innerHTML = `${L.kind==='hot'?'<div class="tag chunky">🔥 HOT</div>':''}<div class="door"><span class="emo">${L.t.icon}</span></div><div class="tname chunky">${L.t.name}</div><div class="meta"><span><span class="emo">📦</span>${L.t.slots}</span><span><span class="emo">🔨</span>${money(L.open)}</span></div>`;
@@ -259,54 +266,78 @@ function renderHub(){
 }
 $('odd').onclick = e => { au(); SFX.coin(); S.cash += 100; fx('+$100', e.clientX, e.clientY); save(); renderHub(); };
 
-/* ---------- Lot: peek ---------- */
+/* ---------- Förrådet (rummet) ---------- */
 let L = null, A = null, flashLeft = 0, phase = '';
-function cellSize(){
-  if (!L) return;
-  const g = $('grid'), u = $('unit'), box = $('unitBox');
-  const cols = L.t.cols, rows = Math.ceil(L.t.slots/cols);
-  const wide = matchMedia('(min-aspect-ratio:5/4) and (max-height:760px)').matches;
-  const availW = (wide ? box.clientWidth : $('lotWrap').clientWidth) - 30;
-  let availH;
-  if (wide) availH = box.clientHeight - 40;
-  else { const used = $('stageTop').offsetHeight + $('panel').offsetHeight + 50; availH = $('lot').clientHeight - used; }
-  const gap = 7;
-  let c = Math.min((availW - gap*(cols-1))/cols, (availH - gap*(rows-1))/rows, 130);
-  c = Math.max(38, Math.floor(c));
-  g.style.gridTemplateColumns = `repeat(${cols}, ${c}px)`;
-  u.style.setProperty('--cell', c+'px');
+const UNIT_LET = 'ABCDEFGHJKLMNPRSTUVWXZ';
+function placeItems(items){
+  // prylarna står på golvet: längre bak = högre upp och mindre
+  const pts = [];
+  items.forEach(it => {
+    let best = null, bd = -1;
+    for (let k=0;k<40;k++){
+      const x = R(.07,.93), y = R(.56,.95);
+      let md = 9;
+      pts.forEach(p => { const d = Math.hypot((x-p.x)*1.6, (y-p.y)*2.2); if (d < md) md = d; });
+      if (md > bd){ bd = md; best = {x,y}; }
+      if (md > .2) break;
+    }
+    pts.push(best); it.x = best.x; it.y = best.y; it.s = .62 + (best.y-.56)/.39*.55;
+  });
 }
-function slotHTML(it, i){
-  let cls = 'slot ' + (it.vis==='seen' ? 'r-'+it.r : it.vis);
-  return `<div class="${cls}" data-i="${i}"><span class="emo">${it.e}</span>${it.vis==='seen'?`<span class="price">${money(it.v)}</span>`:''}</div>`;
+function cellSize(){}
+function itemHTML(it, i){
+  const z = Math.round(it.y*100);
+  const cls = 'it ' + (it.vis==='seen' ? 'seen r-'+it.r : it.vis);
+  const inner = it.vis==='box' ? '<span class="crate"></span>' : `<span class="emo">${it.e}</span>`;
+  return `<div class="${cls}" data-i="${i}" style="left:${(it.x*100).toFixed(1)}%;top:${(it.y*100).toFixed(1)}%;--s:${it.s.toFixed(2)};z-index:${z}">${inner}</div>`;
 }
-function renderGrid(){ $('grid').innerHTML = L.items.map(slotHTML).join(''); cellSize(); }
+function tagHTML(it, i){
+  if (it.vis !== 'seen') return '';
+  return `<div class="ptag r-${it.r}" data-t="${i}" style="left:${(it.x*100).toFixed(1)}%;top:${(it.y*100).toFixed(1)}%;--s:${it.s.toFixed(2)}">${money(it.v)}</div>`;
+}
+function renderGrid(){
+  $('items').innerHTML = L.items.map(itemHTML).join('');
+  $('tags').innerHTML = L.items.map(tagHTML).join('');
+}
 function updSlot(i, anim){
-  const el = $('grid').children[i], it = L.items[i];
-  el.outerHTML = slotHTML(it,i);
-  const n = $('grid').children[i];
-  if (anim) n.classList.add(anim);
+  const it = L.items[i], el = $('items').querySelector(`[data-i="${i}"]`);
+  const tmp = document.createElement('div'); tmp.innerHTML = itemHTML(it,i); const n = tmp.firstChild;
+  el.replaceWith(n); if (anim) n.classList.add(anim);
+  const old = $('tags').querySelector(`[data-t="${i}"]`); if (old) old.remove();
+  if (it.vis==='seen'){ tmp.innerHTML = tagHTML(it,i); const t = tmp.firstChild; t.classList.add('pop'); $('tags').appendChild(t); }
   return n;
 }
-function setPanel(p){ phase = p; ['pPeek','pBid','pOpen','pLost'].forEach(id => $(id).classList.toggle('hidden', id!==p)); }
+function setPanel(p){
+  phase = p;
+  const map = { pPeek:['pPeek','aPeek','bidders'], pBid:['pBid','aBid','bidders'], pOpen:['pRes'], pLost:['pRes'] };
+  ['pPeek','aPeek','pBid','aBid','bidders','pRes'].forEach(id => $(id).classList.toggle('hidden', !map[p].includes(id)));
+}
 function seenValue(){ return L.items.reduce((s,i)=>s+(i.vis==='seen'?i.v:0),0); }
+function setDoor(st){ const d = $('door'); d.className = st; }
 
 function startLot(i){
-  L = hubLots[i]; L.rv = [];
+  L = hubLots[i];
   const pool = RIVALS.slice().sort(()=>Math.random()-.5).slice(0, L.ti===0 ? RI(2,3) : 3);
-  L.rv = pool.map(p => ({ p, max:0, out:false, plan:-1, scared:0 }));
+  L.rv = pool.map(p => ({ p, max:0, out:false, plan:-1, st:'' }));
+  if (!L.items[0].x) placeItems(L.items);
+  L.code = pick(UNIT_LET) + '-' + RI(10,99);
   flashLeft = S.lv.flash + (S.wk.scout||0);
+  $('unit').className = 'u-' + L.t.id;
+  $('uTag').textContent = 'UNIT ' + L.code;
+  $('uInfo').textContent = L.t.name;
   show('lot'); setPanel('pPeek');
-  renderRivals(); renderGrid();
+  $('room').classList.remove('lit');
+  setDoor('');
+  renderBidders(); renderGrid();
   rivalMinds();
-  beginPeek();
   $('openP').textContent = money(L.open);
   $('flashN').textContent = flashLeft;
   $('bFlash').disabled = flashLeft <= 0;
   $('bFlash').classList.toggle('hidden', flashLeft === 0);
-  updEst();
-  requestAnimationFrame(cellSize);
+  L.est = null; updEst();
+  beginPeek();
 }
+
 /* ---------- Smygtitt ---------- */
 let PK = null;
 const peekTime = () => 8 + 2*S.lv.insider + (S.wk.scout ? 1 : 0);
@@ -319,64 +350,63 @@ function rivalMinds(){
   });
 }
 function beginPeek(){
-  const door = $('door'); door.classList.remove('up'); $('doorT').textContent = L.t.name;
-  $('dark').classList.remove('on'); $('peekHint').classList.add('go');
+  $('dark').classList.add('on'); $('peekHint').classList.add('go');
   PK = { left: peekTime(), total: peekTime(), on:false, acc:{}, last:performance.now(), bx:0, by:0, moved:false, t:0 };
   $('peekS').textContent = Math.ceil(PK.left); $('peekFill').style.width = '100%';
   $('bStart').disabled = true;
   setTimeout(() => {
     if (!PK) return;
-    door.classList.add('up'); noise(.9,.18,700); tone(90,.9,'sawtooth',.05,140);
-    setTimeout(() => { if (!PK) return; PK.on = true; $('dark').classList.add('on'); $('bStart').disabled = false; centerBeam(); requestAnimationFrame(peekLoop);
-      // rivalerna tittar också och avslöjar sig
-      L.rv.forEach((r,i)=> setTimeout(()=>{ if (!PK) return; const k = r.est/(L.t.slots*55*L.t.mult); say(i, k > 1.35 ? pick(['😍','🤩','ooh!']) : k > .8 ? pick(['🤔','hmm','👀']) : pick(['😒','meh','🥱']), 1600); }, R(600, PK.total*700)));
-    }, 750);
-  }, 350);
+    setDoor('peek'); SFX.door();
+    setTimeout(() => { if (!PK) return; PK.on = true; $('bStart').disabled = false; centerBeam(); requestAnimationFrame(peekLoop);
+      L.rv.forEach((r,i)=> setTimeout(()=>{ if (!PK) return; const k = r.est/(L.t.slots*55*L.t.mult); setStatus(i, k > 1.35 ? pick(['😍 ooh!','🤩 nice','😍 want it']) : k > .8 ? pick(['🤔 hmm','👀 looking','🤔 maybe']) : pick(['😒 meh','🥱 junk','😒 nah'])); }, R(700, PK.total*700)));
+    }, 700);
+  }, 300);
 }
-function centerBeam(){ const u = $('unit'); PK.bx = u.clientWidth/2; PK.by = u.clientHeight/2; setBeam(); }
+function centerBeam(){ const u = $('room'); PK.bx = u.clientWidth/2; PK.by = u.clientHeight*.75; setBeam(); }
 function setBeam(){
-  const d = $('dark'), c = parseFloat(getComputedStyle($('unit')).getPropertyValue('--cell')) || 70;
-  PK.br = c*.8; d.style.setProperty('--bx', PK.bx+'px'); d.style.setProperty('--by', PK.by+'px'); d.style.setProperty('--br', PK.br+'px');
+  const d = $('dark'), w = $('room').clientWidth;
+  PK.br = w*(.13 + .015*S.lv.flash); d.style.setProperty('--bx', PK.bx+'px'); d.style.setProperty('--by', PK.by+'px'); d.style.setProperty('--br', PK.br+'px');
 }
 function beamMove(e){
   if (!PK || !PK.on) return;
-  const r = $('unit').getBoundingClientRect();
+  const r = $('room').getBoundingClientRect();
   PK.bx = e.clientX - r.left; PK.by = e.clientY - r.top; PK.moved = true; setBeam();
-  if (PK.moved) $('peekHint').classList.remove('go');
+  $('peekHint').classList.remove('go');
 }
-$('unit').addEventListener('pointermove', beamMove);
-$('unit').addEventListener('pointerdown', beamMove);
+$('room').addEventListener('pointermove', beamMove);
+$('room').addEventListener('pointerdown', beamMove);
 function peekLoop(now){
   if (!PK || !PK.on) return;
   const dt = paused ? 0 : Math.min(.1,(now-PK.last)/1000); PK.last = now; PK.t += dt;
-  if (!PK.moved){ const u = $('unit'); PK.bx = u.clientWidth/2 + Math.sin(PK.t*1.3)*u.clientWidth*.3; PK.by = u.clientHeight/2 + Math.sin(PK.t*2.1)*u.clientHeight*.22; setBeam(); }
+  const rm = $('room');
+  if (!PK.moved){ PK.bx = rm.clientWidth/2 + Math.sin(PK.t*1.3)*rm.clientWidth*.33; PK.by = rm.clientHeight*.76 + Math.sin(PK.t*2.1)*rm.clientHeight*.12; setBeam(); }
   PK.left -= dt;
   $('peekS').textContent = Math.max(0, Math.ceil(PK.left)); $('peekFill').style.width = Math.max(0,100*PK.left/PK.total) + '%';
   if (PK.left <= 3 && Math.ceil(PK.left) !== PK.tk){ PK.tk = Math.ceil(PK.left); if (PK.tk > 0) SFX.tick(); }
-  // skuggor i ljuset blir identifierade
-  const ur = $('unit').getBoundingClientRect();
-  [...$('grid').children].forEach((el,i) => {
-    const it = L.items[i]; if (it.vis !== 'shadow') return;
+  const ur = rm.getBoundingClientRect();
+  L.items.forEach((it,i) => {
+    if (it.vis !== 'shadow') return;
+    const el = $('items').querySelector(`[data-i="${i}"]`); if (!el) return;
     const r = el.getBoundingClientRect(), cx = r.left+r.width/2-ur.left, cy = r.top+r.height/2-ur.top;
-    const inB = Math.hypot(cx-PK.bx, cy-PK.by) < PK.br*.75;
+    const inB = Math.hypot(cx-PK.bx, cy-PK.by) < PK.br*.8;
     PK.acc[i] = Math.max(0, (PK.acc[i]||0) + (inB ? dt : -dt*.5));
     let bar = el.querySelector('.eye');
-    if (PK.acc[i] > 0){ if (!bar){ bar = document.createElement('div'); bar.className='eye'; bar.innerHTML='<i></i>'; el.appendChild(bar); } bar.firstChild.style.width = Math.min(100, PK.acc[i]/.4*100)+'%'; }
+    if (PK.acc[i] > 0){ if (!bar){ bar = document.createElement('div'); bar.className='eye'; bar.innerHTML='<i></i>'; el.appendChild(bar); } bar.firstChild.style.width = Math.min(100, PK.acc[i]/.45*100)+'%'; }
     else if (bar) bar.remove();
-    if (PK.acc[i] >= .4){ it.vis = 'seen'; updSlot(i,'pop'); SFX.pop(it.r); if (it.r==='l'||it.r==='e') confetti(r.left+r.width/2, r.top+r.height/2, it.r==='l'?40:16, 6.3); updEst(); }
+    if (PK.acc[i] >= .45){ it.vis = 'seen'; updSlot(i,'pop'); SFX.reveal(it.r); if (it.r==='l'||it.r==='e') confetti(r.left+r.width/2, r.top+r.height/2, it.r==='l'?40:16, 6.3); updEst(); }
   });
   if (PK.left <= 0) return endPeek();
   requestAnimationFrame(peekLoop);
 }
 function endPeek(){
   if (!PK) return; PK = null;
-  $('dark').classList.remove('on'); $('peekHint').classList.remove('go');
-  [...document.querySelectorAll('.slot .eye')].forEach(e=>e.remove());
-  au(); SFX.gavel(); gavelHit(); auctSay('SOLD TO...?', 900);
-  banner('AUCTION!', '🔨'); startAuction();
+  $('peekHint').classList.remove('go');
+  document.querySelectorAll('#items .eye').forEach(e=>e.remove());
+  setDoor(''); SFX.door();
+  au(); setTimeout(()=>{ SFX.gavel(); banner('AUCTION!', '🔨'); startAuction(); }, 450);
 }
-function gavelHit(){ const g = $('gav'); g.classList.add('hit'); setTimeout(()=>g.classList.remove('hit'),140); }
-function auctSay(t, ms){ const b = $('ab'); b.textContent = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('on'), ms||900); }
+function gavelHit(){}
+function auctSay(t){ $('call').textContent = t; }
 function updEst(){
   const lv = S.lv.lens;
   if (!lv){ $('est').classList.add('hidden'); return; }
@@ -390,42 +420,49 @@ function flashAt(target){
   if (flashLeft <= 0 || phase!=='pPeek') return;
   const hid = L.items.map((it,i)=>it.vis!=='seen'?i:-1).filter(i=>i>=0);
   if (!hid.length) return;
-  // föredra lådor (helt okända) framför skuggor
   const boxes = hid.filter(i=>L.items[i].vis==='box');
-  const i = target >= 0 ? target : (boxes.length && Math.random()<.65) ? pick(boxes) : pick(hid);
+  const i = target >= 0 ? target : boxes.length ? pick(boxes) : pick(hid);
   flashLeft--; $('flashN').textContent = flashLeft; $('bFlash').disabled = flashLeft<=0;
   L.items[i].vis = 'seen';
-  const n = updSlot(i,'lit'); n.classList.add('pop');
-  const ur = $('unit').getBoundingClientRect(), nr = n.getBoundingClientRect();
-  const beam = $('beam'); beam.style.setProperty('--bx', (nr.left+nr.width/2-ur.left)+'px'); beam.style.setProperty('--by',(nr.top+nr.height/2-ur.top)+'px');
-  beam.classList.add('on'); setTimeout(()=>beam.classList.remove('on'),450);
-  SFX.flash(); setTimeout(()=>SFX.pop(L.items[i].r),120);
+  const n = updSlot(i,'pop'); n.classList.add('lit');
+  const nr = n.getBoundingClientRect();
+  SFX.flash(); setTimeout(()=>SFX.reveal(L.items[i].r),120);
   if (L.items[i].r==='l'){ flashScreen(); confetti(nr.left+nr.width/2, nr.top+nr.height/2, 50, 6.3); }
   updEst();
 }
+$('items').addEventListener('click', e => {
+  const s = e.target.closest('.it'); if (!s) return;
+  const i = +s.dataset.i;
+  if (phase==='pPeek' && PK && PK.on && flashLeft > 0 && L.items[i].vis !== 'seen') flashAt(i);
+});
 $('bSkip').onclick = () => { SFX.tap(); PK = null; S.day++; save(); newDay(); renderHub(); };
 $('bStart').onclick = () => { if (!PK || !PK.on) return; endPeek(); };
 
-/* ---------- Rivals ---------- */
-function renderRivals(){
-  $('rivals').innerHTML = L.rv.map((r,i)=>`<div class="rv" id="rv${i}"><div class="bub" id="rb${i}"></div><div class="face emo" style="background:${r.p.c}">${r.p.f}</div><div class="nm">${r.p.n}</div></div>`).join('');
+/* ---------- Budgivare ---------- */
+function renderBidders(){
+  $('bidders').innerHTML = L.rv.map((r,i)=>`<div class="br" id="rv${i}"><span class="face emo" style="background:${r.p.c}">${r.p.f}</span><span class="nm chunky">${r.p.n}</span><span class="st" id="rs${i}">👀</span></div>`).join('')
+    + `<div class="br me" id="rvMe"><span class="face emo" style="background:#7dff9b">🫵</span><span class="nm chunky">YOU</span><span class="st" id="rsMe">👀</span></div>`;
 }
-function say(i, txt, ms){
-  const b = $('rb'+i); if (!b) return; b.textContent = txt; b.classList.add('on');
-  clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('on'), ms||900);
-}
+function setStatus(i, t){ const s = $(i==='me' ? 'rsMe' : 'rs'+i); if (s) s.textContent = t; const row = $(i==='me'?'rvMe':'rv'+i); if (row){ row.classList.remove('ping'); void row.offsetWidth; row.classList.add('ping'); } }
+function say(i, t){ setStatus(i, t); }
 function rivalState(){
-  L.rv.forEach((r,i)=>{ const el = $('rv'+i); if (!el) return; el.classList.toggle('out', r.out); el.classList.toggle('lead', A && A.leader===i); });
+  L.rv.forEach((r,i)=>{ const el = $('rv'+i); if (!el) return; el.classList.toggle('out', r.out); el.classList.toggle('lead', !!A && A.leader===i);
+    if (A && !A.done){ const s = $('rs'+i); if (r.out) s.textContent = '✋ OUT'; else if (A.leader===i) s.textContent = money(A.price); else if (!/😬|😳/.test(s.textContent)) s.textContent = 'IN'; } });
+  const me = $('rvMe'); if (me && A){ me.classList.toggle('lead', A.leader==='me'); me.classList.toggle('out', A.playerOut); $('rsMe').textContent = A.playerOut ? '🏳️ OUT' : A.leader==='me' ? money(A.price) : 'IN'; }
+}
+function renderNotes(){
+  const seen = L.items.filter(i=>i.vis==='seen').sort((a,b)=>b.v-a.v), unk = L.items.length - seen.length;
+  $('notes').innerHTML = seen.slice(0,6).map(i=>`<span class="nt r-${i.r}"><span class="emo">${i.e}</span>${money(i.v)}</span>`).join('') + (seen.length>6?`<span class="nt">+${seen.length-6}</span>`:'') + (unk?`<span class="nt unk"><span class="emo">❓</span>×${unk}</span>`:'');
 }
 
-/* ---------- Auction ---------- */
+/* ---------- Auktion ---------- */
 const COUNT = 3.0;
 function startAuction(){
   setPanel('pBid');
-
-  A = { price:L.open, leader:null, t:0, left:COUNT+1.2, last:-1, done:false, playerOut:false, speed:1, called:0 };
+  A = { price:L.open, leader:null, t:0, left:COUNT+1.2, done:false, playerOut:false, speed:1, called:0 };
+  renderNotes();
   planRivals(true);
-  updBid(); rivalState();
+  updBid(); rivalState(); $('call').textContent = 'CURRENT BID';
   try { if (window.BN){ BN.levelStart(L.ti+1); BN.gameplayStart(); } } catch(e){}
   lastT = performance.now(); requestAnimationFrame(loop);
 }
@@ -435,8 +472,7 @@ function planRivals(first){
   L.rv.forEach((r,i)=>{
     if (r.out) { r.plan=-1; return; }
     if (A.leader === i){ r.plan=-1; return; }
-    if (nb > r.max){ r.out = true; r.plan=-1; say(i, pick(['🙅','✋','nope','pass','😤','too rich']), 1400); return; }
-    // kom in sent ibland för att skapa nerv
+    if (nb > r.max){ r.out = true; r.plan=-1; return; }
     const late = Math.random() < .3;
     r.plan = A.t + (first ? R(.8,2.6) : late ? R(1.8,2.75) : R(.35,1.6));
   });
@@ -444,111 +480,92 @@ function planRivals(first){
 }
 function updBid(){
   const p = $('price'); p.textContent = money(A.price); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
-  const ld = $('leader');
-  if (A.leader === 'me'){ ld.innerHTML = '<span class="emo">🫵</span>'; ld.style.background = '#7dff9b'; }
-  else if (A.leader === null){ ld.innerHTML = '<span class="emo">🔨</span>'; ld.style.background = '#2b2443'; }
-  else { ld.innerHTML = `<span class="emo">${L.rv[A.leader].p.f}</span>`; ld.style.background = L.rv[A.leader].p.c; }
   const nb = nextBid();
   $('bidV').textContent = money(nb);
-  $('jumpV').textContent = money(L.t.inc*5).replace('$','$');
+  $('jumpV').textContent = money(L.t.inc*5);
   const mine = A.leader === 'me';
   $('bBid').disabled = mine || nb > S.cash || A.playerOut || A.done;
-  $('bJump').disabled = mine || (A.leader===null ? A.price : A.price) + L.t.inc*5 > S.cash || A.playerOut || A.done;
-  $('bPass').disabled = A.playerOut || A.done;
+  $('bJump').disabled = mine || A.price + L.t.inc*5 > S.cash || A.playerOut || A.done;
+  $('bPass').disabled = A.playerOut || A.done || mine;
 }
 function placeBid(who, amount){
   A.price = amount; A.leader = who; A.left = COUNT; A.called = 0;
-  setClock(0); $('call').textContent = '';
-  if (who === 'me') SFX.bid(); else { SFX.rival(); say(who, money(amount), 700); }
+  $('call').textContent = 'CURRENT BID'; $('bidCard').classList.remove('hot');
+  if (who === 'me') SFX.bid(); else SFX.rival();
   planRivals(false); updBid();
+  const row = $(who==='me' ? 'rvMe' : 'rv'+who); if (row){ row.classList.remove('ping'); void row.offsetWidth; row.classList.add('ping'); }
 }
 $('bBid').onclick = () => { if (!A || A.done || A.leader==='me') return; const nb = nextBid(); if (nb > S.cash) return; placeBid('me', nb); };
 $('bJump').onclick = () => {
   if (!A || A.done || A.leader==='me') return;
   const nb = A.price + L.t.inc*5; if (nb > S.cash) return;
-  // hoppbud skrämmer: rivaler sänker sin gräns lite
-  L.rv.forEach((r,i)=>{ if (r.out) return; if (Math.random() < .45 + .12*S.lv.nerve){ r.max *= 1 - R(.05,.12) - .04*S.lv.nerve; say(i, pick(['😬','😳','whoa']), 800); } });
   placeBid('me', nb);
+  L.rv.forEach((r,i)=>{ if (r.out) return; if (Math.random() < .45 + .12*S.lv.nerve){ r.max *= 1 - R(.05,.12) - .04*S.lv.nerve; $('rs'+i).textContent = pick(['😬','😳']) + ' IN'; } });
 };
 $('bPass').onclick = () => {
-  if (!A || A.done) return; A.playerOut = true; A.speed = 3; SFX.tap(); updBid();
-  if (A.leader === 'me') { /* kan inte passa när man leder */ A.playerOut=false; A.speed=1; }
+  if (!A || A.done || A.leader === 'me') return; A.playerOut = true; A.speed = 3; SFX.tap(); updBid(); rivalState();
 };
-function setClock(n){ [...$('clock').children].forEach((c,i)=>c.classList.toggle('on', i<n)); }
 let lastT = 0, paused = false;
 function loop(now){
   if (!A || A.done) return;
   const dt = paused ? 0 : Math.max(0, Math.min(.1, (now-lastT)/1000))*A.speed; lastT = now; A.t += dt; A.left -= dt;
-  // rivaler som ska buda
   let best = -1, bt = 1e9;
   L.rv.forEach((r,i)=>{ if (r.plan>=0 && r.plan<=A.t && r.plan<bt){ bt=r.plan; best=i; } });
   if (best >= 0){
     const r = L.rv[best], nb = nextBid();
-    if (nb <= r.max) placeBid(best, nb); else { r.out = true; r.plan=-1; say(best,'🙅',1200); rivalState(); }
+    if (nb <= r.max) placeBid(best, nb); else { r.out = true; r.plan=-1; rivalState(); }
   }
-  // klubban
+  $('tbar').style.width = Math.max(0, Math.min(100, 100*A.left/COUNT)) + '%';
   const stage = A.left > COUNT*2/3 ? 0 : A.left > COUNT/3 ? 1 : A.left > 0 ? 2 : 3;
   if (stage > A.called){
-    A.called = stage; setClock(stage);
-    if (stage===1){ $('call').textContent = 'ONCE'; SFX.tick(); auctSay('GOING ONCE!', 900); gavelHit(); }
-    if (stage===2){ $('call').textContent = 'TWICE'; SFX.tick(); auctSay('TWICE!', 900); gavelHit(); }
+    A.called = stage;
+    if (stage===1){ $('call').textContent = 'GOING ONCE…'; SFX.tick(); }
+    if (stage===2){ $('call').textContent = 'GOING TWICE…'; SFX.tick(); $('bidCard').classList.add('hot'); }
   }
   if (A.left <= 0){ return endAuction(); }
   requestAnimationFrame(loop);
 }
 function endAuction(){
-  A.done = true; setClock(3); SFX.gavel();
-  $('call').textContent = A.leader===null ? 'NO SALE' : 'SOLD!'; gavelHit(); auctSay(A.leader===null ? 'NO SALE' : A.leader==='me' ? 'SOLD TO YOU!' : 'SOLD!', 1500);
+  A.done = true; SFX.gavel(); $('bidCard').classList.remove('hot'); $('tbar').style.width = '0%';
+  $('call').textContent = A.leader===null ? 'NO SALE' : 'SOLD!';
   if (A.leader==='me'){ banner('SOLD!', '🫵 ' + money(A.price), '#7dff9b'); confetti(innerWidth/2, innerHeight*.3, 40, 3); }
-  document.getElementById('unit').classList.add('shake'); setTimeout(()=>$('unit').classList.remove('shake'),400);
-  updBid();
+  $('unit').classList.add('shake'); setTimeout(()=>$('unit').classList.remove('shake'),400);
+  updBid(); rivalState();
   try { if (window.BN) BN.gameplayStop(); } catch(e){}
-  setTimeout(() => {
-    if (A.leader === 'me') beginOpen();
-    else lostLot();
-  }, 900);
+  setTimeout(() => { if (A.leader === 'me') beginOpen(); else lostLot(); }, 900);
 }
 
-/* ---------- Open & sell ---------- */
+/* ---------- Öppna & sälj ---------- */
 let openVal = 0;
+function resHead(kicker, big){ $('resK').textContent = kicker; $('resBig').textContent = big; }
 function beginOpen(){
   S.cash -= A.price; S.lots++; save(); hud();
   setPanel('pOpen'); openVal = 0;
-  L.items.forEach(it => { it.opened = it.vis === 'seen'; if (it.opened) openVal += it.v; });
-  [...$('grid').children].forEach((el,i)=>{ if (!L.items[i].opened) el.classList.add('tap'); });
-  $('tPaid').textContent = money(A.price);
-  updTally(); $('bOpenAll').classList.remove('hidden'); $('bSell').classList.add('hidden');
-  if (L.items.every(i=>i.opened)) allOpen();
+  resHead('SOLD TO YOU!', 'You paid ' + money(A.price));
+  $('resList').innerHTML = ''; $('resSum').innerHTML = ''; $('resBtns').classList.add('hidden');
+  $('resRows').innerHTML = `<div><span>Paid</span><b>${money(A.price)}</b></div><div><span>Resale value</span><b id="rvVal">$0</b></div>`;
+  setDoor('open'); SFX.door();
+  setTimeout(() => { $('room').classList.add('lit'); $('dark').classList.remove('on'); SFX.light(); }, 650);
+  const order = L.items.map((it,i)=>i).sort((a,b)=>L.items[a].y-L.items[b].y);
+  let k = 0;
+  const step = () => {
+    if (phase!=='pOpen') return;
+    if (k >= order.length) return setTimeout(finishSale, 350);
+    const i = order[k++], it = L.items[i];
+    openVal += it.v;
+    if (it.vis !== 'seen'){ it.vis = 'seen'; const n = updSlot(i,'pop'); SFX.box(); setTimeout(()=>SFX.reveal(it.r),50);
+      const r = n.getBoundingClientRect();
+      if (it.r==='l'){ flashScreen(); confetti(r.left+r.width/2, r.top+r.height/2, 70, 6.3); banner('LEGENDARY!', it.e + ' ' + it.n); }
+      else if (it.r==='e'){ confetti(r.left+r.width/2, r.top+r.height/2, 28, 6.3); }
+      fx('+'+money(it.v), r.left+r.width/2, r.top, it.r==='l'?'#ffcc33':it.r==='e'?'#d9a6ff':it.r==='r'?'#8fc0ff':'#7dff9b');
+    } else { const t = $('tags').querySelector(`[data-t="${i}"]`); if (t){ t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); } tone(700,.05,'triangle',.06); }
+    $('rvVal').textContent = money(openVal);
+    setTimeout(step, it.r==='l' ? 900 : it.r==='e' ? 420 : it.r==='r' ? 260 : 170);
+  };
+  setTimeout(step, 1100);
 }
-function updTally(){
-  $('tVal').textContent = money(openVal*sellMult());
-  const net = openVal*sellMult() - A.price, n = $('tNet');
-  n.textContent = (net>=0?'+':'') + money(net); n.style.color = net>=0 ? '#7dff9b' : '#ff8aa0';
-}
-function openSlot(i, quiet){
-  const it = L.items[i]; if (it.opened) return;
-  it.opened = true; it.vis = 'seen'; openVal += it.v;
-  const n = updSlot(i,'pop');
-  if (!quiet){ SFX.box(); setTimeout(()=>SFX.pop(it.r),60);
-    const r = n.getBoundingClientRect();
-    if (it.r==='l'){ flashScreen(); confetti(r.left+r.width/2, r.top+r.height/2, 70, 6.3); banner('LEGENDARY!', it.e + ' ' + it.n); }
-    else if (it.r==='e'){ confetti(r.left+r.width/2, r.top+r.height/2, 28, 6.3); }
-    fx('+'+money(it.v*sellMult()), r.left+r.width/2, r.top, it.r==='l'?'#ffcc33':it.r==='e'?'#d9a6ff':it.r==='r'?'#8fc0ff':'#7dff9b'); }
-  updTally();
-  if (L.items.every(x=>x.opened)) allOpen();
-}
-$('grid').addEventListener('click', e => {
-  const s = e.target.closest('.slot'); if (!s) return;
-  if (phase==='pPeek'){ const i = +s.dataset.i; if (PK && PK.on && flashLeft > 0 && L.items[i].vis !== 'seen') flashAt(i); return; }
-  if (phase!=='pOpen') return;
-  openSlot(+s.dataset.i);
-});
-$('bOpenAll').onclick = () => {
-  const left = L.items.map((it,i)=>it.opened?-1:i).filter(i=>i>=0);
-  left.forEach((i,k)=>setTimeout(()=>openSlot(i, k%2===1 && L.items[i].r==='c'), k*110));
-};
-function allOpen(){ $('bOpenAll').classList.add('hidden'); $('bSell').classList.remove('hidden'); }
-$('bSell').onclick = () => {
+function itemRows(){ return L.items.slice().sort((a,b)=>b.v-a.v).slice(0,3).map(i=>`<div class="ri r-${i.r}"><span class="emo">${i.e}</span><span>${i.n}</span><b>${money(i.v)}</b></div>`).join(''); }
+function finishSale(){
   if (phase!=='pOpen') return; phase = 'sold';
   const base = Math.round(openVal*sellMult()), profit0 = base - A.price;
   if (profit0 > 0) S.streak++; else S.streak = 0;
@@ -559,37 +576,37 @@ $('bSell').onclick = () => {
   const lvBefore = S.level;
   gainXP(12 + Math.sqrt(Math.max(0, net)/L.t.mult)*3 + fresh.length*20 + (L.items.some(i=>i.r==='l')?40:0));
   save(); SFX.coin();
-  coinsTo($('bSell'), Math.min(24, 6 + Math.round(Math.log10(Math.max(10,total))*3)));
-  setTimeout(()=>{ countCash(); hud(); }, 650);
   try { if (window.BN){ BN.score(Math.round(S.cash), 'Cash', true); if (net > 0) BN.levelComplete(L.ti+1); if (net > A.price) BN.happyTime(); } } catch(e){}
-  const good = net >= 0;
-  $('res').innerHTML = `
-    <div class="stamp chunky" style="color:${good?'#3fcf6a':'#ff4b6e'}">${net > A.price*1.5 ? 'JACKPOT!' : good ? 'PROFIT' : 'OUCH'}</div>
-    <div class="resN chunky ${good?'plus':'minus'}" id="resN">${good?'+':''}$0</div>
-    <div class="resRow"><span>🔨 ${money(A.price)}</span><span>💰 ${money(total)}</span></div>
-    ${bonus>0?`<div class="streakB chunky">🔥 x${sm.toFixed(2).replace(/0$/,'')} +${money(bonus)}</div>`:''}${S.level>lvBefore?`<div class="lvlB chunky">⭐ LEVEL ${S.level}</div>`:''}
-    ${fresh.length?`<div class="newItems">${fresh.map(e=>`<span class="emo">${e}</span>`).join('')}</div>`:''}
-    <button class="big y chunky" id="bRes" style="width:100%">NEXT DAY ▶</button>`;
-  openOv('ovRes');
+  const good = net >= 0, mult = sellMult();
+  $('resList').innerHTML = itemRows();
+  $('resRows').innerHTML = `<div><span>Paid</span><b>${money(A.price)}</b></div><div><span>Resale value</span><b>${money(openVal)}</b></div>`
+    + (base-openVal >= 1 ? `<div><span>🤝 Sale bonus x${mult.toFixed(2)}</span><b>+${money(base-openVal)}</b></div>` : '')
+    + (bonus > 0 ? `<div class="hotrow"><span>🔥 Streak x${sm.toFixed(2).replace(/0$/,'')}</span><b>+${money(bonus)}</b></div>` : '')
+    + `<div class="tot"><span>Profit</span><b id="resN" class="${good?'plus':'minus'}">$0</b></div>`;
+  $('resSum').innerHTML = (fresh.length?`<div class="newItems">${fresh.map(e=>`<span class="emo">${e}</span>`).join('')}</div>`:'') + (S.level>lvBefore?`<div class="lvlB chunky">⭐ LEVEL ${S.level} · ${lvTitle(S.level)}</div>`:'');
+  $('resBtns').classList.remove('hidden');
   countUp($('resN'), Math.abs(net), good?'+':'-', 900);
-  if (good){ setTimeout(()=>SFX.buy(),200); const r = $('res').getBoundingClientRect(); confetti(innerWidth/2, r.top+40, net > A.price*1.5 ? 140 : 50, 3); if (net > A.price*1.5){ flashScreen(); banner('JACKPOT!'); } }
-  else { SFX.sad(); if (S.streak===0) {} }
-  $('bRes').onclick = () => { closeOv('ovRes'); newDay(); renderHub(); };
-};
+  coinsTo($('resN'), Math.min(24, 6 + Math.round(Math.log10(Math.max(10,total))*3)));
+  setTimeout(()=>{ countCash(); hud(); }, 650);
+  if (good){ setTimeout(()=>SFX.buy(),200); const r = $('resN').getBoundingClientRect(); confetti(r.left+r.width/2, r.top, net > A.price*1.5 ? 140 : 50, 3); if (net > A.price*1.5){ flashScreen(); banner('JACKPOT!'); } }
+  else SFX.sad();
+}
 function lostLot(){
   setPanel('pLost');
-  L.items.forEach((it,i)=>{ if (it.vis!=='seen'){ it.vis='seen'; setTimeout(()=>updSlot(i,'pop'), i*40); } });
-  if (A.leader === null){ $('lWho').textContent = '🔨'; $('lPaid').textContent = '—'; }
-  else { $('lWho').textContent = L.rv[A.leader].p.f; $('lPaid').textContent = money(A.price); }
-  $('lVal').textContent = money(L.V);
-  if (A.leader !== null){ const r = L.rv[A.leader]; const won = L.V > A.price; say(A.leader, won ? pick(['😁','sweet!','ka-ching']) : pick(['😭','oops','my wallet']), 2500); }
+  const who = A.leader === null ? null : L.rv[A.leader];
+  resHead(who ? 'SOLD TO ' + who.p.n.toUpperCase() : 'NO SALE', who ? who.p.f + ' paid ' + money(A.price) : 'Nobody bid');
+  $('resRows').innerHTML = `<div><span>Worth</span><b>${money(L.V)}</b></div>` + (who ? `<div class="tot"><span>${who.p.n}'s profit</span><b class="${L.V>=A.price?'plus':'minus'}">${L.V>=A.price?'+':''}${money(L.V-A.price)}</b></div>` : '');
+  $('resList').innerHTML = itemRows(); $('resSum').innerHTML = ''; $('resBtns').classList.remove('hidden');
+  setDoor('open'); SFX.door();
+  setTimeout(()=>{ $('room').classList.add('lit'); $('dark').classList.remove('on'); L.items.forEach((it,i)=>{ if (it.vis!=='seen'){ it.vis='seen'; setTimeout(()=>{ updSlot(i,'pop'); if (i%3===0) SFX.box(); }, i*45); } }); }, 600);
   gainXP(4); S.day++; save();
 }
-$('bNext').onclick = () => { SFX.tap(); newDay(); renderHub(); };
+$('bNextU').onclick = () => { SFX.tap(); newDay(); renderHub(); };
+$('bHQ').onclick = () => { SFX.tap(); newDay(); goMenu(); };
 
 /* ---------- Meny & inställningar ---------- */
 function renderMenu(){
-  $('mCash').textContent = money(S.cash); $('mLvl').textContent = S.level;
+  $('mCash').textContent = money(S.cash); $('mLvl').textContent = 'Lv.' + S.level + ' · ' + lvTitle(S.level); $('mXp').style.width = Math.min(100, 100*S.xp/xpNeed(S.level)) + '%';
   const r = incomeRate(); $('mRateW').classList.toggle('hidden', r<=0); $('mRate').textContent = '+' + money(r) + '/s';
   $('mUpDot').classList.toggle('hidden', $('upDot').classList.contains('hidden'));
   $('mRecDot').classList.toggle('hidden', $('wkDot').classList.contains('hidden'));
@@ -641,7 +658,7 @@ $('bWk').onclick = () => { au(); SFX.tap(); openOv('ovWk'); };
 $('bCol').onclick = () => { au(); SFX.tap(); openOv('ovCol'); };
 
 
-addEventListener('resize', () => { cellSize(); fxSize(); });
+addEventListener('resize', () => { fxSize(); });
 
 /* ---------- Start ---------- */
 function init(){
