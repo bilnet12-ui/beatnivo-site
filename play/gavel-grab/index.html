@@ -245,13 +245,112 @@
   }
   @media (max-width:600px){ #lots{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px} .lotc{max-width:none;padding:8px 8px 10px} .lotc .door{height:64px} .lotc .door .emo{font-size:36px} .lotc .tname{font-size:16px} .lotc .meta{font-size:13px;gap:6px} }
   @media (max-height:480px){ #hud{padding:6px 10px 2px} .ibtn{width:38px;height:38px;font-size:19px} .pill{font-size:15px} #logo{font-size:30px} .lotc .door{height:56px} .lotc .door .emo{font-size:32px} .big{min-height:50px;font-size:18px} #price{font-size:34px} .rv .face{width:44px;height:44px;font-size:26px} #call{height:16px;font-size:14px} }
+
+  /* ---------- 1.3: förrådet som rum ---------- */
+  #lot{justify-content:flex-start}
+  #lotWrap{gap:10px}
+  #unitBox{display:flex;justify-content:center}
+  #unit{position:relative;width:min(100%,560px,max(280px,calc((100dvh - 520px)*1.55)));background:linear-gradient(#7b8296,#596074);border:5px solid #000;border-radius:18px;box-shadow:0 6px 0 #000;padding:26px 12px 10px;overflow:visible}
+  #unit::before{display:none}
+  #unit.u-garage{background:linear-gradient(#b8794a,#8a5530)} #unit.u-warehouse{background:linear-gradient(#4f8a70,#356452)} #unit.u-vault{background:linear-gradient(#cfae52,#8c7330)}
+  .utag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#ff9d2a;color:#2b1100;border:3px solid #000;border-radius:10px;padding:2px 12px;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #000;z-index:5}
+  #room{position:relative;width:100%;aspect-ratio:16/10;border:4px solid #000;border-radius:8px;overflow:hidden;container-type:size;background:#14101f;touch-action:none}
+  #room .wall{position:absolute;left:0;right:0;top:0;height:56%;background:repeating-linear-gradient(90deg,#3a3550 0 9%,#332e47 9% 9.6%)}
+  #room .floor{position:absolute;left:0;right:0;bottom:0;height:44%;background:linear-gradient(#4a4560,#5d5875);border-top:3px solid #221e31}
+  #room .bulb{position:absolute;left:50%;top:9%;width:3.2cqw;height:3.2cqw;border-radius:50%;background:#555;transform:translateX(-50%);z-index:1}
+  #room.lit .bulb{background:#ffe9a3;box-shadow:0 0 6cqw 2cqw #ffe9a388}
+  #room.lit .wall{filter:brightness(1.35)} #room.lit .floor{filter:brightness(1.3)}
+  #items{position:absolute;inset:0;z-index:2}
+  .it{position:absolute;transform:translate(-50%,-100%);line-height:1;display:flex;flex-direction:column;align-items:center}
+  .it .emo{font-size:calc(12.5cqw*var(--s));filter:drop-shadow(0 .6cqw 0 #0008)}
+  .it.shadow .emo{filter:brightness(0) drop-shadow(0 0 .25cqw #8a80b8)}
+  .it .crate{display:block;width:calc(11cqw*var(--s));height:calc(9cqw*var(--s));background:repeating-linear-gradient(0deg,#c79a5b 0 18%,#b88a4c 18% 22%);border:.5cqw solid #6b4a20;border-radius:.6cqw;position:relative;box-shadow:0 .6cqw 0 #0008}
+  .it .crate::after{content:"";position:absolute;left:-.5cqw;right:-.5cqw;top:30%;height:14%;background:#8f6a34}
+  .it.r-l .emo{filter:drop-shadow(0 0 1.5cqw #ffcc33)} .it.r-e .emo{filter:drop-shadow(0 0 1.2cqw #b05cff)} .it.r-r .emo{filter:drop-shadow(0 0 .8cqw #3d8bff)}
+  .it.pop .emo,.it.pop .crate{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+  .it.lit{animation:lit .6s}
+  .it .eye{position:absolute;bottom:-1.6cqw;left:0;right:0;height:1.1cqw;min-height:4px;border-radius:3px;background:#000a;overflow:hidden}
+  .it .eye i{display:block;height:100%;background:#ffcc33;width:0}
+  #dark{z-index:3;background:radial-gradient(circle at var(--bx,50%) var(--by,75%),#fff0 0,#fff0 var(--br,60px),#05030cf2 calc(var(--br,60px) + 4cqw));opacity:0;transition:opacity .5s}
+  #dark.on{opacity:1}
+  #tags{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .ptag{position:absolute;transform:translate(-50%,calc(-100% - 13cqw*var(--s)));background:#fff;color:#1b1430;border:2px solid #000;border-radius:6px;padding:1px 5px;font:900 max(10px,calc(2.6cqw*min(1.15,var(--s)))) system-ui;white-space:nowrap}
+  .ptag.r-r{background:#cfe0ff}.ptag.r-e{background:#ead6ff}.ptag.r-l{background:#ffcc33}
+  .ptag.pop{animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+  #door{position:absolute;left:0;right:0;top:0;height:100%;z-index:6;background:repeating-linear-gradient(0deg,#aab2c3 0 5.5cqh,#8c94a6 5.5cqh 6.5cqh);border-bottom:.8cqh solid #4b5263;transition:transform .8s cubic-bezier(.6,0,.3,1)}
+  #door .handle{position:absolute;bottom:4cqh;left:50%;width:14cqw;height:2.2cqh;border-radius:2cqh;background:#3d4352;transform:translateX(-50%)}
+  #door.peek{transform:translateY(-56%)}
+  #door.open{transform:translateY(-101%)}
+  .ubar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .chip{background:#0c0a18;color:#fff7e8;border:2px solid #000;border-radius:9px;padding:3px 10px;font-size:13px}
+  .chip.est{color:#7dff9b;font:900 13px system-ui}
+  #panel{width:100%;max-width:560px;margin:0 auto;gap:8px}
+  .pcard{background:#0c0a18cc;border:3px solid #000;border-radius:14px;padding:8px 12px;box-shadow:0 4px 0 #000}
+  .plabel{text-align:center;font-size:13px;letter-spacing:2px;opacity:.75}
+  #bidCard{text-align:center}
+  #bidCard.hot .plabel{color:#ff8aa0;opacity:1;animation:pulse2 .3s infinite alternate}
+  #price{font-size:clamp(36px,10vw,52px);line-height:1.05}
+  .tbarW{height:9px;border-radius:5px;background:#2b2443;overflow:hidden;margin-top:4px}
+  .tbarW i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4b6e,#ffcc33)}
+  #notes{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}
+  .nt{display:inline-flex;align-items:center;gap:3px;background:#2b2443;border:2px solid #000;border-radius:8px;padding:1px 6px;font:900 12px system-ui}
+  .nt .emo{font-size:15px}
+  .nt.r-r{border-color:#3d8bff}.nt.r-e{border-color:#b05cff}.nt.r-l{border-color:#ffcc33}
+  #bidders{display:flex;flex-direction:column;gap:6px}
+  .br{display:flex;align-items:center;gap:10px;background:#1c1631;border:3px solid #000;border-radius:12px;padding:5px 10px}
+  .br .face{width:34px;height:34px;border-radius:50%;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+  .br .nm{flex:1;font-size:15px}
+  .br .st{font:900 14px system-ui;opacity:.9;white-space:nowrap}
+  .br.me{border-style:dashed}
+  .br.lead{border-color:#ffcc33;background:#2e2440}
+  .br.lead .st{color:#ffcc33}
+  .br.out{opacity:.45}
+  .br.ping{animation:ping .35s}
+  @keyframes ping{40%{transform:scale(1.03);background:#3b2f5a}}
+  .brow{display:flex;gap:8px}
+  .big.wide{width:100%;flex:none}
+  .big.r{background:#ff5d6e;color:#fff;flex:0 0 auto;padding:0 18px}
+  #aBid{display:flex;flex-direction:column;gap:8px}
+  #aBid .brow .big.o{flex:1}
+  .rescard{text-align:center}
+  .resBig{font-size:clamp(24px,7vw,34px)}
+  .ri{display:flex;align-items:center;gap:10px;padding:3px 0;font-weight:800;font-size:15px}
+  .ri .emo{font-size:22px} .ri span:nth-child(2){flex:1} .ri b{font-weight:900}
+  .ri.r-l b{color:#ffcc33}.ri.r-e b{color:#d9a6ff}.ri.r-r b{color:#8fc0ff}
+  .sum div{display:flex;justify-content:space-between;padding:3px 0;font-weight:800;font-size:16px;opacity:.9}
+  .sum .tot{border-top:2px solid #ffffff22;margin-top:4px;padding-top:6px;font-size:20px;opacity:1}
+  .sum .hotrow{color:#ffb36b}
+  .sum b.plus{color:#3fcf6a}.sum b.minus{color:#ff4b6e}
+  #pRes{display:flex;flex-direction:column;gap:8px}
+  #pRes.hidden{display:none}
+  #resBtns{display:flex;flex-direction:column;gap:8px}
+  #resBtns.hidden{display:none}
+  #resSum{text-align:center}
+  .lvT{display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .lvT small{font:800 11px system-ui;color:#ffcc33;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+  .mlv{display:inline-flex;align-items:center;gap:6px}
+  .xpb.big{width:70px}
+  @media (max-width:420px){ .lvT small{display:none} }
+  @media (min-aspect-ratio:5/4) and (max-height:760px){
+    #lotWrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr);grid-template-rows:none;align-items:start;max-width:1100px;height:auto;max-height:none}
+    #unitBox{grid-column:1;grid-row:1;position:sticky;top:0}
+    #unit{width:min(100%,calc((100dvh - 150px)*1.55))}
+    #panel{grid-column:2;grid-row:1}
+    .br{padding:3px 8px} .br .face{width:28px;height:28px;font-size:17px}
+  }
+
+  @media (max-height:520px){
+    #bidders{flex-direction:row;flex-wrap:wrap;gap:5px} .br{flex:1 1 45%;padding:2px 6px;gap:6px} .br .face{width:24px!important;height:24px!important;font-size:15px!important} .br .nm{font-size:12px} .br .st{font-size:11px}
+    #price{font-size:30px} .pcard{padding:5px 10px} .plabel{font-size:11px} #notes{margin-top:4px} .big{min-height:44px;font-size:17px} #peekHint{display:none}
+    .rescard .resBig{font-size:22px} .ri{font-size:13px;padding:1px 0} .sum div{font-size:14px;padding:1px 0} .sum .tot{font-size:17px}
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud" class="hidden">
     <div class="pill chunky"><span class="emo">💵</span><span id="cash">$0</span></div>
-    <div class="pill chunky lvl" id="lvlPill"><span class="emo">⭐</span><span id="lvl">1</span><span class="xpb"><i id="xpFill"></i></span></div>
+    <div class="pill chunky lvl" id="lvlPill"><span class="emo">⭐</span><span class="lvT"><span id="lvl">Lv.1</span> <small id="lvlT"></small><span class="xpb"><i id="xpFill"></i></span></span></div>
     <div class="pill chunky hidden" id="streakPill"><span class="emo">🔥</span><span id="streak">x2</span></div>
     <div class="sp"></div>
     <button class="ibtn" id="bWk" aria-label="Workers"><span class="emo">👥</span><span class="dot hidden" id="wkDot">!</span></button>
@@ -264,7 +363,7 @@
       <div class="mbg" id="mbg"></div>
       <div class="lights"></div>
       <div id="mlogo" class="chunky"><span class="emo gav">🔨</span>GAVEL<br>GRAB</div>
-      <div class="mstats chunky"><span><span class="emo">💵</span> <b id="mCash">$0</b></span><span><span class="emo">⭐</span> <b id="mLvl">1</b></span><span id="mRateW"><span class="emo">🏪</span> <b id="mRate">+$0/s</b></span></div>
+      <div class="mstats chunky"><span><span class="emo">💵</span> <b id="mCash">$0</b></span><span class="mlv"><span class="emo">⭐</span> <b id="mLvl">1</b><span class="xpb big"><i id="mXp"></i></span></span><span id="mRateW"><span class="emo">🏪</span> <b id="mRate">+$0/s</b></span></div>
       <button class="mbtn play chunky" id="mPlay"><span class="emo">▶️</span> PLAY</button>
       <div class="mgrid">
         <button class="mbtn chunky" id="mRec"><span class="emo">👥</span>RECRUIT<span class="dot hidden" id="mRecDot">!</span></button>
@@ -283,52 +382,57 @@
 
     <section class="scene hidden" id="lot">
       <div id="lotWrap">
-        <div id="stageTop"><div id="auct"><div class="bub" id="ab"></div><div class="face emo">🤵</div><span class="emo gav2" id="gav">🔨</span></div><div id="rivals"></div></div>
         <div id="unitBox">
           <div id="unit">
-            <div id="est" class="hidden"><span class="emo">🔍</span><span id="estV"></span></div>
-            <div id="grid"></div>
-            <div id="dark"></div>
-            <div id="beam"></div>
-            <div id="door"><span class="chunky" id="doorT"></span></div>
+            <div class="utag chunky" id="uTag">UNIT</div>
+            <div id="room">
+              <div class="wall"></div><div class="floor"></div><div class="bulb"></div>
+              <div id="items"></div>
+              <div id="dark" class="on"></div>
+              <div id="tags"></div>
+              <div id="door"><i class="handle"></i></div>
+            </div>
+            <div class="ubar"><span class="chip chunky" id="uInfo">LOCKER</span><span class="chip est hidden" id="est"><span class="emo">🔍</span> <span id="estV"></span></span></div>
           </div>
         </div>
         <div id="panel">
-          <!-- förhandsvisning -->
-          <div id="pPeek" class="hidden">
-            <div id="peekRow"><span class="emo">👀</span><div id="peekBar"><i id="peekFill"></i></div><span class="chunky" id="peekS">8</span></div>
+          <div id="pPeek" class="pcard hidden">
+            <div class="plabel chunky">SNEAK PEEK</div>
+            <div id="peekRow"><span class="emo">🔦</span><div id="peekBar"><i id="peekFill"></i></div><span class="chunky" id="peekS">8</span></div>
             <div id="peekHint" class="chunky"><span class="emo">👆</span> DRAG THE LIGHT</div>
-            <div id="btns">
+          </div>
+          <div id="pBid" class="pcard hidden">
+            <div id="bidCard">
+              <div class="plabel chunky" id="call">CURRENT BID</div>
+              <div id="price" class="chunky">$0</div>
+              <div class="tbarW"><i id="tbar"></i></div>
+            </div>
+            <div id="notes"></div>
+          </div>
+          <div id="bidders" class="hidden"></div>
+          <div id="aPeek" class="hidden">
+            <div class="brow">
               <button class="big o tool" id="bFlash"><span class="emo">🔦</span><span class="cnt" id="flashN">0</span></button>
               <button class="big y chunky" id="bStart"><span class="emo">🔨</span> READY <small id="openP"></small></button>
               <button class="big g" id="bSkip" aria-label="Leave"><span class="emo">🚶</span></button>
             </div>
           </div>
-          <!-- budgivning -->
-          <div id="pBid" class="hidden">
-            <div id="priceRow"><div id="leader"><span class="emo">·</span></div><div id="price" class="chunky">$0</div><div id="clock"><i></i><i></i><i></i></div></div>
-            <div id="call" class="chunky"></div>
-            <div id="btns2" style="display:flex;gap:8px;margin-top:6px">
-              <button class="big chunky" id="bBid">BID <span id="bidV"></span></button>
+          <div id="aBid" class="hidden">
+            <button class="big y chunky wide" id="bBid">BID <span id="bidV"></span></button>
+            <div class="brow">
               <button class="big o chunky" id="bJump">+<span id="jumpV"></span></button>
-              <button class="big g" id="bPass" aria-label="Pass"><span class="emo">🏳️</span></button>
+              <button class="big r chunky" id="bPass">PASS</button>
             </div>
           </div>
-          <!-- öppna -->
-          <div id="pOpen" class="hidden">
-            <div id="tally"><span class="p chunky">−<span id="tPaid">$0</span></span><span class="n chunky" id="tNet">$0</span><span class="v chunky">+<span id="tVal">$0</span></span></div>
-            <div style="display:flex;gap:8px;margin-top:10px">
-              <button class="big y chunky" id="bOpenAll"><span class="emo">📦</span> OPEN ALL</button>
-              <button class="big chunky hidden" id="bSell"><span class="emo">💰</span> SELL</button>
+          <div id="pRes" class="hidden">
+            <div class="pcard rescard"><div class="plabel chunky" id="resK">SOLD TO YOU!</div><div class="resBig chunky" id="resBig"></div></div>
+            <div class="pcard" id="resList"></div>
+            <div class="pcard sum" id="resRows"></div>
+            <div id="resSum"></div>
+            <div id="resBtns" class="hidden">
+              <button class="big y chunky wide" id="bNextU">NEXT UNIT ▶</button>
+              <button class="big g chunky wide" id="bHQ">MENU</button>
             </div>
-          </div>
-          <!-- missad -->
-          <div id="pLost" class="hidden">
-            <div id="tally2" style="display:flex;justify-content:space-between;align-items:center;background:#0c0a18cc;border:3px solid #000;border-radius:14px;padding:8px 14px;font-size:20px">
-              <span class="chunky"><span class="emo" id="lWho"></span> <span id="lPaid"></span></span>
-              <span class="chunky" style="color:#7dff9b"><span class="emo">📦</span> <span id="lVal"></span></span>
-            </div>
-            <button class="big y chunky" id="bNext" style="width:100%;margin-top:10px">NEXT ▶</button>
           </div>
         </div>
       </div>
@@ -364,6 +468,6 @@
 
 <script src="../_sdk/bn-sdk.js"></script>
 <div id="flashOv"></div><canvas id="fxc"></canvas>
-<script src="game.js?v=1.2.0"></script>
+<script src="game.js?v=1.3.0"></script>
 </body>
 </html>
