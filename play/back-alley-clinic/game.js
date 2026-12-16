@@ -72,15 +72,17 @@ function mkBody(kind, name, label, x, y, r, m, extra){
     attached: kind === 'organ', tether: false, stuck: false, removed: false, floor: false, floorT: 0, heldBy: -1, angry: 0}, extra || {});
 }
 function rimPt(ang){ return {x: CAV.x + Math.cos(ang) * CAV.rx * 0.9, y: CAV.y + Math.sin(ang) * CAV.ry * 0.88}; }
-function newSim(seed, num){
+function newSim(seed, num, force){
   const R = mulberry(seed);
   const pick = a => a[Math.floor(R() * a.length)];
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let type = pick(['morning', 'diy', 'spaghetti']);
   if (QS.get('case') && ['morning', 'diy', 'spaghetti'].includes(QS.get('case')) && num === 1) type = QS.get('case');
+  if (force && force.type) type = force.type;
   const cs = {seed, num, type, name: pick(FIRST) + ' ' + pick(LAST), note: pick(NOTES), skin: pick(SKINS),
     toe: pick(['red', 'blue', 'yellow', 'green']), teeth: 1 + Math.floor(R() * 8), blood: pick(['O', 'A', 'B', 'AB']),
     baseBpm: 76 + Math.floor(R() * 46)};
+  if (force) for (const k of ['toe', 'teeth', 'blood', 'baseBpm']) if (k in force) cs[k] = force[k];
   cs.teethSlots = shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, cs.teeth).sort((a, b) => a - b);
   cs.reqDoses = Math.max(0, {O: 0, A: 1, B: 2, AB: 3}[cs.blood] - (cs.toe === 'green' ? 1 : 0));
   cs.reqStrips = Math.max(1, Math.floor(cs.teeth / 2)) + (cs.toe === 'yellow' ? 1 : 0);
@@ -104,9 +106,9 @@ function newSim(seed, num){
   };
   const pool = ['red', 'blue', 'yellow', 'green', 'white', 'purple'];
   if (type === 'morning'){
-    cs.ringing = R() < 0.5;
+    cs.ringing = force && 'ringing' in force ? force.ringing : R() < 0.5;
     cs.serial = 'KLK-' + (1000 + Math.floor(R() * 9000));
-    cs.toasterOn = R() < 0.5;
+    cs.toasterOn = force && 'toasterOn' in force ? force.toasterOn : R() < 0.5;
     const odd = (+cs.serial.slice(-1)) % 2 === 1;
     let cols;
     if (cs.ringing) cols = ['blue', 'red', pick(['yellow', 'green', 'white', 'purple'])];
@@ -731,7 +733,8 @@ function buildBg(){
   // bricka
   gr = x.createLinearGradient(0, TRAY.y, 0, TRAY.y + TRAY.h); gr.addColorStop(0, '#8d979c'); gr.addColorStop(1, '#6f797e');
   x.fillStyle = gr; rr(x, TRAY.x, TRAY.y, TRAY.w, TRAY.h, 16); x.fill(); x.strokeStyle = '#454e52'; x.lineWidth = 5; x.stroke();
-  x.fillStyle = 'rgba(0,0,0,.25)'; x.font = '900 13px "Arial Black",system-ui'; x.fillText('INSTRUMENTS (MOSTLY CLEAN)', 790, 700);
+  x.fillStyle = 'rgba(0,0,0,.28)'; x.font = '900 12px "Arial Black",system-ui'; x.textAlign = 'center';
+  [['SAW', 129], ['TONGS', 302], ['TAPE', 450], ['ZAP', 591], ['SYRINGE', 732]].forEach(([n, lx]) => x.fillText(n, lx, 698)); x.textAlign = 'left';
   // vägguttag för brödrosten
   x.fillStyle = '#efe9d8'; rr(x, PLUG.x - 22, PLUG.y - 16, 30, 32, 5); x.fill(); x.strokeStyle = '#555'; x.lineWidth = 2; x.stroke();
   x.fillStyle = '#333'; x.fillRect(PLUG.x - 15, PLUG.y - 8, 4, 8); x.fillRect(PLUG.x - 5, PLUG.y - 8, 4, 8);
@@ -1075,24 +1078,58 @@ function drawInfo(t){
   g.fillStyle = '#fff'; g.font = '900 17px "Arial Black",system-ui';
   if (!me){ g.fillText('nothing (spectator)', x0 + 14, y0 + 48); }
   else if (me.tool >= 0){ const d = TOOLDEF[S.tools[me.tool].type]; g.fillText(d.name, x0 + 14, y0 + 48); g.font = '600 13px system-ui'; g.fillStyle = '#cfe'; wrapText(d.hint, x0 + 14, y0 + 68, 222, 16); }
-  else { g.fillText('empty glove', x0 + 14, y0 + 48); g.font = '600 13px system-ui'; g.fillStyle = '#cfe'; wrapText('Click a tool on the tray to grab it. Empty hand + nose = BOOP.', x0 + 14, y0 + 68, 222, 16); }
-  g.fillStyle = '#9bb'; g.font = '600 12px system-ui';
-  const lines = ['Hold mouse: use tool', 'Right-click / Space: drop', 'Wheel or Q / E: rotate tool', 'Talk to the Specialist!'];
-  lines.forEach((l, i) => g.fillText('• ' + l, x0 + 14, y0 + 130 + i * 19));
+  else { g.fillText('empty glove', x0 + 14, y0 + 48); g.font = '600 13px system-ui'; g.fillStyle = '#cfe'; wrapText('Click a tool on the tray to grab it.', x0 + 14, y0 + 68, 222, 16); }
+  g.fillStyle = '#9bb'; g.font = '700 13px system-ui';
+  g.fillText('Hold = use   ·   Right-click = drop', x0 + 14, y0 + 150); g.fillText('Wheel / Q / E = rotate', x0 + 14, y0 + 172);
   g.fillStyle = '#7dff7d'; g.font = '800 12px system-ui'; g.fillText('Doses given: ' + S.vit.doses, x0 + 14, y0 + 222);
 }
 function wrapText(s, x, y, w, lh){ const words = s.split(' '); let line = ''; for (const wd of words){ const tst = line ? line + ' ' + wd : wd; if (g.measureText(tst).width > w && line){ g.fillText(line, x, y); y += lh; line = wd; } else line = tst; } if (line) g.fillText(line, x, y); }
+function trainHint(){
+  if (!S || !S.training || S.phase !== 'play') return null;
+  const h = S.hands.get(localId); if (!h) return null;
+  const v = S.vit, cs = S.cs, held = h.tool >= 0 ? S.tools[h.tool].type : null;
+  const need = (type, txt, x, y) => {
+    if (held === type) return {txt, x, y};
+    if (held) return {txt: 'Drop the ' + TOOLDEF[held].name.toLowerCase() + ' (right-click or Space)', x: S.tools[h.tool].x, y: S.tools[h.tool].y};
+    const tl = S.tools.find(o => o.type === type); const tp = tipOf(tl);
+    return {txt: 'Grab the ' + TOOLDEF[type].name.toLowerCase(), x: (tl.x + tp.x) / 2, y: (tl.y + tp.y) / 2};
+  };
+  if (!v.invaded && v.doses < cs.reqDoses) return need('syringe', 'Click on the belly to inject (' + (cs.reqDoses - v.doses) + ' left)', TORSO.x + 90, TORSO.y + 95);
+  const w = S.wounds.find(o => !o.taped); if (w) return need('tape', 'Click on the bleeding cut', w.x, w.y);
+  const nx = cs.order.map(bodyByName).find(b => !b.removed);
+  if (nx && nx.tether){
+    const tgt = nx.name === 'clock' ? clockTarget() : nx.name === 'cube' ? spagTarget() : nx.name === 'battery' ? nx.batOrder[nx.cutN] : 'black';
+    const wr = S.wires.find(o => o.obj === nx.idx && !o.cut && o.color === tgt) || S.wires.find(o => o.obj === nx.idx && !o.cut);
+    if (wr){ const p = wirePts(wr)[6]; return need('saw', 'Hold the mouse and touch the ' + wr.color.toUpperCase() + ' cable with the saw tip', p[0], p[1]); }
+  }
+  if (nx) return need('tongs', 'Hold on the ' + nx.label + ', drag it off the patient, let go', nx.x, nx.y);
+  const strips = S.strips.filter(o => !o.w && inCavity(o.x, o.y)).length;
+  if (strips < cs.reqStrips) return need('tape', 'Click inside the open belly (' + (cs.reqStrips - strips) + ' more)', CAV.x, CAV.y);
+  if (held) return {txt: 'Drop the ' + TOOLDEF[held].name.toLowerCase() + ' (right-click or Space)', x: S.tools[h.tool].x, y: S.tools[h.tool].y};
+  return {txt: 'Boop the nose with your empty hand', x: NOSE.x, y: NOSE.y};
+}
+function drawTraining(t){
+  const hint = trainHint(); if (!hint) return;
+  const by = Math.sin(t * 6) * 6;
+  g.save();
+  g.fillStyle = '#ffd23f'; g.strokeStyle = '#1b1b1b'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(hint.x, hint.y - 14 + by); g.lineTo(hint.x - 16, hint.y - 44 + by); g.lineTo(hint.x + 16, hint.y - 44 + by); g.closePath(); g.fill(); g.stroke();
+  g.font = '900 18px "Arial Black",system-ui'; const w = g.measureText(hint.txt).width + 34;
+  g.fillStyle = 'rgba(20,20,20,.88)'; rr(g, 500 - w / 2, 88, w, 40, 12); g.fill(); g.strokeStyle = '#ffd23f'; g.stroke();
+  g.fillStyle = '#ffd23f'; g.textAlign = 'center'; g.fillText(hint.txt, 500, 115); g.textAlign = 'left';
+  g.restore();
+}
 function drawHud(t){
   const tl = Math.ceil(S.timeLeft), m = Math.floor(tl / 60), s = tl % 60, low = S.timeLeft < 20 && S.phase === 'play';
   g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, 404, 16, 200, 60, 14); g.fill();
   g.fillStyle = low && Math.floor(t * 2) % 2 ? '#c8323f' : '#1b1b1b'; rr(g, 400, 12, 200, 60, 14); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke();
   g.fillStyle = '#ffd23f'; g.font = '900 11px "Arial Black",system-ui'; g.textAlign = 'center'; g.fillText('SHIFT · PATIENT #' + S.cs.num, 500, 32);
   g.fillStyle = '#fff'; g.font = '900 28px ui-monospace,Menlo,Consolas,monospace'; g.fillText(m + ':' + String(s).padStart(2, '0'), 500, 62); g.textAlign = 'left';
-  if (S.t < 9 && S.phase === 'play'){ g.globalAlpha = Math.min(1, (9 - S.t) / 2); g.fillStyle = 'rgba(0,0,0,.7)'; rr(g, 270, 540, 460, 40, 12); g.fill(); g.fillStyle = '#fff'; g.font = '800 15px system-ui'; g.textAlign = 'center';
+  if (S.t < 9 && S.phase === 'play' && !S.training){ g.globalAlpha = Math.min(1, (9 - S.t) / 2); g.fillStyle = 'rgba(0,0,0,.7)'; rr(g, 270, 540, 460, 40, 12); g.fill(); g.fillStyle = '#fff'; g.font = '800 15px system-ui'; g.textAlign = 'center';
     g.fillText('Grab a tool from the tray. The Specialist has the manual!', 500, 566); g.textAlign = 'left'; g.globalAlpha = 1; }
   toasts.forEach((ts, i) => {
     const a = Math.min(1, ts.life * 2), sc = 1 + Math.max(0, ts.life - 1.8) * 1.5;
-    g.save(); g.globalAlpha = a; g.translate(520, 130 + i * 46); g.scale(sc, sc);
+    g.save(); g.globalAlpha = a; g.translate(520, (S.training ? 170 : 130) + i * 46); g.scale(sc, sc);
     g.font = '900 ' + Math.min(28, Math.floor(1100 / ts.s.length)) + 'px "Arial Black",Impact,system-ui'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#111'; g.strokeText(ts.s, 0, 0); g.fillStyle = ts.c; g.fillText(ts.s, 0, 0); g.restore();
   });
 }
@@ -1136,7 +1173,7 @@ function render(dt, t){
   const fl = 0.92 + (Math.random() < 0.03 ? -0.25 : 0);
   g.globalAlpha = fl; g.drawImage(VIG, 0, 0, W, H); g.globalAlpha = 1;
   g.restore();
-  drawMonitor(t); drawChart(); drawInfo(t); drawHud(t);
+  drawMonitor(t); drawChart(); drawInfo(t); drawHud(t); drawTraining(t);
 }
 
 /* ===================== 8. INPUT ===================== */
@@ -1367,6 +1404,16 @@ function startSolo(){
   FX.length = 0; toasts.length = 0; ecgBuf.fill(0);
   enterGame(); bnStart();
 }
+function startTraining(){
+  audioInit();
+  mode = 'solo'; localId = 1;
+  S = newSim(4242, 1, {type: 'morning', ringing: false, toasterOn: false, blood: 'A', toe: 'red', teeth: 4, baseBpm: 88});
+  S.training = true; S.timeLeft = 300; S.vit.flutterAt = 1e9;
+  S.hands.set(1, makeHand(1, myName(), COLORS[0]));
+  FX.length = 0; toasts.length = 0; ecgBuf.fill(0);
+  enterGame(); setView('surgeon'); bnStart();
+  fx({k: 'big', s: 'TRAINING: follow the yellow arrow', c: '#ffd23f'});
+}
 function hostStartShift(){
   audioInit();
   NET.started = true; mode = 'host'; myRole = NAMES.get(1).role;
@@ -1426,6 +1473,7 @@ function showScore(r){
 function leaveGame(){ netCleanup(); S = null; showMenu(); }
 
 $('btnSolo').onclick = () => startSolo();
+$('btnTrain').onclick = () => startTraining();
 $('btnHost').onclick = () => { audioInit(); hostRoom(myName()); };
 $('btnJoin').onclick = () => { audioInit(); joinRoom($('joinCode').value, myName()); };
 $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnJoin').click(); });

@@ -262,20 +262,17 @@
 <div id="touchBar"><button id="tRotL">⟲</button><button id="tRotR">⟳</button><button id="tDrop">DROP</button></div>
 
 <!-- MENY -->
-<div id="menu" class="overlay">
+<div id="menu" class="overlay" style="background:#0d1614">
   <div class="card">
     <h1 class="chunky">BACK-ALLEY<span>CLINIC</span></h1>
-    <div class="tag">One reads the manual. One holds the saw. Nobody went to med school.</div>
+    <div class="tag">One reads the manual. The others hold the saw.</div>
     <input type="text" id="nameIn" maxlength="12" placeholder="Your name">
-    <button class="btn" id="btnSolo">▶ PLAY ON ONE SCREEN</button>
-    <button class="btn alt" id="btnHost">HOST ONLINE ROOM</button>
+    <button class="btn" id="btnTrain">▶ TRAINING (2 MIN)</button>
+    <button class="btn alt" id="btnSolo">PLAY ON ONE SCREEN</button>
+    <button class="btn ghost" id="btnHost">HOST ONLINE ROOM</button>
     <div class="row"><input type="text" id="joinCode" maxlength="4" placeholder="CODE"><button class="btn ghost" id="btnJoin" style="margin:0">JOIN</button></div>
     <div id="msg"></div>
-    <div class="how">
-      <b>The Specialist</b> only sees the cryptic manual. <b>The Surgeon(s)</b> only see the patient. Talk to each other (same sofa, or a voice call)!<br>
-      <b>Controls:</b> click a tool on the tray to grab it · hold mouse to use · right-click / Space to drop · wheel or Q/E to rotate · boop the nose with an empty hand to finish.<br>
-      <b>One screen?</b> Use the Surgeon / Manual / Split buttons in the top corner.
-    </div>
+    <div class="how"><b>📖 Specialist</b> reads the manual. <b>🩺 Surgeons</b> see the patient. Talk to each other!<br>New here? Start with <b>Training</b>.</div>
   </div>
 </div>
 
@@ -309,6 +306,6 @@
 </div>
 <script src="../_sdk/bn-sdk.js"></script>
 <script src="../_sdk/bn-net.js"></script>
-<script src="game.js?v=1.0.0"></script>
+<script src="game.js?v=1.1.0"></script>
 </body>
 </html>
