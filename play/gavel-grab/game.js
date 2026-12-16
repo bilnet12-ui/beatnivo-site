@@ -136,7 +136,7 @@ function genLot(ti){
   const items = [];
   for (let i=0;i<t.slots;i++){
     const it = genItem(t,q); const v = Math.random();
-    const sv = .12 + .06*S.lv.insider; it.vis = v < sv ? 'seen' : v < sv + .5 ? 'shadow' : 'box';
+    const sv = .12 + .06*S.lv.insider; it.vis = v < sv ? 'seen' : 'shadow';
     items.push(it);
   }
   if (!items.some(i=>i.vis==='seen')) items[RI(0,items.length-1)].vis = 'seen';
@@ -451,8 +451,8 @@ function rivalState(){
   const me = $('rvMe'); if (me && A){ me.classList.toggle('lead', A.leader==='me'); me.classList.toggle('out', A.playerOut); $('rsMe').textContent = A.playerOut ? '🏳️ OUT' : A.leader==='me' ? money(A.price) : 'IN'; }
 }
 function renderNotes(){
-  const seen = L.items.filter(i=>i.vis==='seen').sort((a,b)=>b.v-a.v), unk = L.items.length - seen.length;
-  $('notes').innerHTML = seen.slice(0,6).map(i=>`<span class="nt r-${i.r}"><span class="emo">${i.e}</span>${money(i.v)}</span>`).join('') + (seen.length>6?`<span class="nt">+${seen.length-6}</span>`:'') + (unk?`<span class="nt unk"><span class="emo">❓</span>×${unk}</span>`:'');
+  const seen = L.items.filter(i=>i.vis==='seen'), unk = L.items.length - seen.length;
+  $('notes').innerHTML = seen.slice(0,8).map(i=>`<span class="nt"><span class="emo">${i.e}</span></span>`).join('') + (seen.length>8?`<span class="nt">+${seen.length-8}</span>`:'') + (unk?`<span class="nt unk"><span class="emo">❓</span>×${unk}</span>`:'');
 }
 
 /* ---------- Auktion ---------- */
