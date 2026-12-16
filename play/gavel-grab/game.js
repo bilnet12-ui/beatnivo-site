@@ -60,7 +60,7 @@ const xpNeed = l => Math.round(80*Math.pow(1.4, l-1));
 const LENS_ERR = [0, .38, .22, .12, .06];
 
 /* ---------- Save ---------- */
-const DEF = () => ({ cash:500, day:1, lv:{flash:0,lens:0,haggle:0,nerve:0,luck:0,polish:0,insider:0,gavel:0}, wk:{}, col:{}, best:500, lots:0, profit:0, mute:false, helped:false, level:1, xp:0, streak:0, till:0, seen:0 });
+const DEF = () => ({ cash:500, day:1, lv:{flash:0,lens:0,haggle:0,nerve:0,luck:0,polish:0,insider:0,gavel:0}, wk:{}, col:{}, best:500, lots:0, profit:0, mute:false, nofx:false, helped:false, level:1, xp:0, streak:0, till:0, seen:0 });
 let S = DEF();
 function save(){ try { if (window.BN) BN.save('state', S); else localStorage.setItem('gavel-grab', JSON.stringify(S)); } catch(e){} }
 function load(){ try {
@@ -100,7 +100,7 @@ const tierOk = t => S.best >= t.unlock || S.cash >= t.unlock;
 const streakMult = () => 1 + .05*Math.min(S.streak, 10);
 const sellMult = () => 1 + .06*S.lv.haggle + .01*Object.keys(S.col).length + .05*(S.wk.appraiser||0);
 function roundTo(v, inc){ return Math.max(inc, Math.round(v/inc)*inc); }
-function show(id){ ['hub','lot'].forEach(s => $(s).classList.toggle('hidden', s!==id)); }
+function show(id){ ['menu','hub','lot'].forEach(s => $(s).classList.toggle('hidden', s!==id)); $('hud').classList.toggle('hidden', id==='menu'); $('bHome').classList.toggle('hidden', id!=='hub'); }
 function fx(text, x, y, col){ const d = document.createElement('div'); d.className='fx'; d.textContent=text; d.style.left=(x-30)+'px'; d.style.top=(y-20)+'px'; if (col) d.style.color=col; document.body.appendChild(d); setTimeout(()=>d.remove(),1000); }
 function hud(){
   countCash();
@@ -109,7 +109,7 @@ function hud(){
   $('wkDot').classList.toggle('hidden', !WK.some(w => !(w.max && (S.wk[w.id]||0) >= w.max) && S.cash >= wkCost(w)*1.3));
   $('lvl').textContent = S.level; $('xpFill').style.width = Math.min(100, 100*S.xp/xpNeed(S.level)) + '%';
   $('streakPill').classList.toggle('hidden', S.streak < 2); $('streak').textContent = 'x' + streakMult().toFixed(2).replace(/0$/,'');
-  $('sndI').textContent = S.mute ? '🔇' : '🔊';
+  if (!$('menu').classList.contains('hidden')) renderMenu();
 }
 
 /* ---------- Generate units ---------- */
@@ -143,6 +143,7 @@ function fxInit(){ FX.cv = $('fxc'); FX.cx = FX.cv.getContext('2d'); fxSize(); }
 function fxSize(){ if (!FX.cv) return; const d = Math.min(2, devicePixelRatio||1); FX.cv.width = innerWidth*d; FX.cv.height = innerHeight*d; FX.cx.setTransform(d,0,0,d,0,0); }
 const CONF = ['#ffcc33','#ff4b6e','#7dff9b','#3d8bff','#b05cff','#ff9d2a','#fff'];
 function confetti(x, y, n, spread){
+  if (S.nofx) n = Math.ceil(n/6);
   for (let i=0;i<n;i++){ const a = -Math.PI/2 + (Math.random()-.5)*(spread||2.4), sp = R(5,13);
     FX.parts.push({ k:'c', x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, g:.32, life:R(60,110), r:Math.random()*6, vr:R(-.3,.3), w:R(6,11), h:R(3,6), c:pick(CONF) }); }
   fxGo();
@@ -268,7 +269,7 @@ function cellSize(){
   const availW = (wide ? box.clientWidth : $('lotWrap').clientWidth) - 30;
   let availH;
   if (wide) availH = box.clientHeight - 40;
-  else { const used = $('rivals').offsetHeight + $('panel').offsetHeight + 60; availH = $('lot').clientHeight - used; }
+  else { const used = $('stageTop').offsetHeight + $('panel').offsetHeight + 50; availH = $('lot').clientHeight - used; }
   const gap = 7;
   let c = Math.min((availW - gap*(cols-1))/cols, (availH - gap*(rows-1))/rows, 130);
   c = Math.max(38, Math.floor(c));
@@ -297,6 +298,8 @@ function startLot(i){
   flashLeft = S.lv.flash + (S.wk.scout||0);
   show('lot'); setPanel('pPeek');
   renderRivals(); renderGrid();
+  rivalMinds();
+  beginPeek();
   $('openP').textContent = money(L.open);
   $('flashN').textContent = flashLeft;
   $('bFlash').disabled = flashLeft <= 0;
@@ -304,6 +307,76 @@ function startLot(i){
   updEst();
   requestAnimationFrame(cellSize);
 }
+/* ---------- Smygtitt ---------- */
+let PK = null;
+const peekTime = () => 8 + 2*S.lv.insider + (S.wk.scout ? 1 : 0);
+function rivalMinds(){
+  const sv = seenValue();
+  L.rv.forEach(r => {
+    const hidden = L.V - sv;
+    const est = sv + hidden*Math.exp(gauss()*r.p.noise - r.p.noise*r.p.noise/2);
+    r.est = est; r.max = est * r.p.greed * R(.9,1.1) * (L.kind==='hot' ? 1.08 : 1);
+  });
+}
+function beginPeek(){
+  const door = $('door'); door.classList.remove('up'); $('doorT').textContent = L.t.name;
+  $('dark').classList.remove('on'); $('peekHint').classList.add('go');
+  PK = { left: peekTime(), total: peekTime(), on:false, acc:{}, last:performance.now(), bx:0, by:0, moved:false, t:0 };
+  $('peekS').textContent = Math.ceil(PK.left); $('peekFill').style.width = '100%';
+  $('bStart').disabled = true;
+  setTimeout(() => {
+    if (!PK) return;
+    door.classList.add('up'); noise(.9,.18,700); tone(90,.9,'sawtooth',.05,140);
+    setTimeout(() => { if (!PK) return; PK.on = true; $('dark').classList.add('on'); $('bStart').disabled = false; centerBeam(); requestAnimationFrame(peekLoop);
+      // rivalerna tittar också och avslöjar sig
+      L.rv.forEach((r,i)=> setTimeout(()=>{ if (!PK) return; const k = r.est/(L.t.slots*55*L.t.mult); say(i, k > 1.35 ? pick(['😍','🤩','ooh!']) : k > .8 ? pick(['🤔','hmm','👀']) : pick(['😒','meh','🥱']), 1600); }, R(600, PK.total*700)));
+    }, 750);
+  }, 350);
+}
+function centerBeam(){ const u = $('unit'); PK.bx = u.clientWidth/2; PK.by = u.clientHeight/2; setBeam(); }
+function setBeam(){
+  const d = $('dark'), c = parseFloat(getComputedStyle($('unit')).getPropertyValue('--cell')) || 70;
+  PK.br = c*.8; d.style.setProperty('--bx', PK.bx+'px'); d.style.setProperty('--by', PK.by+'px'); d.style.setProperty('--br', PK.br+'px');
+}
+function beamMove(e){
+  if (!PK || !PK.on) return;
+  const r = $('unit').getBoundingClientRect();
+  PK.bx = e.clientX - r.left; PK.by = e.clientY - r.top; PK.moved = true; setBeam();
+  if (PK.moved) $('peekHint').classList.remove('go');
+}
+$('unit').addEventListener('pointermove', beamMove);
+$('unit').addEventListener('pointerdown', beamMove);
+function peekLoop(now){
+  if (!PK || !PK.on) return;
+  const dt = paused ? 0 : Math.min(.1,(now-PK.last)/1000); PK.last = now; PK.t += dt;
+  if (!PK.moved){ const u = $('unit'); PK.bx = u.clientWidth/2 + Math.sin(PK.t*1.3)*u.clientWidth*.3; PK.by = u.clientHeight/2 + Math.sin(PK.t*2.1)*u.clientHeight*.22; setBeam(); }
+  PK.left -= dt;
+  $('peekS').textContent = Math.max(0, Math.ceil(PK.left)); $('peekFill').style.width = Math.max(0,100*PK.left/PK.total) + '%';
+  if (PK.left <= 3 && Math.ceil(PK.left) !== PK.tk){ PK.tk = Math.ceil(PK.left); if (PK.tk > 0) SFX.tick(); }
+  // skuggor i ljuset blir identifierade
+  const ur = $('unit').getBoundingClientRect();
+  [...$('grid').children].forEach((el,i) => {
+    const it = L.items[i]; if (it.vis !== 'shadow') return;
+    const r = el.getBoundingClientRect(), cx = r.left+r.width/2-ur.left, cy = r.top+r.height/2-ur.top;
+    const inB = Math.hypot(cx-PK.bx, cy-PK.by) < PK.br*.75;
+    PK.acc[i] = Math.max(0, (PK.acc[i]||0) + (inB ? dt : -dt*.5));
+    let bar = el.querySelector('.eye');
+    if (PK.acc[i] > 0){ if (!bar){ bar = document.createElement('div'); bar.className='eye'; bar.innerHTML='<i></i>'; el.appendChild(bar); } bar.firstChild.style.width = Math.min(100, PK.acc[i]/.4*100)+'%'; }
+    else if (bar) bar.remove();
+    if (PK.acc[i] >= .4){ it.vis = 'seen'; updSlot(i,'pop'); SFX.pop(it.r); if (it.r==='l'||it.r==='e') confetti(r.left+r.width/2, r.top+r.height/2, it.r==='l'?40:16, 6.3); updEst(); }
+  });
+  if (PK.left <= 0) return endPeek();
+  requestAnimationFrame(peekLoop);
+}
+function endPeek(){
+  if (!PK) return; PK = null;
+  $('dark').classList.remove('on'); $('peekHint').classList.remove('go');
+  [...document.querySelectorAll('.slot .eye')].forEach(e=>e.remove());
+  au(); SFX.gavel(); gavelHit(); auctSay('SOLD TO...?', 900);
+  banner('AUCTION!', '🔨'); startAuction();
+}
+function gavelHit(){ const g = $('gav'); g.classList.add('hit'); setTimeout(()=>g.classList.remove('hit'),140); }
+function auctSay(t, ms){ const b = $('ab'); b.textContent = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('on'), ms||900); }
 function updEst(){
   const lv = S.lv.lens;
   if (!lv){ $('est').classList.add('hidden'); return; }
@@ -312,13 +385,14 @@ function updEst(){
   $('estV').textContent = money(L.estC*(1-e)) + '–' + money(L.estC*(1+e));
   $('est').classList.remove('hidden');
 }
-$('bFlash').onclick = () => {
+$('bFlash').onclick = () => flashAt(-1);
+function flashAt(target){
   if (flashLeft <= 0 || phase!=='pPeek') return;
   const hid = L.items.map((it,i)=>it.vis!=='seen'?i:-1).filter(i=>i>=0);
   if (!hid.length) return;
   // föredra lådor (helt okända) framför skuggor
   const boxes = hid.filter(i=>L.items[i].vis==='box');
-  const i = (boxes.length && Math.random()<.65) ? pick(boxes) : pick(hid);
+  const i = target >= 0 ? target : (boxes.length && Math.random()<.65) ? pick(boxes) : pick(hid);
   flashLeft--; $('flashN').textContent = flashLeft; $('bFlash').disabled = flashLeft<=0;
   L.items[i].vis = 'seen';
   const n = updSlot(i,'lit'); n.classList.add('pop');
@@ -326,9 +400,11 @@ $('bFlash').onclick = () => {
   const beam = $('beam'); beam.style.setProperty('--bx', (nr.left+nr.width/2-ur.left)+'px'); beam.style.setProperty('--by',(nr.top+nr.height/2-ur.top)+'px');
   beam.classList.add('on'); setTimeout(()=>beam.classList.remove('on'),450);
   SFX.flash(); setTimeout(()=>SFX.pop(L.items[i].r),120);
-};
-$('bSkip').onclick = () => { SFX.tap(); S.day++; save(); newDay(); renderHub(); };
-$('bStart').onclick = () => { au(); SFX.gavel(); startAuction(); };
+  if (L.items[i].r==='l'){ flashScreen(); confetti(nr.left+nr.width/2, nr.top+nr.height/2, 50, 6.3); }
+  updEst();
+}
+$('bSkip').onclick = () => { SFX.tap(); PK = null; S.day++; save(); newDay(); renderHub(); };
+$('bStart').onclick = () => { if (!PK || !PK.on) return; endPeek(); };
 
 /* ---------- Rivals ---------- */
 function renderRivals(){
@@ -346,13 +422,7 @@ function rivalState(){
 const COUNT = 3.0;
 function startAuction(){
   setPanel('pBid');
-  const sv = seenValue();
-  L.rv.forEach(r => {
-    const hidden = L.V - sv;
-    const est = sv + hidden*Math.exp(gauss()*r.p.noise - r.p.noise*r.p.noise/2);
-    r.max = est * r.p.greed * R(.9,1.1);
-    if (L.kind==='hot') r.max *= 1.08;
-  });
+
   A = { price:L.open, leader:null, t:0, left:COUNT+1.2, last:-1, done:false, playerOut:false, speed:1, called:0 };
   planRivals(true);
   updBid(); rivalState();
@@ -420,15 +490,16 @@ function loop(now){
   const stage = A.left > COUNT*2/3 ? 0 : A.left > COUNT/3 ? 1 : A.left > 0 ? 2 : 3;
   if (stage > A.called){
     A.called = stage; setClock(stage);
-    if (stage===1){ $('call').textContent = 'ONCE'; SFX.tick(); }
-    if (stage===2){ $('call').textContent = 'TWICE'; SFX.tick(); }
+    if (stage===1){ $('call').textContent = 'ONCE'; SFX.tick(); auctSay('GOING ONCE!', 900); gavelHit(); }
+    if (stage===2){ $('call').textContent = 'TWICE'; SFX.tick(); auctSay('TWICE!', 900); gavelHit(); }
   }
   if (A.left <= 0){ return endAuction(); }
   requestAnimationFrame(loop);
 }
 function endAuction(){
   A.done = true; setClock(3); SFX.gavel();
-  $('call').textContent = A.leader===null ? 'NO SALE' : 'SOLD!';
+  $('call').textContent = A.leader===null ? 'NO SALE' : 'SOLD!'; gavelHit(); auctSay(A.leader===null ? 'NO SALE' : A.leader==='me' ? 'SOLD TO YOU!' : 'SOLD!', 1500);
+  if (A.leader==='me'){ banner('SOLD!', '🫵 ' + money(A.price), '#7dff9b'); confetti(innerWidth/2, innerHeight*.3, 40, 3); }
   document.getElementById('unit').classList.add('shake'); setTimeout(()=>$('unit').classList.remove('shake'),400);
   updBid();
   try { if (window.BN) BN.gameplayStop(); } catch(e){}
@@ -467,7 +538,9 @@ function openSlot(i, quiet){
   if (L.items.every(x=>x.opened)) allOpen();
 }
 $('grid').addEventListener('click', e => {
-  const s = e.target.closest('.slot'); if (!s || phase!=='pOpen') return;
+  const s = e.target.closest('.slot'); if (!s) return;
+  if (phase==='pPeek'){ const i = +s.dataset.i; if (PK && PK.on && flashLeft > 0 && L.items[i].vis !== 'seen') flashAt(i); return; }
+  if (phase!=='pOpen') return;
   openSlot(+s.dataset.i);
 });
 $('bOpenAll').onclick = () => {
@@ -514,9 +587,35 @@ function lostLot(){
 }
 $('bNext').onclick = () => { SFX.tap(); newDay(); renderHub(); };
 
+/* ---------- Meny & inställningar ---------- */
+function renderMenu(){
+  $('mCash').textContent = money(S.cash); $('mLvl').textContent = S.level;
+  const r = incomeRate(); $('mRateW').classList.toggle('hidden', r<=0); $('mRate').textContent = '+' + money(r) + '/s';
+  $('mUpDot').classList.toggle('hidden', $('upDot').classList.contains('hidden'));
+  $('mRecDot').classList.toggle('hidden', $('wkDot').classList.contains('hidden'));
+}
+function goMenu(){ show('menu'); hud(); renderMenu(); }
+(function(){ const bg = $('mbg'), em = ['👑','💎','🎸','📷','🗿','💰','🏆','🚲','⌚','🧸','🎮','💍','🔨','📦'];
+  for (let i=0;i<14;i++){ const sp = document.createElement('span'); sp.textContent = em[i%em.length]; sp.style.left = (i*7.3+R(0,4))+'%'; sp.style.animationDuration = R(9,16)+'s'; sp.style.animationDelay = (-R(0,16))+'s'; bg.appendChild(sp); } })();
+$('mPlay').onclick = () => { au(); SFX.bid(); renderHub(); };
+$('mRec').onclick = () => { au(); SFX.tap(); openOv('ovWk'); };
+$('mUp').onclick = () => { au(); SFX.tap(); openOv('ovUp'); };
+$('mCol').onclick = () => { au(); SFX.tap(); openOv('ovCol'); };
+$('mSet').onclick = () => { au(); SFX.tap(); openOv('ovSet'); };
+$('bHome').onclick = () => { au(); SFX.tap(); goMenu(); };
+function renderSet(){ $('sSnd').textContent = S.mute ? 'OFF' : 'ON'; $('sFx').textContent = S.nofx ? 'OFF' : 'ON'; $('sReset').textContent = 'RESET'; $('sReset').dataset.arm = ''; }
+$('sSnd').onclick = () => { S.mute = !S.mute; au(); if (AU.out) AU.out.gain.value = S.mute?0:.5; save(); renderSet(); SFX.tap(); };
+$('sFx').onclick = () => { S.nofx = !S.nofx; save(); renderSet(); SFX.tap(); if (!S.nofx){ const r = $('sFx').getBoundingClientRect(); confetti(r.left+r.width/2, r.top, 30); } };
+$('sHelp').onclick = () => { closeOv('ovSet'); openOv('ovHelp'); };
+$('sReset').onclick = () => {
+  const b = $('sReset');
+  if (!b.dataset.arm){ b.dataset.arm = '1'; b.textContent = 'SURE?'; SFX.sad(); return; }
+  const keep = { mute:S.mute, nofx:S.nofx, helped:true }; S = Object.assign(DEF(), keep); save(); cashShown = null; closeOv('ovSet'); newDay(); goMenu();
+};
+
 /* ---------- Upgrades & collection ---------- */
-function openOv(id){ $(id).classList.remove('hidden'); if (id==='ovUp') renderUp(); if (id==='ovCol') renderCol(); if (id==='ovWk') renderWk(); }
-function closeOv(id){ $(id).classList.add('hidden'); }
+function openOv(id){ $(id).classList.remove('hidden'); if (id==='ovSet') renderSet(); if (id==='ovUp') renderUp(); if (id==='ovCol') renderCol(); if (id==='ovWk') renderWk(); }
+function closeOv(id){ $(id).classList.add('hidden'); hud(); }
 document.querySelectorAll('.ov').forEach(ov => ov.addEventListener('click', e => { if (e.target===ov || e.target.closest('[data-close]')) { SFX.tap(); closeOv(ov.id); } }));
 function renderUp(){
   $('upList').innerHTML = UPG.map(u => {
@@ -540,8 +639,7 @@ function renderCol(){
 $('bUp').onclick = () => { au(); SFX.tap(); openOv('ovUp'); };
 $('bWk').onclick = () => { au(); SFX.tap(); openOv('ovWk'); };
 $('bCol').onclick = () => { au(); SFX.tap(); openOv('ovCol'); };
-$('bHelp').onclick = () => { au(); SFX.tap(); openOv('ovHelp'); };
-$('bSnd').onclick = () => { S.mute = !S.mute; au(); if (AU.out) AU.out.gain.value = S.mute?0:.5; save(); hud(); };
+
 
 addEventListener('resize', () => { cellSize(); fxSize(); });
 
@@ -550,7 +648,7 @@ function init(){
   load(); fxInit();
   // pengar medan du var borta (Mover krävs för mer än lite)
   if (S.seen && incomeRate() > 0){ const away = Math.min((Date.now()-S.seen)/1000, 60*(5 + 10*(S.wk.mover||0))); if (away > 5) S.till = Math.min(tillCap(), (S.till||0) + incomeRate()*away); }
-  hud(); newDay(); renderHub();
+  hud(); newDay(); goMenu();
   let last = performance.now();
   setInterval(() => { const now = performance.now(); tillTick(paused ? 0 : (now-last)/1000); last = now; S.seen = Date.now(); }, 250);
   setInterval(save, 5000);
@@ -558,5 +656,5 @@ function init(){
 }
 if (window.BN && BN.ready) BN.ready(init); else init();
 // testkrok
-window.__gg = { get S(){return S;}, get L(){return L;}, get A(){return A;}, newDay, renderHub, renderGrid, hud };
+window.__gg = { get S(){return S;}, get L(){return L;}, get A(){return A;}, get PK(){return PK;}, newDay, renderHub, renderGrid, hud, endPeek };
 })();

@@ -187,10 +187,58 @@
   .streakB{display:inline-block;background:#ff7a2a;color:#fff;border:3px solid #000;border-radius:10px;padding:2px 10px;font-size:15px;margin:2px}
   .lvlB{display:inline-block;background:#ffcc33;color:#2b1a00;border:3px solid #000;border-radius:10px;padding:2px 10px;font-size:15px;margin:2px}
   @media (max-width:420px){ #hud{gap:5px;padding:8px 8px 4px} .ibtn{width:38px;height:38px;font-size:19px;border-radius:12px} .pill{font-size:15px;padding:4px 9px 4px 6px} .pill .emo{font-size:16px} .xpb{width:26px} }
+
+  /* ---------- 1.2: meny, smygtitt, auktionsförrättare ---------- */
+  #menu{justify-content:safe center;gap:14px;overflow:hidden;padding-top:20px}
+  .mbg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .mbg span{position:absolute;bottom:-60px;font-size:34px;opacity:.22;animation:float linear infinite;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  @keyframes float{to{transform:translateY(-120vh) rotate(360deg)}}
+  .lights{position:absolute;left:0;right:0;top:0;height:30px;pointer-events:none;background:radial-gradient(circle,#ffd35c 0 4px,#ffd35c55 5px,transparent 9px) 0 6px/46px 30px repeat-x;animation:twinkle 1.4s steps(2) infinite}
+  @keyframes twinkle{50%{filter:hue-rotate(40deg) brightness(1.3)}}
+  #mlogo{position:relative;font-size:clamp(56px,17vw,104px);line-height:.86;text-align:center;color:#ffcc33;text-shadow:0 6px 0 #000,0 0 40px #ff9d2a88;transform:rotate(-3deg);letter-spacing:2px;animation:wob 3s ease-in-out infinite}
+  @keyframes wob{50%{transform:rotate(1deg) scale(1.03)}}
+  #mlogo .gav{position:absolute;right:-.55em;top:-.25em;font-size:.6em;transform-origin:80% 80%;animation:slam 2.4s ease-in infinite}
+  @keyframes slam{0%,70%{transform:rotate(-30deg)}78%{transform:rotate(25deg)}84%,100%{transform:rotate(-30deg)}}
+  .mstats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative}
+  .mstats>span{background:#0c0a18cc;border:2px solid #000;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 #000;font-size:17px}
+  .mstats b{color:#7dff9b}
+  .mbtn{position:relative;border:4px solid #000;border-radius:18px;box-shadow:0 6px 0 #000;background:#f4e7c9;color:#1b1430;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;padding:12px 10px}
+  .mbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
+  .mbtn .emo{font-size:24px}
+  .mbtn .dot{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:#ff4b6e;border:2px solid #000;font:900 12px system-ui;color:#fff;display:flex;align-items:center;justify-content:center}
+  .mbtn.play{width:min(420px,100%);font-size:34px;padding:16px;background:linear-gradient(#7dff9b,#3fcf6a);animation:breathe 1.2s ease-in-out infinite alternate}
+  .mbtn.play .emo{font-size:30px}
+  @keyframes breathe{to{transform:scale(1.04)}}
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(420px,100%);position:relative}
+  #logo{font-size:clamp(24px,6vw,34px)!important;transform:none}
+  #stageTop{display:flex;align-items:flex-end;justify-content:center;gap:16px}
+  #auct{position:relative;display:flex;flex-direction:column;align-items:center}
+  #auct .face{width:62px;height:62px;border-radius:14px;border:3px solid #000;background:linear-gradient(#8a5a2b,#5e3a19);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 4px 0 #000}
+  #auct .bub{font-size:17px;background:#ffcc33}
+  .gav2{position:absolute;right:-18px;bottom:8px;font-size:28px;transform-origin:80% 80%;transform:rotate(-35deg);transition:transform .08s}
+  .gav2.hit{transform:rotate(30deg)}
+  #rivals{padding-top:30px}
+  #unit{touch-action:none}
+  #door{position:absolute;inset:0;z-index:4;border-radius:10px;background:repeating-linear-gradient(0deg,#9aa3b5 0 14px,#6d778c 14px 18px);display:flex;align-items:center;justify-content:center;transition:transform .9s cubic-bezier(.6,0,.3,1);box-shadow:inset 0 -10px 0 #4b5263}
+  #door span{background:#000c;color:#ffcc33;border-radius:10px;padding:4px 12px;font-size:22px}
+  #door.up{transform:translateY(-102%)}
+  #dark{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--bx,50%) var(--by,50%),#fff0 0,#fff0 var(--br,60px),#05030cdd calc(var(--br,60px) + 30px))}
+  #dark.on{opacity:1}
+  .slot .eye{position:absolute;inset:auto 6px 6px 6px;height:6px;border-radius:3px;background:#000a;overflow:hidden}
+  .slot .eye i{display:block;height:100%;background:#ffcc33;width:0}
+  #peekRow{display:flex;align-items:center;gap:8px;font-size:22px}
+  #peekBar{flex:1;height:16px;border-radius:8px;border:3px solid #000;background:#2b2443;overflow:hidden}
+  #peekBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4b6e,#ffcc33,#7dff9b);transition:width .1s linear}
+  #peekS{min-width:2ch;text-align:right;color:#ffcc33}
+  #peekHint{text-align:center;font-size:14px;opacity:.85;margin:4px 0 8px;letter-spacing:1px}
+  #peekHint.go{animation:pulse2 .8s ease-in-out infinite alternate}
+  @keyframes pulse2{to{opacity:.4}}
+  @media (max-height:520px){ #auct .face{width:46px;height:46px;font-size:28px} #mlogo{font-size:48px} .mbtn.play{font-size:24px;padding:10px} .mbtn{padding:8px;font-size:14px} #menu{gap:8px} #peekHint{display:none} }
+  @media (min-aspect-ratio:5/4) and (max-height:760px){ #stageTop{grid-column:2;grid-row:2} }
   /* Bred & låg skärm (mobil liggande, dator): enheten till vänster, budgivning till höger */
   @media (min-aspect-ratio:5/4) and (max-height:760px){
     #lotWrap{max-width:1100px;margin:0 auto;align-content:center;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);grid-template-rows:1fr auto auto 1fr;gap:10px 14px;height:100%;max-height:100%}
-    #rivals{grid-column:2;grid-row:2;padding-top:34px}
+    #rivals{padding-top:34px}
     #unitBox{grid-column:1;grid-row:1/5;min-height:0;display:flex;align-items:center;justify-content:center}
     #panel{grid-column:2;grid-row:3;justify-content:flex-start}
     #lot{padding-top:2px}
@@ -201,7 +249,7 @@
 </head>
 <body>
 <div id="app">
-  <div id="hud">
+  <div id="hud" class="hidden">
     <div class="pill chunky"><span class="emo">💵</span><span id="cash">$0</span></div>
     <div class="pill chunky lvl" id="lvlPill"><span class="emo">⭐</span><span id="lvl">1</span><span class="xpb"><i id="xpFill"></i></span></div>
     <div class="pill chunky hidden" id="streakPill"><span class="emo">🔥</span><span id="streak">x2</span></div>
@@ -209,11 +257,25 @@
     <button class="ibtn" id="bWk" aria-label="Workers"><span class="emo">👥</span><span class="dot hidden" id="wkDot">!</span></button>
     <button class="ibtn" id="bUp" aria-label="Upgrades"><span class="emo">🛠️</span><span class="dot hidden" id="upDot">!</span></button>
     <button class="ibtn" id="bCol" aria-label="Collection"><span class="emo">📖</span></button>
-    <button class="ibtn" id="bSnd" aria-label="Sound"><span class="emo" id="sndI">🔊</span></button>
+    <button class="ibtn" id="bHome" aria-label="Menu"><span class="emo">🏠</span></button>
   </div>
   <main>
-    <section class="scene" id="hub">
-      <div id="logo" class="chunky">GAVEL GRAB<small>BID · OPEN · FLIP</small></div><button class="helpb chunky" id="bHelp" aria-label="How to play">?</button>
+    <section class="scene" id="menu">
+      <div class="mbg" id="mbg"></div>
+      <div class="lights"></div>
+      <div id="mlogo" class="chunky"><span class="emo gav">🔨</span>GAVEL<br>GRAB</div>
+      <div class="mstats chunky"><span><span class="emo">💵</span> <b id="mCash">$0</b></span><span><span class="emo">⭐</span> <b id="mLvl">1</b></span><span id="mRateW"><span class="emo">🏪</span> <b id="mRate">+$0/s</b></span></div>
+      <button class="mbtn play chunky" id="mPlay"><span class="emo">▶️</span> PLAY</button>
+      <div class="mgrid">
+        <button class="mbtn chunky" id="mRec"><span class="emo">👥</span>RECRUIT<span class="dot hidden" id="mRecDot">!</span></button>
+        <button class="mbtn chunky" id="mUp"><span class="emo">🛠️</span>UPGRADES<span class="dot hidden" id="mUpDot">!</span></button>
+        <button class="mbtn chunky" id="mCol"><span class="emo">📖</span>COLLECTION</button>
+        <button class="mbtn chunky" id="mSet"><span class="emo">⚙️</span>SETTINGS</button>
+      </div>
+    </section>
+
+    <section class="scene hidden" id="hub">
+      <div id="logo" class="chunky">PICK A UNIT</div>
       <button id="till" class="hidden"><span class="emo tillI">🏪</span><span class="tillT"><span class="chunky" id="tillV">$0</span><small id="tillR">+$0/s</small></span><span class="tillC chunky">COLLECT</span></button>
       <div id="lots"></div>
       <button class="big g hidden" id="odd"><span class="emo">🧹</span><span class="chunky">+$100</span></button>
@@ -221,20 +283,24 @@
 
     <section class="scene hidden" id="lot">
       <div id="lotWrap">
-        <div id="rivals"></div>
+        <div id="stageTop"><div id="auct"><div class="bub" id="ab"></div><div class="face emo">🤵</div><span class="emo gav2" id="gav">🔨</span></div><div id="rivals"></div></div>
         <div id="unitBox">
           <div id="unit">
             <div id="est" class="hidden"><span class="emo">🔍</span><span id="estV"></span></div>
             <div id="grid"></div>
+            <div id="dark"></div>
             <div id="beam"></div>
+            <div id="door"><span class="chunky" id="doorT"></span></div>
           </div>
         </div>
         <div id="panel">
           <!-- förhandsvisning -->
           <div id="pPeek" class="hidden">
+            <div id="peekRow"><span class="emo">👀</span><div id="peekBar"><i id="peekFill"></i></div><span class="chunky" id="peekS">8</span></div>
+            <div id="peekHint" class="chunky"><span class="emo">👆</span> DRAG THE LIGHT</div>
             <div id="btns">
               <button class="big o tool" id="bFlash"><span class="emo">🔦</span><span class="cnt" id="flashN">0</span></button>
-              <button class="big y chunky" id="bStart"><span class="emo">🔨</span> START <small id="openP"></small></button>
+              <button class="big y chunky" id="bStart"><span class="emo">🔨</span> READY <small id="openP"></small></button>
               <button class="big g" id="bSkip" aria-label="Leave"><span class="emo">🚶</span></button>
             </div>
           </div>
@@ -272,11 +338,17 @@
 
 <div class="ov hidden" id="ovUp"><div class="card"><button class="x" data-close>✕</button><h2 class="chunky">🛠️</h2><div id="upList"></div></div></div>
 <div class="ov hidden" id="ovWk"><div class="card"><button class="x" data-close>✕</button><h2 class="chunky">👥 <span id="wkRate"></span></h2><div id="wkList"></div></div></div>
+<div class="ov hidden" id="ovSet"><div class="card"><button class="x" data-close>✕</button><h2 class="chunky">⚙️ SETTINGS</h2>
+  <div class="upg"><span class="emo">🔊</span><div class="t">Sound</div><button class="buy" id="sSnd">ON</button></div>
+  <div class="upg"><span class="emo">✨</span><div class="t">Effects</div><button class="buy" id="sFx">ON</button></div>
+  <div class="upg"><span class="emo">❓</span><div class="t">How to play</div><button class="buy" id="sHelp">OPEN</button></div>
+  <div class="upg"><span class="emo">🗑️</span><div class="t">Reset progress<small>Starts over from $500</small></div><button class="buy" id="sReset" style="background:#ff8aa0">RESET</button></div>
+</div></div>
 <div class="ov hidden" id="ovCol"><div class="card"><button class="x" data-close>✕</button><h2 class="chunky">📖 <span id="colN"></span></h2><div style="font:800 13px system-ui;opacity:.7;margin:-4px 0 10px">+1% <span class="emo">💰</span> / item</div><div id="colGrid"></div></div></div>
 <div class="ov hidden" id="ovRes"><div class="card" id="res"></div></div>
 <div class="ov hidden" id="ovHelp"><div class="card" id="help"><button class="x" data-close>✕</button><h2 class="chunky">HOW TO PLAY</h2>
   <div class="steps">
-    <div><span class="emo">👀</span>PEEK</div>
+    <div><span class="emo">🔦</span>PEEK</div>
     <div><span class="emo">🔨</span>BID</div>
     <div><span class="emo">📦</span>OPEN</div>
     <div><span class="emo">💰</span>FLIP</div>
@@ -286,12 +358,12 @@
     <div><span class="emo">🛠️</span>UPGRADE</div>
     <div><span class="emo">🔥</span>STREAK</div>
   </div>
-  <p style="font-weight:700;font-size:14px;margin:10px 0 4px">Look at what's visible, guess what hides in the boxes, outbid the regulars, then sell the loot for more than you paid. Hire workers who earn money while you bid.</p>
+  <p style="font-weight:700;font-size:14px;margin:10px 0 4px">The door rolls up for a few seconds: drag the light over the shadows to spot what they are, tap boxes with flashlight charges, and watch how the rivals react. Then guess what it is all worth, outbid the regulars, then sell the loot for more than you paid. Hire workers who earn money while you bid.</p>
   <button class="big y chunky" data-close style="width:100%;margin-top:10px">GOT IT</button>
 </div></div>
 
 <script src="../_sdk/bn-sdk.js"></script>
 <div id="flashOv"></div><canvas id="fxc"></canvas>
-<script src="game.js?v=1.1.0"></script>
+<script src="game.js?v=1.2.0"></script>
 </body>
 </html>
