@@ -402,7 +402,7 @@ const ENG = 700;          // wheel spin-up (rad/s²), fades toward top speed
 const LEAN = 2300;        // lean acceleration on the wheels
 const MU = 1.4;
 let WHEELIE = 0, PITCH_DAMP = 20;
-const AIR_LEAN = 0.55, MAX_SPIN = 6.5;
+const SPIN_RATE = 4.6, SPIN_GRIP = 5, SPIN_CALM = 1.4;
 const SUB = 6, ITER = 4;
 
 function makeBike(x, gy) {
@@ -422,11 +422,16 @@ function stepBike(b, level, dt, inp) {
   if (!b.crashed) {
     let lean = (inp.fwd ? 1 : 0) - (inp.back ? 1 : 0);
     const airborne = !b.ct[0] && !b.ct[1];
-    let L = LEAN * lean * (airborne ? AIR_LEAN : 1);
-    if (airborne && lean) {
-      // cap the spin rate so flips stay controllable
+    let L = airborne ? 0 : LEAN * lean;
+    if (airborne) {
+      // air control steers the spin rate toward a target instead of adding raw torque:
+      // leaning spins up smoothly to SPIN_RATE, letting go slowly calms the rotation
       const w = ((F.vx - R.vx) * nx + (F.vy - R.vy) * ny) / al;
-      if (w * -lean > MAX_SPIN) L = 0;
+      const target = -lean * SPIN_RATE;
+      const k = lean ? SPIN_GRIP : SPIN_CALM;
+      const dw = (target - w) * Math.min(1, k * dt);
+      const dv = dw * al / 2;
+      F.vx += nx * dv; F.vy += ny * dv; R.vx -= nx * dv; R.vy -= ny * dv;
     }
     // throttle on the ground pulls the nose up a little (wheelies)
     if (inp.gas && b.ct[0] && b.om[0] < MAXOM * 0.98) L -= WHEELIE * (1 - Math.max(0, b.om[0]) / MAXOM);
@@ -760,7 +765,7 @@ function botInput() {
   const u = e * 3.2 + b.angV * 0.45;
   if (air && (botFlips || (demo && FLIP_DEMOS.includes(levelIdx))) && b.air > 0.08 && b.rot > -2 * Math.PI + 1.1 && b.flipOk !== false) {
     // decide once per jump whether there is time for a flip
-    if (b.flipOk === undefined) b.flipOk = airLeft(B.x, B.y, vx, B.vy) > 0.95;
+    if (b.flipOk === undefined) b.flipOk = airLeft(B.x, B.y, vx, B.vy) > 1.45;
     if (b.flipOk) return { gas: true, brake: false, back: true, fwd: false };
   }
   if (!air) b.flipOk = undefined;
