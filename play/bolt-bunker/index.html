@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-game="bolt-bunker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bolt Bunker – build, shoot and upgrade together</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0d16;color:#fff6e4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+  .hidden{display:none!important}
+  .chunky{font-family:"Arial Black","Arial Rounded MT Bold",Impact,system-ui,sans-serif;font-weight:900}
+  .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(120% 90% at 50% 10%,#1d2a4acc,#070910ee);z-index:5;overflow:auto}
+  .card{background:#151b2e;border:4px solid #000;border-radius:22px;box-shadow:0 8px 0 #000,0 0 60px #3fd0ff22;padding:18px 20px 20px;width:min(480px,100%);text-align:center;max-height:100%;overflow:auto}
+  #logo{font-size:clamp(40px,11vw,70px);line-height:.88;color:#ffd23f;text-shadow:0 5px 0 #000,0 0 40px #ff9d2a77;transform:rotate(-3deg);margin:4px 0 6px}
+  #logo span{color:#4fe3ff}
+  .tag{font-weight:800;letter-spacing:2px;font-size:13px;opacity:.8;margin-bottom:14px;text-transform:uppercase}
+  .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 16px;border:4px solid #000;border-radius:16px;box-shadow:0 6px 0 #000;font-size:22px;margin:10px 0;color:#1a1206;transition:transform .08s}
+  .big:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
+  .big small{display:block;font:800 12px system-ui;opacity:.75;letter-spacing:.5px}
+  .y{background:#ffd23f}.b{background:#4fe3ff}.g{background:#e8e2d4}
+  .row{display:flex;gap:10px}.row .big{font-size:16px;padding:10px}
+  .keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;text-align:left;font-size:13px;font-weight:700}
+  .keys div{background:#0b0f1d;border:3px solid #000;border-radius:14px;padding:8px 10px}
+  .keys b{display:block;font-size:14px;margin-bottom:4px}
+  .p1{color:#4fe3ff}.p2{color:#ff9d3f}
+  kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:6px;background:#2b3350;border-bottom:2px solid #000;font:800 11px system-ui;color:#fff;text-align:center}
+  #best{font-weight:800;opacity:.85;margin-top:4px}
+  h2{margin:0 0 8px;font-size:30px;color:#ffd23f;text-shadow:0 3px 0 #000}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .stats div{background:#0b0f1d;border:3px solid #000;border-radius:14px;padding:8px;font-weight:800;font-size:13px}
+  .stats b{display:block;font-size:24px;color:#ffd23f}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+  .steps div{background:#0b0f1d;border:3px solid #000;border-radius:14px;padding:8px 2px;font:900 11px system-ui}
+  .steps .emo{display:block;font-size:26px;margin-bottom:4px}
+  p.small{font-size:13px;font-weight:600;opacity:.85;line-height:1.4;margin:6px 0}
+  .touchOnly{display:none}
+  body.touch .touchOnly{display:block}
+  body.touch .keyOnly{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<div class="ov" id="menu"><div class="card">
+  <div id="logo" class="chunky">BOLT<br><span>BUNKER</span></div>
+  <div class="tag">Build · shoot · upgrade · together</div>
+  <button class="big y chunky" id="b2p"><span class="emo">👥</span><span>2 PLAYERS<small>same keyboard or screen</small></span></button>
+  <button class="big b chunky" id="b1p"><span class="emo">🤖</span><span>SOLO</span></button>
+  <div class="row"><button class="big g chunky" id="bHelp">HOW TO PLAY</button></div>
+  <div id="best"></div>
+</div></div>
+
+<div class="ov hidden" id="help"><div class="card">
+  <h2 class="chunky">HOW TO PLAY</h2>
+  <div class="steps">
+    <div><span class="emo">🧱</span>BUILD</div>
+    <div><span class="emo">🧟</span>DEFEND</div>
+    <div><span class="emo">🔩</span>COLLECT</div>
+    <div><span class="emo">⭐</span>UPGRADE</div>
+  </div>
+  <p class="small">The reactor in the middle keeps your bunker alive: if the zombies break it, the game is over. Red arrows at the edge show where the next wave comes from, so plan your walls, turrets and traps there. You start each wave yourselves when you are ready. You shoot by yourself at the closest zombie. Build on a building again to upgrade it, stand on the yellow shop pad for new guns and power-ups, pick perk cards when you level up and open the chest after every wave.</p>
+  <div class="keys keyOnly">
+    <div><b class="p1">Player 1</b>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>Switch item <kbd>Q</kbd><br>Build / buy <kbd>E</kbd></div>
+    <div><b class="p2">Player 2</b>Move <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><br>Switch item <kbd>R-Shift</kbd> <kbd>K</kbd><br>Build / buy <kbd>Enter</kbd> <kbd>L</kbd></div>
+  </div>
+  <p class="small keyOnly">Start the next wave: <kbd>Space</kbd> · Pause: <kbd>P</kbd> / <kbd>Esc</kbd></p>
+  <p class="small touchOnly">Drag anywhere on your half of the screen to move. Use the two buttons on your side to switch item and build. Tap START WAVE when you are ready. Two players: hold the phone or tablet sideways, one on each side.</p>
+  <button class="big y chunky" id="bHelpOk">GOT IT</button>
+</div></div>
+
+<div class="ov hidden" id="pause"><div class="card">
+  <h2 class="chunky">PAUSED</h2>
+  <button class="big y chunky" id="bResume">RESUME</button>
+  <div class="row"><button class="big g chunky" id="bMute">SOUND: ON</button><button class="big g chunky" id="bQuit">QUIT</button></div>
+</div></div>
+
+<div class="ov hidden" id="over"><div class="card">
+  <h2 class="chunky" id="ovTitle">REACTOR DOWN!</h2>
+  <div id="ovSub" style="font-weight:800;opacity:.85"></div>
+  <div class="stats" id="ovStats"></div>
+  <button class="big y chunky" id="bAgain">PLAY AGAIN</button>
+  <button class="big g chunky" id="bMenu">MENU</button>
+</div></div>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js?v=1.0.0"></script>
+</body>
+</html>
