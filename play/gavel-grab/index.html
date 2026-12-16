@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-game="gavel-grab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gavel Grab – bid on locked units, flip the loot</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff7e8;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  body{background:radial-gradient(120% 80% at 50% 0%,#3b2a5e 0%,#1d1736 45%,#100d1f 100%)}
+  .hidden{display:none!important}
+  .chunky{font-family:"Arial Black","Arial Rounded MT Bold",Impact,system-ui,sans-serif;font-weight:900}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+  /* ---------- HUD ---------- */
+  #hud{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+  .pill{display:flex;align-items:center;gap:6px;background:#0c0a18cc;border:2px solid #000;border-radius:999px;padding:5px 12px 5px 8px;box-shadow:0 3px 0 #000;font-size:18px}
+  .pill .emo{font-size:20px}
+  #cash{color:#7dff9b}
+  #hud .sp{flex:1}
+  .ibtn{width:44px;height:44px;border-radius:14px;background:#f4e7c9;border:3px solid #000;box-shadow:0 4px 0 #000;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative}
+  .ibtn:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+  .ibtn .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#ff4b6e;border:2px solid #000;font:900 11px system-ui;color:#fff;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+  main{flex:1 1 auto;min-height:0;position:relative}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:6px 12px 14px}
+
+  /* ---------- Hub ---------- */
+  #hub{justify-content:safe center;gap:14px;padding-top:14px}
+  #logo{font-size:clamp(34px,9vw,58px);line-height:.9;text-align:center;letter-spacing:1px;color:#ffcc33;text-shadow:0 4px 0 #000,0 0 30px #ff9d2a66;transform:rotate(-2deg)}
+  #logo small{display:block;font-size:.34em;color:#fff7e8;letter-spacing:6px;margin-top:6px}
+  #lots{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;max-width:820px}
+  .lotc{flex:1 1 220px;max-width:260px;background:#f4e7c9;color:#1b1430;border:4px solid #000;border-radius:18px;box-shadow:0 6px 0 #000;padding:10px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-align:center}
+  .lotc:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
+  .lotc .door{width:100%;height:86px;border-radius:10px;border:3px solid #000;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .lotc .door .emo{font-size:44px;filter:drop-shadow(0 3px 0 #0007)}
+  .lotc .tname{font-size:20px}
+  .lotc .meta{display:flex;gap:10px;font-weight:800;font-size:15px}
+  .lotc .meta span{display:flex;gap:4px;align-items:center}
+  .lotc.locked{filter:grayscale(1) brightness(.75)}
+  .lotc.locked .door::after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;background:#000a;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+  .tag{position:absolute;top:-12px;right:-8px;background:#ff4b6e;color:#fff;border:3px solid #000;border-radius:10px;padding:2px 8px;font-size:13px;transform:rotate(6deg)}
+  .t-locker .door{background:repeating-linear-gradient(0deg,#8f99ad 0 9px,#6d778c 9px 12px)}
+  .t-garage .door{background:repeating-linear-gradient(0deg,#d9893b 0 9px,#a9622a 9px 12px)}
+  .t-warehouse .door{background:repeating-linear-gradient(0deg,#3d8f6c 0 9px,#2c6b50 9px 12px)}
+  .t-vault .door{background:radial-gradient(circle at 50% 50%,#ffe07a 0 18%,#c9a23b 19% 22%,#6c5a2a 23% 100%)}
+  #odd{display:flex;align-items:center;gap:8px}
+
+  /* ---------- Lot / auction ---------- */
+  #lot{justify-content:safe center;gap:8px}
+  #lotWrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  #rivals{display:flex;justify-content:center;gap:10px;padding-top:30px}
+  .rv{position:relative;display:flex;flex-direction:column;align-items:center;width:76px;transition:opacity .3s,filter .3s}
+  .rv .face{width:56px;height:56px;border-radius:50%;border:3px solid #000;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 4px 0 #000;transition:transform .15s}
+  .rv .nm{font-size:11px;font-weight:900;margin-top:4px;opacity:.85;white-space:nowrap}
+  .rv.out{opacity:.38;filter:grayscale(1)}
+  .rv.lead .face{transform:scale(1.12);box-shadow:0 0 0 4px #ffcc33,0 4px 0 #000}
+  .bub{position:absolute;top:-10px;left:50%;transform:translate(-50%,-100%) scale(0);background:#fff;color:#111;border:3px solid #000;border-radius:12px;padding:3px 8px;font:900 15px system-ui;white-space:nowrap;transition:transform .15s;z-index:3}
+  .bub.on{transform:translate(-50%,-100%) scale(1)}
+  .bub::after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#000}
+
+  #unit{position:relative;border:5px solid #000;border-radius:16px;background:linear-gradient(#251d3a,#15102a);box-shadow:0 6px 0 #000,inset 0 0 40px #000;padding:10px;overflow:hidden}
+  #unit::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#ffcc33 0 16px,#111 16px 32px);opacity:.9}
+  #grid{display:grid;gap:7px;margin-top:10px}
+  .slot{aspect-ratio:1;border-radius:12px;border:3px solid #000;position:relative;display:flex;align-items:center;justify-content:center;background:#3a3156;overflow:hidden}
+  .slot .emo{font-size:calc(var(--cell,70px)*.52);transition:transform .2s}
+  .slot.shadow .emo{filter:brightness(0) drop-shadow(0 0 1px #8a80b8);opacity:.9}
+  .slot.box{background:repeating-linear-gradient(45deg,#c79a5b 0 10px,#b88a4c 10px 20px)}
+  .slot.box::before{content:"";position:absolute;left:0;right:0;top:44%;height:12%;background:#8f6a34}
+  .slot.box .emo{display:none}
+  .slot.box::after{content:"?";font:900 calc(var(--cell,70px)*.42) "Arial Black",system-ui;color:#fff3;position:relative}
+  .slot .price{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);background:#000c;color:#7dff9b;font:900 calc(var(--cell,70px)*.16) system-ui;border-radius:6px;padding:1px 5px;white-space:nowrap}
+  .slot.r-r{background:radial-gradient(circle,#3d8bff66,#3a3156 70%);border-color:#3d8bff}
+  .slot.r-e{background:radial-gradient(circle,#b05cff77,#3a3156 70%);border-color:#b05cff}
+  .slot.r-l{background:radial-gradient(circle,#ffb32099,#3a3156 70%);border-color:#ffcc33;animation:glow 1.2s ease-in-out infinite alternate}
+  .slot.shadow,.slot.box{border-color:#000}
+  .slot.shadow{background:#2b2443}
+  @keyframes glow{to{box-shadow:0 0 18px #ffcc33}}
+  .slot.pop .emo{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes pop{0%{transform:scale(.2) rotate(-20deg)}100%{transform:scale(1)}}
+  .slot.tap{cursor:pointer}
+  .slot.tap:active{transform:scale(.94)}
+  .slot.lit{animation:lit .6s}
+  @keyframes lit{0%{box-shadow:0 0 0 0 #fff}50%{box-shadow:0 0 30px 10px #fff8}100%{box-shadow:none}}
+  #beam{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--bx,50%) var(--by,50%),#fff6 0,#fff0 22%);opacity:0;transition:opacity .25s}
+  #beam.on{opacity:1}
+  #est{position:relative;width:fit-content;margin:12px auto -2px;background:#000c;border:2px solid #7dff9b;color:#7dff9b;border-radius:10px;padding:3px 8px;font:900 14px system-ui;display:flex;gap:6px;align-items:center;z-index:2}
+
+  #panel{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  #priceRow{display:flex;align-items:center;justify-content:center;gap:12px}
+  #price{font-size:clamp(34px,10vw,52px);color:#ffcc33;text-shadow:0 4px 0 #000;min-width:4ch;text-align:center}
+  #price.bump{animation:bump .25s}
+  @keyframes bump{50%{transform:scale(1.18)}}
+  #leader{width:48px;height:48px;border-radius:50%;border:3px solid #000;display:flex;align-items:center;justify-content:center;font-size:30px;background:#2b2443}
+  #clock{display:flex;gap:6px}
+  #clock i{width:18px;height:18px;border-radius:50%;border:3px solid #000;background:#3a3156;display:block;transition:background .2s}
+  #clock i.on{background:#ff4b6e}
+  #call{height:22px;text-align:center;font-size:18px;letter-spacing:3px;color:#ff8aa0}
+  #btns{display:flex;gap:8px}
+  .big{flex:1;min-height:62px;border-radius:16px;border:4px solid #000;box-shadow:0 6px 0 #000;background:#7dff9b;color:#0b2a14;font-size:22px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .big:active{transform:translateY(4px);box-shadow:0 2px 0 #000}
+  .big[disabled]{filter:grayscale(1) brightness(.6);transform:none;box-shadow:0 6px 0 #000;cursor:default}
+  .big.y{background:#ffcc33;color:#2b1a00}
+  .big.o{background:#ff9d2a;color:#2b1100;flex:0 0 auto;padding:0 14px}
+  .big.g{background:#f4e7c9;color:#1b1430;flex:0 0 auto;padding:0 14px}
+  .big small{font-size:.6em;opacity:.8}
+  #bBid,#bJump{white-space:nowrap;font-size:clamp(15px,4.6vw,21px)}
+  .tool{position:relative}
+  .tool .cnt{position:absolute;top:-8px;right:-8px;background:#000;color:#fff;border-radius:10px;font:900 12px system-ui;padding:2px 6px;border:2px solid #fff}
+
+  #tally{display:flex;justify-content:space-between;align-items:center;background:#0c0a18cc;border:3px solid #000;border-radius:14px;padding:8px 14px;font-size:20px}
+  #tally .v{color:#7dff9b}
+  #tally .p{color:#ff8aa0}
+  #tally .n{font-size:26px}
+
+  /* ---------- Overlays ---------- */
+  .ov{position:fixed;inset:0;z-index:30;background:#07051099;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .card{width:min(520px,96vw);max-height:94vh;overflow:auto;background:#f4e7c9;color:#1b1430;border:4px solid #000;border-radius:20px;box-shadow:0 8px 0 #000;padding:18px;text-align:center;position:relative}
+  .card h2{margin:0 0 10px;font-size:26px}
+  .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:12px;border:3px solid #000;background:#fff;font:900 20px system-ui;color:#000}
+  .upg{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #000;border-radius:14px;padding:8px 10px;margin:8px 0;text-align:left}
+  .upg .emo{font-size:34px}
+  .upg .t{flex:1;font-weight:900;font-size:16px}
+  .upg .t small{display:block;font-weight:700;font-size:12px;opacity:.7}
+  .lv{display:flex;gap:3px;margin-top:4px}
+  .lv i{width:16px;height:8px;border-radius:4px;background:#ccc;border:1.5px solid #000}
+  .lv i.on{background:#3fcf6a}
+  .buy{min-width:96px;height:46px;border-radius:12px;border:3px solid #000;background:#7dff9b;box-shadow:0 4px 0 #000;font:900 16px system-ui;color:#0b2a14}
+  .buy[disabled]{filter:grayscale(1);opacity:.55}
+  #colGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+  .ci{aspect-ratio:1;border-radius:12px;border:3px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;background:#ddd2b4}
+  .ci.no .emo{filter:brightness(0);opacity:.35}
+  .ci.r-r{background:#cfe0ff}.ci.r-e{background:#ead6ff}.ci.r-l{background:#ffe9a8}
+  .ci small{font:800 9px system-ui;margin-top:3px;opacity:.75}
+  #res .big{margin-top:12px}
+  .resN{font-size:58px;line-height:1;margin:6px 0 2px;text-shadow:0 4px 0 #000}
+  .resN.plus{color:#3fcf6a}.resN.minus{color:#ff4b6e}
+  .resRow{display:flex;justify-content:center;gap:16px;font-weight:900;font-size:17px;margin:8px 0}
+  .newItems{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .newItems span{font-size:34px;background:#fff;border:3px solid #000;border-radius:12px;padding:4px;position:relative}
+  .newItems span::after{content:"NEW";position:absolute;top:-8px;right:-10px;background:#ff4b6e;color:#fff;font:900 9px system-ui;border:2px solid #000;border-radius:6px;padding:1px 3px}
+  .stamp{display:inline-block;font-size:30px;border:5px solid currentColor;border-radius:10px;padding:2px 14px;transform:rotate(-6deg);margin:4px 0}
+  #help .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 4px}
+  #help .steps div{background:#fff;border:3px solid #000;border-radius:12px;padding:8px 2px;font:900 12px system-ui}
+  #help .steps .emo{font-size:30px;display:block;margin-bottom:4px}
+
+  .fx{position:fixed;z-index:50;pointer-events:none;font:900 24px "Arial Black",system-ui;color:#7dff9b;text-shadow:0 3px 0 #000;animation:fly 1s forwards}
+  @keyframes fly{to{transform:translateY(-70px);opacity:0}}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* Bred & låg skärm (mobil liggande, dator): enheten till vänster, budgivning till höger */
+  @media (min-aspect-ratio:5/4) and (max-height:760px){
+    #lotWrap{max-width:1100px;margin:0 auto;align-content:center;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);grid-template-rows:1fr auto auto 1fr;gap:10px 14px;height:100%;max-height:100%}
+    #rivals{grid-column:2;grid-row:2;padding-top:34px}
+    #unitBox{grid-column:1;grid-row:1/5;min-height:0;display:flex;align-items:center;justify-content:center}
+    #panel{grid-column:2;grid-row:3;justify-content:flex-start}
+    #lot{padding-top:2px}
+  }
+  @media (max-width:600px){ #lots{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px} .lotc{max-width:none;padding:8px 8px 10px} .lotc .door{height:64px} .lotc .door .emo{font-size:36px} .lotc .tname{font-size:16px} .lotc .meta{font-size:13px;gap:6px} }
+  @media (max-height:480px){ #hud{padding:6px 10px 2px} .ibtn{width:38px;height:38px;font-size:19px} .pill{font-size:15px} #logo{font-size:30px} .lotc .door{height:56px} .lotc .door .emo{font-size:32px} .big{min-height:50px;font-size:18px} #price{font-size:34px} .rv .face{width:44px;height:44px;font-size:26px} #call{height:16px;font-size:14px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="pill chunky"><span class="emo">💵</span><span id="cash">$0</span></div>
+    <div class="pill chunky"><span class="emo">📅</span><span id="day">1</span></div>
+    <div class="sp"></div>
+    <button class="ibtn" id="bUp" aria-label="Upgrades"><span class="emo">🛠️</span><span class="dot hidden" id="upDot">!</span></button>
+    <button class="ibtn" id="bCol" aria-label="Collection"><span class="emo">📖</span></button>
+    <button class="ibtn" id="bHelp" aria-label="How to play"><span class="chunky" style="font-size:22px;color:#1b1430">?</span></button>
+    <button class="ibtn" id="bSnd" aria-label="Sound"><span class="emo" id="sndI">🔊</span></button>
+  </div>
+  <main>
+    <section class="scene" id="hub">
+      <div id="logo" class="chunky">GAVEL GRAB<small>BID · OPEN · FLIP</small></div>
+      <div id="lots"></div>
+      <button class="big g hidden" id="odd"><span class="emo">🧹</span><span class="chunky">+$100</span></button>
+    </section>
+
+    <section class="scene hidden" id="lot">
+      <div id="lotWrap">
+        <div id="rivals"></div>
+        <div id="unitBox">
+          <div id="unit">
+            <div id="est" class="hidden"><span class="emo">🔍</span><span id="estV"></span></div>
+            <div id="grid"></div>
+            <div id="beam"></div>
+          </div>
+        </div>
+        <div id="panel">
+          <!-- förhandsvisning -->
+          <div id="pPeek" class="hidden">
+            <div id="btns">
+              <button class="big o tool" id="bFlash"><span class="emo">🔦</span><span class="cnt" id="flashN">0</span></button>
+              <button class="big y chunky" id="bStart"><span class="emo">🔨</span> START <small id="openP"></small></button>
+              <button class="big g" id="bSkip" aria-label="Leave"><span class="emo">🚶</span></button>
+            </div>
+          </div>
+          <!-- budgivning -->
+          <div id="pBid" class="hidden">
+            <div id="priceRow"><div id="leader"><span class="emo">·</span></div><div id="price" class="chunky">$0</div><div id="clock"><i></i><i></i><i></i></div></div>
+            <div id="call" class="chunky"></div>
+            <div id="btns2" style="display:flex;gap:8px;margin-top:6px">
+              <button class="big chunky" id="bBid">BID <span id="bidV"></span></button>
+              <button class="big o chunky" id="bJump">+<span id="jumpV"></span></button>
+              <button class="big g" id="bPass" aria-label="Pass"><span class="emo">🏳️</span></button>
+            </div>
+          </div>
+          <!-- öppna -->
+          <div id="pOpen" class="hidden">
+            <div id="tally"><span class="p chunky">−<span id="tPaid">$0</span></span><span class="n chunky" id="tNet">$0</span><span class="v chunky">+<span id="tVal">$0</span></span></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="big y chunky" id="bOpenAll"><span class="emo">📦</span> OPEN ALL</button>
+              <button class="big chunky hidden" id="bSell"><span class="emo">💰</span> SELL</button>
+            </div>
+          </div>
+          <!-- missad -->
+          <div id="pLost" class="hidden">
+            <div id="tally2" style="display:flex;justify-content:space-between;align-items:center;background:#0c0a18cc;border:3px solid #000;border-radius:14px;padding:8px 14px;font-size:20px">
+              <span class="chunky"><span class="emo" id="lWho"></span> <span id="lPaid"></span></span>
+              <span class="chunky" style="color:#7dff9b"><span class="emo">📦</span> <span id="lVal"></span></span>
+            </div>
+            <button class="big y chunky" id="bNext" style="width:100%;margin-top:10px">NEXT ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="ov hidden" id="ovUp"><div class="card"><button class="x" data-close>✕</button><h2 class="chunky">🛠️</h2><div id="upList"></div></div></div>
+<div class="ov hidden" id="ovCol"><div class="card"><button class="x" data-close>✕</button><h2 class="chunky">📖 <span id="colN"></span></h2><div style="font:800 13px system-ui;opacity:.7;margin:-4px 0 10px">+1% <span class="emo">💰</span> / item</div><div id="colGrid"></div></div></div>
+<div class="ov hidden" id="ovRes"><div class="card" id="res"></div></div>
+<div class="ov hidden" id="ovHelp"><div class="card" id="help"><button class="x" data-close>✕</button><h2 class="chunky">HOW TO PLAY</h2>
+  <div class="steps">
+    <div><span class="emo">👀</span>PEEK</div>
+    <div><span class="emo">🔨</span>BID</div>
+    <div><span class="emo">📦</span>OPEN</div>
+    <div><span class="emo">💰</span>FLIP</div>
+  </div>
+  <p style="font-weight:700;font-size:14px;margin:10px 0 4px">Look at what's visible, guess what hides in the boxes, outbid the regulars, then sell the loot for more than you paid.</p>
+  <button class="big y chunky" data-close style="width:100%;margin-top:10px">GOT IT</button>
+</div></div>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js?v=1.0.0"></script>
+</body>
+</html>
