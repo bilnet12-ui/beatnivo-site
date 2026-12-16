@@ -140,9 +140,11 @@
     Against a wall + <kbd>W</kbd> – grab and climb (uses stamina)<br>
     <kbd>Space</kbd> in the air near a wall – grab · on the wall – lunge up<br>
     <kbd>R</kbd> – tie a rope to a friend or a bolt<br>
-    <kbd>E</kbd> – use item, eat berries, hold = pull a friend up<br>
+    <kbd>E</kbd> – use item, eat berries · hold = pull a friend up or help a fallen friend<br>
     <kbd>Q</kbd> swap item · <kbd>1</kbd>–<kbd>4</kbd> shouts · <kbd>T</kbd> chat · <kbd>M</kbd> sound<br>
-    Jump off a friend's head for a <b>boost</b>. Blue berries = energy, purple berries = dizzy!
+    <b>Hunger, injuries, cold, poison</b> and a heavy pack eat your stamina bar. Empty bar = you pass out.<br>
+    Friends can help you up in time. <b>Campfires</b> light when the whole team gathers there – lost friends come back.<br>
+    Berry colours change every day. Taste them… if you dare.
   </div>
   <button class="btn primary" id="bHelpOk">Got it!</button>
 </div>
@@ -213,8 +215,18 @@ const CFG = {
   CLIMB_DOWN: 95,       // klätterfart nedåt
 
   STAM_MAX: 100,        // max uthållighet
-  STAM_MIN_MAX: 60,     // lägsta max-uthållighet (sjunker långsamt med hunger)
-  MAXSTAM_DECAY: 0.1,   // hur mycket max-uthållighet sjunker per sekund ovanför stranden
+  // Skador som äter upp uthållighetsmätaren från höger (0–100 vardera).
+  // Summan + packningens vikt dras av från max-uthålligheten. Når den 0 svimmar man.
+  HUNGER_RATE: 0.06,    // hunger/s (ät mat eller bär)
+  COLD_RATE: 0.18,      // kyla/s i Alperna utan värme (plus mer i hård vind)
+  COLD_WIND: 0.16,      // extra kyla/s i full vind
+  COLD_DECAY: 2.5,      // kyla som försvinner/s utanför Alperna
+  POISON_DECAY: 1.1,    // gift som går ur kroppen/s
+  WEIGHT_PER_ITEM: 6,   // varje föremål i packningen tynger
+  FIRE_RANGE: 130,      // hur nära lägerelden man måste vara (px)
+  DOWN_TIME: 25,        // sekunder en svimmad spelare kan räddas av en kompis
+  DOWN_SOLO: 3,         // sekunder innan man vaknar vid elden när ingen kan hjälpa
+  REVIVE_TIME: 1.6,     // hur länge man håller E för att hjälpa upp en kompis
   DRAIN_HANG: 5,        // uthållighet/s när man bara hänger på väggen
   DRAIN_CLIMB: 13,      // uthållighet/s när man klättrar uppåt
   DRAIN_LEAP: 14,       // engångskostnad för att kliva uppåt med Mellanslag
@@ -247,7 +259,13 @@ const ZONES = [
 ];
 const COLORS = ['#ff5d73','#3fa9ff','#ffd23f','#5bd67a','#c56bff','#ff9a3c'];
 const EMOTES = ['Help!','Watch out!','Hold the rope!','Over here!'];
-const ITEM_NAMES = {f:'Food', o:'Climbing bolt', h:'Bandage'};
+const ITEM_NAMES = {f:'Food', o:'Climbing bolt', h:'Bandage', w:'Heat pack'};
+// Mystiska bär: färgerna får nya effekter varje dag (bestäms av dagens frö)
+const BERRY_COLS = [{name:'red', c:'#ff4d5e'}, {name:'blue', c:'#3fa9ff'}, {name:'purple', c:'#b14cff'}, {name:'golden', c:'#ffcf3a'}];
+const BERRY_FX = {feast:'Filling!', energy:'Energy rush!', poison:'Poisonous!', dizzy:'Dizzy trip!'};
+const AFF = [ // ordning från höger i mätaren
+  {k:'hu', name:'Hunger', c:'#e89a3a'}, {k:'inj', name:'Injury', c:'#e8434f'}, {k:'co', name:'Cold', c:'#8fd3ff'},
+  {k:'po', name:'Poison', c:'#9b59ff'}, {k:'wt', name:'Weight', c:'#8a6a4a'}];
 
 /* ===================== 2. HJÄLPFUNKTIONER ===================== */
 const T = CFG.TILE, COLS = CFG.COLS, TOPM = 22;
@@ -287,7 +305,9 @@ function genWorld(seedStr){
   // Strand: sand längst ner (tile 5)
   for (let r = GROUND_ROW; r < ROWS; r++) for (let c = 0; c < COLS; c++) set(c, r, 5);
 
-  const world = {seed: seedStr, grid, crates: [], bushes: [], lianas: [], camps: [], heli: null, outcrops: [], signs: [], wreck: {x: 16.5 * T, y: GROUND_ROW * T}};
+  const brng = mulberry32(hashStr(seedStr + '-berries')), fx = ['feast', 'energy', 'poison', 'dizzy'];
+  for (let i = fx.length - 1; i > 0; i--){ const j = Math.floor(brng() * (i + 1)); [fx[i], fx[j]] = [fx[j], fx[i]]; }
+  const world = {berryFx: fx, seed: seedStr, grid, crates: [], bushes: [], lianas: [], camps: [], heli: null, outcrops: [], signs: [], wreck: {x: 16.5 * T, y: GROUND_ROW * T}};
   world.camps.push({x: 20 * T, y: GROUND_ROW * T, zone: 0, start: true});
   const prot = [{x0: 15, x1: 32, r0: GROUND_ROW - 7, r1: GROUND_ROW - 1}];
   const hits = o => prot.some(p => o.x0 <= p.x1 && o.x1 >= p.x0 && o.top <= p.r1 && o.bot >= p.r0);
@@ -384,11 +404,13 @@ function genWorld(seedStr){
       const oz = ZONES[o.zone];
       if (rng() < oz.crate){
         const roll = rng(), foodP = o.zone === 3 ? .55 : .42;
-        const item = roll < foodP ? 'f' : roll < foodP + .36 ? 'o' : 'h';
+        const item = o.zone === 2 && roll < .3 ? 'w' : roll < foodP ? 'f' : roll < foodP + .36 ? 'o' : 'h';
         world.crates.push({id: crateId++, x: cx(ri(o.x0, o.x1)), y: o.top * T, item});
       }
-      if (o.zone === 1 && rng() < .4 && o.x1 - o.x0 >= 2){
-        world.bushes.push({id: bushId++, x: cx(ri(o.x0, o.x1)), y: o.top * T, poison: rng() < .35});
+      if (o.zone === 1 && rng() < .4 && o.x1 - o.x0 >= 2){ // (samma slumpföljd som förr, så bergen inte ändras)
+        world.bushes.push({id: bushId++, x: cx(ri(o.x0, o.x1)), y: o.top * T, col: Math.floor(rng() * 4)});
+      } else if (o.zone !== 1 && o.zone < 3 && brng() < .16 && o.x1 - o.x0 >= 2){
+        world.bushes.push({id: bushId++, x: cx(o.x0 + Math.floor(brng() * (o.x1 - o.x0 + 1))), y: o.top * T, col: Math.floor(brng() * 4)});
       }
       // lianer i djungeln: hänger från blockets kant ner i glipan
       if (o.zone === 1 && o.gap >= 2 && rng() < .75){
@@ -503,11 +525,11 @@ const NAMES = new Map();  // id -> {name,color}
 
 function newSim(){
   return {t: 0, players: new Map(), ropes: [], bolts: [], gone: new Set(), eaten: new Set(), rocks: [],
-          wind: 0, windTarget: 0, windT: 2, rockT: 2, won: 0, started: false, evq: [], nextId: 1};
+          wind: 0, windTarget: 0, windT: 2, rockT: 2, won: 0, started: false, evq: [], nextId: 1, lit: 0, known: new Set()};
 }
 function makePlayer(id, name, color){
   return {id, name, color, x: 0, y: 0, w: 14, h: 24, vx: 0, vy: 0, onGround: false, grip: 0, liana: -1, la: 0, lw: 0, ll: 0,
-    stam: CFG.STAM_MAX, maxStam: CFG.STAM_MAX, hp: 100, inv: [], sel: 0, ko: 0, dizzy: 0, exh: 0, stun: 0, rot: 0, rotV: 0,
+    stam: CFG.STAM_MAX, maxStam: CFG.STAM_MAX, hu: 0, inj: 0, co: 0, po: 0, down: 0, lost: false, rev: 0, revBy: -9, nrg: 0, warm: 0, helping: false, inv: [], sel: 0, ko: 0, dizzy: 0, exh: 0, stun: 0, rot: 0, rotV: 0,
     facing: 1, rescued: false, cp: 0, lastGround: 0, regrab: 0, lianaCD: 0, standOn: -1, screaming: false, walkPh: 0, climbPh: 0,
     hang: null, holding: false, harness: false, falls: 0, inp: {held: 0, c: {j: 0, e: 0, r: 0, q: 0}}, prevC: {j: 0, e: 0, r: 0, q: 0}, fullT: 0};
 }
@@ -515,8 +537,8 @@ function spawnAt(p, campIdx){
   const camp = W.camps[campIdx] || W.camps[0];
   p.x = camp.x - p.w / 2 + ((p.id % 4) - 1.5) * 18; p.y = camp.y - p.h - 1;
   if (camp.start) p.x = camp.x - p.w / 2 + (p.id % 4) * 22;
-  p.vx = p.vy = 0; p.rot = 0; p.rotV = 0; p.grip = 0; p.liana = -1; p.ko = 0;
-  p.cp = campIdx; p.stam = p.maxStam;
+  p.vx = p.vy = 0; p.rot = 0; p.rotV = 0; p.grip = 0; p.liana = -1; p.ko = 0; p.down = 0; p.lost = false; p.rev = 0;
+  p.cp = campIdx; updateMaxStam(p); p.stam = p.maxStam;
 }
 function ev(type, data){
   const e = Object.assign({e: type}, data || {});
@@ -585,14 +607,47 @@ function tryMantle(p, s){
   return true;
 }
 
+// ---- skador, svimning och räddning ----
+function weightOf(p){ return p.inv.length * CFG.WEIGHT_PER_ITEM; }
+function affTotal(p){ return p.hu + p.inj + p.co + p.po + weightOf(p); }
+function updateMaxStam(p){ p.maxStam = clamp(CFG.STAM_MAX - affTotal(p), 0, CFG.STAM_MAX); p.stam = Math.min(p.stam, p.maxStam); }
+function awake(p){ return !p.rescued && p.ko <= 0; }
+function othersAwake(p){ for (const o of S.players.values()) if (o !== p && awake(o)) return true; return false; }
 function damage(p, amt, why){
   if (p.ko > 0 || p.rescued) return;
-  p.hp -= amt;
-  if (p.hp <= 0){
-    p.hp = 0; p.ko = 3; p.grip = 0; p.liana = -1; p.falls++; p.rotV = (Math.random() < .5 ? -1 : 1) * 9;
-    removeRopesOf(p.id);
-    ev('ko', {id: p.id, x: p.x, y: p.y});
+  p.inj = Math.min(100, p.inj + amt);
+  updateMaxStam(p);
+  if (p.maxStam <= 0) passOut(p);
+}
+function passOut(p){
+  if (p.ko > 0 || p.rescued) return;
+  p.ko = 1; p.down = othersAwake(p) ? CFG.DOWN_TIME : CFG.DOWN_SOLO; p.rev = 0;
+  p.grip = 0; p.liana = -1; p.falls++; p.rotV = (Math.random() < .5 ? -1 : 1) * 9; p.stam = 0;
+  ev('ko', {id: p.id, x: p.x, y: p.y});
+}
+// Gör spelaren pigg nog att fortsätta (efter räddning eller vid lägerelden)
+function patchUp(p, injLeft){
+  p.po = 0; p.co = Math.min(p.co, 10); p.inj = Math.min(p.inj, injLeft);
+  if (affTotal(p) > 70) p.hu = Math.max(0, p.hu - (affTotal(p) - 70));
+  if (affTotal(p) > 70) p.inj = Math.max(0, p.inj - (affTotal(p) - 70));
+  updateMaxStam(p);
+}
+function revive(p, by){
+  p.ko = 0; p.down = 0; p.rev = 0; p.lost = false; p.rot = 0; p.rotV = 0;
+  patchUp(p, Math.max(0, p.inj - 35)); p.stam = p.maxStam * .6;
+  ev('revive', {id: p.id, by: by ? by.id : 0, x: p.x, y: p.y - 20});
+}
+function downedNear(p){
+  let best = null, bd = 40;
+  for (const o of S.players.values()){
+    if (o === p || o.ko <= 0 || o.lost || o.rescued) continue;
+    const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < bd){ bd = d; best = o; }
   }
+  return best;
+}
+function nearLitFire(p){
+  for (let i = 1; i <= S.lit; i++){ const c = W.camps[i]; if (c && Math.abs(p.x + p.w / 2 - c.x) < CFG.FIRE_RANGE && Math.abs(p.y + p.h - c.y) < 70) return true; }
+  return false;
 }
 function removeRopesOf(id){
   const before = S.ropes.length;
@@ -623,15 +678,18 @@ function stepPlayer(p, dt){
   if (p.rescued) return;
 
   // ---- knockad: ragdoll tills man vaknar vid senaste baslägret ----
+  if (p.lost) return;
   if (p.ko > 0){
-    p.ko -= dt;
+    p.down -= dt;
+    if (S.t - p.revBy > .2) p.rev = Math.max(0, p.rev - dt);
+    if (p.rev >= CFG.REVIVE_TIME){ revive(p, S.players.get(p.revHelper)); return; }
+    if (p.down <= 0){ p.lost = true; p.ko = 1; removeRopesOf(p.id); ev('lost', {id: p.id, x: p.x, y: p.y}); return; }
     p.vy = Math.min(CFG.MAX_FALL, p.vy + CFG.GRAVITY * dt);
     if (moveX(p, p.vx * dt)) p.vx *= -.4;
     const hy = moveY(p, p.vy * dt);
     if (hy > 0){ p.vy = p.vy > 200 ? -p.vy * .3 : 0; p.vx *= .7; p.rotV *= .7; }
     else if (hy < 0) p.vy = 0;
     p.rot += p.rotV * dt;
-    if (p.ko <= 0){ p.hp = 60; spawnAt(p, p.cp); ev('respawn', {id: p.id, x: p.x, y: p.y}); }
     return;
   }
 
@@ -654,11 +712,23 @@ function stepPlayer(p, dt){
     }
   }
 
-  // max-uthållighet sjunker långsamt (hunger) ovanför stranden
-  const camp = W.camps[p.cp];
-  const nearCamp = camp && Math.abs(p.x + p.w / 2 - camp.x) < 90 && Math.abs(p.y + p.h - camp.y) < 40;
-  if (alt > 250 && !nearCamp) p.maxStam = Math.max(CFG.STAM_MIN_MAX, p.maxStam - CFG.MAXSTAM_DECAY * dt);
-  if (nearCamp){ p.maxStam = Math.min(CFG.STAM_MAX, p.maxStam + 20 * dt); p.hp = Math.min(100, p.hp + 12 * dt); }
+  // ---- skador som tickar: hunger, kyla, gift. Lägerelden värmer och läker. ----
+  const fire = nearLitFire(p);
+  if (S.t > 15) p.hu = Math.min(100, p.hu + CFG.HUNGER_RATE * dt);
+  p.warm = Math.max(0, p.warm - dt); p.nrg = Math.max(0, p.nrg - dt);
+  if (fire){ p.co = Math.max(0, p.co - 8 * dt); p.inj = Math.max(0, p.inj - 2.5 * dt); p.po = Math.max(0, p.po - 3 * dt); }
+  else if (zI === 2 && p.warm <= 0) p.co = Math.min(100, p.co + (CFG.COLD_RATE + Math.abs(S.wind) / CFG.WIND_ALPS * CFG.COLD_WIND) * dt);
+  else if (zI !== 2) p.co = Math.max(0, p.co - CFG.COLD_DECAY * dt);
+  p.po = Math.max(0, p.po - CFG.POISON_DECAY * dt);
+  updateMaxStam(p);
+  if (p.maxStam <= 0){ passOut(p); return; }
+  if (p.nrg > 0) p.stam = p.maxStam;
+  // håll E bredvid en svimmad kompis = hjälp upp hen
+  p.helping = false;
+  if (E && (p.onGround || p.grip)){
+    const o = downedNear(p);
+    if (o){ o.rev += dt; o.revBy = S.t; o.revHelper = p.id; p.helping = true; }
+  }
 
   // ======== LIAN ========
   if (p.liana >= 0){
@@ -759,12 +829,6 @@ function stepPlayer(p, dt){
     p.stam = Math.min(p.maxStam, p.stam + CFG.REGEN_GROUND * dt);
     if (Math.abs(p.vx) > 20) p.walkPh += dt * Math.abs(p.vx) * .07;
     p.rot = approach(p.rot, 0, dt * 12); p.rotV = 0;
-    // basläger = checkpoint
-    W.camps.forEach((c, i) => {
-      if (i > p.cp && Math.abs(p.x + p.w / 2 - c.x) < 90 && Math.abs(p.y + p.h - c.y) < 30){
-        p.cp = i; ev('camp', {id: p.id, x: c.x, y: c.y - 40});
-      }
-    });
     // helikoptern
     const hc = W.heli;
     if (hc && Math.abs(p.x + p.w / 2 - hc.x) < 70 && Math.abs(p.y + p.h - hc.y) < 6){
@@ -799,7 +863,7 @@ function toggleRope(p){
   const ax = p.x + p.w / 2, ay = p.y + 8;
   let best = null, bd = CFG.ROPE_MAX;
   for (const o of S.players.values()){
-    if (o === p || o.ko > 0 || o.rescued) continue;
+    if (o === p || o.lost || o.rescued) continue;
     const d = Math.hypot(o.x + o.w / 2 - ax, o.y + 8 - ay);
     if (d < bd){ bd = d; best = o; }
   }
@@ -816,13 +880,20 @@ function toggleRope(p){
 
 // E: ät bär > använd valt föremål
 function useAction(p){
+  if (downedNear(p)) return; // E hålls för att hjälpa upp kompisen
   const px = p.x + p.w / 2, py = p.y + p.h;
   for (const b of W.bushes){
     if (S.eaten.has(b.id)) continue;
     if (Math.abs(b.x - px) < 26 && Math.abs(b.y - py) < 20){
-      S.eaten.add(b.id);
-      if (b.poison){ p.dizzy = 6; p.hp = Math.max(1, p.hp - 5); ev('poison', {id: p.id, x: b.x, y: b.y - 30}); }
-      else { p.stam = p.maxStam = Math.min(CFG.STAM_MAX, p.maxStam + 15); ev('eat', {id: p.id, x: b.x, y: b.y - 30, txt: 'Energy!'}); }
+      S.eaten.add(b.id); S.known.add(b.col);
+      const fx = W.berryFx[b.col];
+      if (fx === 'feast'){ p.hu = Math.max(0, p.hu - 35); updateMaxStam(p); p.stam = p.maxStam; }
+      else if (fx === 'energy'){ p.nrg = 9; p.hu = Math.max(0, p.hu - 8); }
+      else if (fx === 'poison'){ p.po = Math.min(100, p.po + 32); p.dizzy = 2.5; }
+      else if (fx === 'dizzy'){ p.dizzy = 7; p.hu = Math.max(0, p.hu - 15); }
+      ev(fx === 'poison' || fx === 'dizzy' ? 'poison' : 'eat', {id: p.id, x: b.x, y: b.y - 30, txt: BERRY_FX[fx]});
+      updateMaxStam(p);
+      if (p.maxStam <= 0) passOut(p);
       return;
     }
   }
@@ -830,8 +901,9 @@ function useAction(p){
   if (pinned(p) && S.ropes.some(r => r.bolt < 0 && (r.a === p.id || r.b === p.id) && !pinned(S.players.get(r.a === p.id ? r.b : r.a) || {}))) return;
   const it = p.inv[p.sel];
   if (!it){ return; }
-  if (it === 'f'){ p.maxStam = CFG.STAM_MAX; p.stam = Math.min(p.maxStam, p.stam + 60); ev('eat', {id: p.id, x: p.x, y: p.y - 20, txt: 'Yum!'}); }
-  else if (it === 'h'){ p.hp = Math.min(100, p.hp + 50); ev('heal', {id: p.id, x: p.x, y: p.y - 20}); }
+  if (it === 'f'){ p.hu = Math.max(0, p.hu - 45); p.stam = p.stam + 40; ev('eat', {id: p.id, x: p.x, y: p.y - 20, txt: 'Yum! Less hungry'}); }
+  else if (it === 'h'){ p.inj = Math.max(0, p.inj - 40); p.po = Math.max(0, p.po - 20); ev('heal', {id: p.id, x: p.x, y: p.y - 20}); }
+  else if (it === 'w'){ p.co = 0; p.warm = 50; ev('eat', {id: p.id, x: p.x, y: p.y - 20, txt: 'Toasty warm!'}); }
   else if (it === 'o'){
     if (!p.grip){ ev('float', {x: p.x, y: p.y - 20, txt: 'Hang on a wall first'}); return; }
     const c = wallCol(p, p.grip, 1.5);
@@ -842,6 +914,7 @@ function useAction(p){
     ev('bolt', {x: bx, y: p.y + 6});
   }
   p.inv.splice(p.sel, 1); p.sel = 0;
+  updateMaxStam(p);
 }
 
 // Repfysik: fjäder/begränsning med maxlängd. Den som står stadigt håller, annars dras båda.
@@ -924,7 +997,7 @@ function stepPickups(){
       if (S.gone.has(c.id)) continue;
       if (Math.abs(p.x + p.w / 2 - c.x) < 16 && Math.abs(p.y + p.h - c.y) < 26){
         if (p.inv.length >= 2){ if (p.fullT <= 0){ p.fullT = 2; ev('float', {x: c.x, y: c.y - 34, txt: 'Backpack is full (Q/E)'}); } continue; }
-        S.gone.add(c.id); p.inv.push(c.item); if (p.inv.length === 1) p.sel = 0;
+        S.gone.add(c.id); p.inv.push(c.item); if (p.inv.length === 1) p.sel = 0; updateMaxStam(p);
         ev('pick', {id: p.id, x: c.x, y: c.y - 30, txt: '+ ' + ITEM_NAMES[c.item]});
       }
     }
@@ -937,12 +1010,42 @@ function simStep(dt){
   stepRopes(dt);
   stepHazards(dt);
   stepPickups();
-  // alla räddade = vinst
-  if (!S.won && S.players.size && [...S.players.values()].every(p => p.rescued)){ S.won = S.t; ev('win', {t: S.t}); }
+  stepFires();
+  // alla räddade (eller borta) = slut. Minst en måste ha nått helikoptern.
+  const all = [...S.players.values()];
+  if (!S.won && all.length && all.every(p => p.rescued || p.lost) && all.some(p => p.rescued)){ S.won = S.t; ev('win', {t: S.t}); }
+}
+// Lägereldar tänds när alla vakna spelare är samlade vid den. Då blir den checkpoint för hela laget
+// och de som gått förlorade kommer tillbaka där.
+function campHere(p, c){ return Math.abs(p.x + p.w / 2 - c.x) < CFG.FIRE_RANGE && Math.abs(p.y + p.h - c.y) < 70; }
+function stepFires(){
+  const pl = [...S.players.values()];
+  const up = pl.filter(awake);
+  for (let i = W.camps.length - 1; i > S.lit; i--){
+    const c = W.camps[i];
+    if (up.length && up.every(p => campHere(p, c))){
+      S.lit = i; ev('fire', {x: c.x, y: c.y - 50});
+      for (const p of pl){
+        if (p.rescued) continue;
+        p.cp = i;
+        if (p.lost){ spawnAt(p, i); patchUp(p, 20); p.stam = p.maxStam; ev('respawn', {id: p.id, x: p.x, y: p.y}); }
+        else if (p.ko > 0 && campHere(p, c)) revive(p, null);
+      }
+      break;
+    }
+  }
+  // ingen kvar som kan hjälpa: svimmade vaknar snart vid elden
+  if (!up.length) for (const p of pl) if (p.ko > 0 && !p.lost) p.down = Math.min(p.down, CFG.DOWN_SOLO);
+  // hela laget borta = alla vaknar vid senaste tända elden
+  const left = pl.filter(p => !p.rescued);
+  if (left.length && left.every(p => p.lost)){
+    for (const p of left){ spawnAt(p, S.lit); patchUp(p, 25); p.stam = p.maxStam; ev('respawn', {id: p.id, x: p.x, y: p.y}); }
+    const c = W.camps[S.lit]; ev('wipe', {x: c.x, y: c.y - 60});
+  }
 }
 
 function startSim(){
-  S.started = true; S.t = 0; S.won = 0; S.ropes = []; S.bolts = []; S.gone = new Set(); S.eaten = new Set(); S.rocks = [];
+  S.started = true; S.t = 0; S.won = 0; S.ropes = []; S.bolts = []; S.gone = new Set(); S.eaten = new Set(); S.rocks = []; S.lit = 0; S.known = new Set();
   for (const p of S.players.values()){
     Object.assign(p, makePlayer(p.id, p.name, p.color), {inp: p.inp, prevC: Object.assign({}, p.inp.c)});
     spawnAt(p, 0);
@@ -1042,8 +1145,10 @@ function snapshot(){
   return {t: 's', tm: r1(S.t), w: Math.round(S.wind), won: S.won ? r1(S.won) : 0,
     pl: [...S.players.values()].map(p => [p.id, r1(p.x), r1(p.y), Math.round(p.vx), Math.round(p.vy),
       (p.onGround ? 1 : 0) | (p.grip ? 2 : 0) | (p.grip > 0 ? 4 : 0) | (p.ko > 0 ? 8 : 0) | (p.rescued ? 16 : 0) | (p.exh > 0 ? 32 : 0) | (p.hang ? 64 : 0) | (p.holding ? 128 : 0) | (p.dizzy > 0 ? 256 : 0) | (p.harness ? 512 : 0),
-      Math.round(p.stam), Math.round(p.maxStam), Math.round(p.hp), Math.round(p.rot * 100), p.inv.join(''), p.sel, p.liana, Math.round(p.la * 100), Math.round(p.ll),
-      p.facing, p.cp, Math.round(p.climbPh * 10), Math.round(p.walkPh * 10), p.falls]),
+      Math.round(p.stam), Math.round(p.maxStam), Math.round(p.hu), Math.round(p.rot * 100), p.inv.join(''), p.sel, p.liana, Math.round(p.la * 100), Math.round(p.ll),
+      p.facing, p.cp, Math.round(p.climbPh * 10), Math.round(p.walkPh * 10), p.falls,
+      Math.round(p.inj), Math.round(p.co), Math.round(p.po), Math.ceil(p.down), Math.round(p.rev * 10), p.lost ? 1 : 0, p.nrg > 0 ? 1 : 0, p.warm > 0 ? 1 : 0, p.helping ? 1 : 0]),
+    lit: S.lit, kn: [...S.known],
     ro: S.ropes.map(r => [r.a, r.b, r.bolt, Math.round(r.len)]),
     bo: S.bolts.map(b => [Math.round(b.x), Math.round(b.y)]),
     go: [...S.gone], ea: [...S.eaten],
@@ -1072,7 +1177,7 @@ function joinRoom(code, name, color){
     });
   });
 }
-function newClientState(){ return {t: 0, players: new Map(), ropes: [], bolts: [], gone: new Set(), eaten: new Set(), rocks: [], wind: 0, won: 0, started: false}; }
+function newClientState(){ return {t: 0, players: new Map(), ropes: [], bolts: [], gone: new Set(), eaten: new Set(), rocks: [], wind: 0, won: 0, started: false, lit: 0, known: new Set()}; }
 function onClientData(d, to){
   if (!d || typeof d !== 'object') return;
   if (d.t === 'full'){ clearTimeout(to); setMsg('The room is full (4/4).'); netCleanup(); return; }
@@ -1099,14 +1204,15 @@ function applySnapshot(d){
     const wasKo = p.ko > 0;
     Object.assign(p, {x: a[1], y: a[2], vx: a[3], vy: a[4], onGround: !!(f & 1), grip: (f & 2) ? ((f & 4) ? 1 : -1) : 0, ko: (f & 8) ? 1 : 0,
       rescued: !!(f & 16), exh: (f & 32) ? 1 : 0, hang: (f & 64) ? 1 : null, holding: !!(f & 128), dizzy: (f & 256) ? 1 : 0, harness: !!(f & 512),
-      stam: a[6], maxStam: a[7], hp: a[8], rot: a[9] / 100, inv: a[10] ? a[10].split('') : [], sel: a[11], liana: a[12], la: a[13] / 100, ll: a[14],
-      facing: a[15], cp: a[16], climbPh: a[17] / 10, walkPh: a[18] / 10, falls: a[19]});
+      stam: a[6], maxStam: a[7], hu: a[8], rot: a[9] / 100, inv: a[10] ? a[10].split('') : [], sel: a[11], liana: a[12], la: a[13] / 100, ll: a[14],
+      facing: a[15], cp: a[16], climbPh: a[17] / 10, walkPh: a[18] / 10, falls: a[19],
+      inj: a[20] | 0, co: a[21] | 0, po: a[22] | 0, down: a[23] | 0, rev: (a[24] | 0) / 10, lost: !!a[25], nrg: a[26] | 0, warm: a[27] | 0, helping: !!a[28]});
     if (Math.hypot(p.rx - p.x, p.ry - p.y) > 160 || (wasKo && !p.ko)){ p.rx = p.x; p.ry = p.y; }
   }
   for (const id of [...CL.players.keys()]) if (!seen.has(id)) CL.players.delete(id);
   CL.ropes = d.ro.map(r => ({a: r[0], b: r[1], bolt: r[2], len: r[3]}));
   CL.bolts = d.bo.map(b => ({x: b[0], y: b[1]}));
-  CL.gone = new Set(d.go); CL.eaten = new Set(d.ea);
+  CL.gone = new Set(d.go); CL.eaten = new Set(d.ea); CL.lit = d.lit | 0; CL.known = new Set(d.kn || []);
   CL.rocks = d.rk.map(k => ({x: k[0], y: k[1], r: k[2], warn: k[3]}));
   for (const e of d.ev) handleEvent(e);
 }
@@ -1166,14 +1272,18 @@ function handleEvent(e){
     case 'scream': if (near) SFX.scream(); break;
     case 'pick': addFloat(e.x, e.y, e.txt, '#ffd23f'); if (near) SFX.pick(); burst(e.x, e.y + 20, 10, '#ffd23f', 100, .5, 100); break;
     case 'eat': addFloat(e.x, e.y, e.txt, '#7dffa0'); if (near) SFX.eat(); burst(e.x, e.y + 20, 8, '#3fa9ff', 80, .5); break;
-    case 'poison': addFloat(e.x, e.y, 'Yuck! Dizzy...', '#c56bff'); if (near) SFX.poison(); burst(e.x, e.y + 20, 10, '#b14cff', 80, .6); break;
-    case 'heal': addFloat(e.x, e.y, '+ Health', '#ff8fa3'); if (near) SFX.heal(); break;
+    case 'poison': addFloat(e.x, e.y, e.txt || 'Yuck!', '#c56bff'); if (near) SFX.poison(); burst(e.x, e.y + 20, 10, '#b14cff', 80, .6); break;
+    case 'heal': addFloat(e.x, e.y, 'Bandaged!', '#ff8fa3'); if (near) SFX.heal(); break;
     case 'bolt': if (near) SFX.bolt(); burst(e.x, e.y, 10, '#ffe08a', 160, .3, 400, 2); addFloat(e.x, e.y - 20, 'Bolt!', '#ddd'); break;
     case 'rope': if (near) SFX.rope(); break;
     case 'snap': if (near && !e.far) SFX.snap(); break;
     case 'hit': if (near) SFX.hit(); burst(e.x, e.y, 14, '#ffb067', 180, .5, 300); if (me) cam.shake = 12; break;
     case 'rockhit': if (near){ SFX.rock(); burst(e.x, e.y, e.big ? 14 : 6, '#6b5a55', 140, .6, 500); } break;
-    case 'ko': addFloat(e.x, e.y - 10, 'KO!', '#ff5d73'); if (near) SFX.ko(); if (me) cam.shake = 14; break;
+    case 'ko': addFloat(e.x, e.y - 10, me ? 'You passed out!' : nameOf(e.id) + ' passed out!', '#ff5d73'); if (near || me) SFX.ko(); if (me) cam.shake = 14; break;
+    case 'revive': addFloat(e.x, e.y, e.by === localId ? 'You helped ' + nameOf(e.id) + ' up!' : me ? 'Back on your feet!' : nameOf(e.id) + ' is back up!', '#7dffa0'); SFX.heal(); burst(e.x + 7, e.y + 30, 12, '#7dffa0', 90, .6, -40); break;
+    case 'lost': addFloat(e.x, e.y - 10, me ? 'Lost… light a campfire to come back' : nameOf(e.id) + ' is lost! Light the next campfire', '#c9b8ff'); SFX.poison(); break;
+    case 'fire': addFloat(e.x, e.y, 'Campfire lit! Checkpoint for the whole team', '#ffd23f'); SFX.camp(); burst(e.x, e.y + 40, 24, '#ffb32e', 140, .8, -60); break;
+    case 'wipe': addFloat(e.x, e.y, 'Everyone passed out… back to the campfire', '#ffb067'); break;
     case 'respawn': burst(e.x + 7, e.y + 12, 14, '#ffd23f', 90, .6, -50); break;
     case 'camp': addFloat(e.x, e.y, (me ? 'Base camp reached!' : nameOf(e.id) + ' reached base camp'), '#ffd23f'); if (near) SFX.camp(); break;
     case 'emote': bubbles.set(e.id, {txt: e.txt, t: 3}); SFX.pop(); break;
@@ -1359,6 +1469,14 @@ function drawDecor(t, vy0, vy1){
   // basläger
   W.camps.forEach((c, i) => {
     if (!vis(c.y) || c.start) return;
+    if (!v || i > (v.lit | 0)){
+      // släckt lägereld: stenring, ved och ett tält
+      ctx.fillStyle = '#9a8f86'; for (let k = 0; k < 5; k++){ ctx.beginPath(); ctx.arc(c.x - 12 + k * 6, c.y - 2, 3.2, 0, 7); ctx.fill(); }
+      ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(c.x - 9, c.y - 3); ctx.lineTo(c.x + 9, c.y - 6); ctx.moveTo(c.x - 9, c.y - 6); ctx.lineTo(c.x + 9, c.y - 3); ctx.stroke();
+      ctx.fillStyle = '#8a8f99'; ctx.beginPath(); ctx.moveTo(c.x - 52, c.y); ctx.lineTo(c.x - 34, c.y - 26); ctx.lineTo(c.x - 16, c.y); ctx.fill();
+      if (Math.random() < .04) parts.push({x: c.x + rand(-3, 3), y: c.y - 8, vx: rand(-6, 6), vy: rand(-30, -18), life: 1.4, max: 1.4, col: 'rgba(200,200,200,.6)', g: -6, size: 2});
+      return;
+    }
     const gl = ctx.createRadialGradient(c.x, c.y - 8, 2, c.x, c.y - 8, 60); gl.addColorStop(0, 'rgba(255,170,60,.45)'); gl.addColorStop(1, 'rgba(255,170,60,0)');
     ctx.fillStyle = gl; ctx.fillRect(c.x - 60, c.y - 70, 120, 80);
     ctx.fillStyle = '#e94f37'; ctx.beginPath(); ctx.moveTo(c.x - 52, c.y); ctx.lineTo(c.x - 34, c.y - 26); ctx.lineTo(c.x - 16, c.y); ctx.fill();
@@ -1376,11 +1494,10 @@ function drawDecor(t, vy0, vy1){
   // buskar
   for (const b of W.bushes){
     if (!vis(b.y)) continue;
-    ctx.fillStyle = b.poison ? '#2f6b3a' : '#3fa34d';
+    ctx.fillStyle = '#3fa34d';
     ctx.beginPath(); ctx.arc(b.x - 8, b.y - 8, 9, 0, 7); ctx.arc(b.x + 7, b.y - 8, 9, 0, 7); ctx.arc(b.x, b.y - 15, 10, 0, 7); ctx.fill();
-    if (b.poison){ ctx.fillStyle = '#1f4f2a'; for (let k = 0; k < 4; k++){ ctx.beginPath(); ctx.moveTo(b.x - 12 + k * 8, b.y - 18); ctx.lineTo(b.x - 9 + k * 8, b.y - 27); ctx.lineTo(b.x - 6 + k * 8, b.y - 18); ctx.fill(); } }
     if (!(v && v.eaten.has(b.id))){
-      ctx.fillStyle = b.poison ? '#b14cff' : '#3fa9ff';
+      ctx.fillStyle = BERRY_COLS[b.col].c;
       for (const [dx, dy] of [[-8, -10], [5, -12], [0, -18], [9, -6], [-3, -6]]){ ctx.beginPath(); ctx.arc(b.x + dx, b.y + dy, 3, 0, 7); ctx.fill(); }
       ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(b.x - 9, b.y - 12, 1.5, 1.5);
     }
@@ -1491,6 +1608,11 @@ function drawNameAndBars(p){
     ctx.beginPath(); ctx.roundRect(x - w / 2, y - 37, w, 11, 5); ctx.fill();
     ctx.fillStyle = colorOf(p.id); ctx.fillText(nm, x, y - 28.5);
   }
+  if (p.ko > 0 && !p.lost && multi){
+    ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    const s = 'Help! ' + Math.max(0, Math.ceil(p.down)) + 's'; ctx.strokeText(s, x, y - 44); ctx.fillStyle = '#ff8fa3'; ctx.fillText(s, x, y - 44);
+    if (p.rev > 0){ ctx.strokeStyle = '#7dffa0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y + 10, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(p.rev / CFG.REVIVE_TIME, 0, 1)); ctx.stroke(); }
+  }
   if (p.grip || p.liana >= 0 || p.hang || p.stam < p.maxStam - 1){ // liten uthållighetsmätare
     const w = 20, f = clamp(p.stam / 100, 0, 1), m = clamp(p.maxStam / 100, 0, 1);
     ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - w / 2 - 1, y - 24, w + 2, 4);
@@ -1584,6 +1706,7 @@ function drawItemIcon(it, x, y, s){
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   if (it === 'f'){ ctx.fillStyle = '#c0783a'; ctx.beginPath(); ctx.ellipse(-2, -2, 8, 6, -.6, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(4, 2, 6, 3); ctx.beginPath(); ctx.arc(10, 1.5, 2, 0, 7); ctx.arc(10, 5.5, 2, 0, 7); ctx.fill(); }
   else if (it === 'o'){ ctx.fillStyle = '#c9d2dc'; ctx.beginPath(); ctx.moveTo(-8, -2); ctx.lineTo(6, -2); ctx.lineTo(10, 0); ctx.lineTo(6, 2); ctx.lineTo(-8, 2); ctx.fill(); ctx.strokeStyle = '#c9d2dc'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(-8, 0, 5, 0, 7); ctx.stroke(); }
+  else if (it === 'w'){ ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.roundRect(-8, -9, 16, 18, 5); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; for (let k = -1; k <= 1; k++){ ctx.beginPath(); ctx.moveTo(k * 4, 5); ctx.quadraticCurveTo(k * 4 + 3, 0, k * 4, -2); ctx.quadraticCurveTo(k * 4 - 3, -5, k * 4, -7); ctx.stroke(); } }
   else if (it === 'h'){ ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-9, -9, 18, 18, 4); ctx.fill(); ctx.fillStyle = '#ff5d73'; ctx.fillRect(-2.5, -6, 5, 12); ctx.fillRect(-6, -2.5, 12, 5); }
   ctx.restore();
 }
@@ -1602,8 +1725,9 @@ function drawHUD(t){
   });
   ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center'; ctx.fillText('1000', bx + 5, by0 - 12); ctx.fillText('0 m', bx + 5, by1 + 14);
   ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx - 2, by0 - 4, 14, 3);
-  W.camps.forEach((c, i) => { if (c.start) return; const yy = by1 - altOfY(c.y) / CFG.MOUNTAIN_M * bh; ctx.fillStyle = i <= me.cp ? '#ff9a3c' : 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(bx + 14, yy); ctx.lineTo(bx + 19, yy - 4); ctx.lineTo(bx + 19, yy + 4); ctx.fill(); });
+  W.camps.forEach((c, i) => { if (c.start) return; const yy = by1 - altOfY(c.y) / CFG.MOUNTAIN_M * bh; ctx.fillStyle = i <= (v.lit | 0) ? '#ff9a3c' : 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.moveTo(bx + 14, yy); ctx.lineTo(bx + 19, yy - 4); ctx.lineTo(bx + 19, yy + 4); ctx.fill(); });
   for (const p of v.players.values()){
+    if (p.lost) continue;
     const a = clamp(altOfY(p.y + p.h), 0, CFG.MOUNTAIN_M), yy = by1 - a / CFG.MOUNTAIN_M * bh;
     ctx.fillStyle = colorOf(p.id); ctx.strokeStyle = p.id === localId ? '#fff' : 'rgba(0,0,0,.6)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(bx + 5, yy, p.id === localId ? 6 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
@@ -1619,16 +1743,23 @@ function drawHUD(t){
   const sw = Math.min(340, CW - 220), sx = CW / 2 - sw / 2, sy = CH - 46;
   ctx.fillStyle = 'rgba(15,13,36,.7)'; ctx.beginPath(); ctx.roundRect(sx - 10, sy - 30, sw + 20, 60, 14); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.roundRect(sx, sy, sw, 14, 7); ctx.fill();
-  const m = clamp(me.maxStam / 100, 0, 1), sFrac = clamp(me.stam / 100, 0, 1);
-  ctx.fillStyle = 'rgba(255,93,115,.45)'; ctx.fillRect(sx + sw * m, sy + 2, sw * (1 - m) - 2, 10);
+  const sFrac = clamp(me.stam / 100, 0, 1);
   const sg = ctx.createLinearGradient(sx, 0, sx + sw, 0); sg.addColorStop(0, sFrac < .3 ? '#ff5d73' : '#ffb32e'); sg.addColorStop(1, sFrac < .3 ? '#ff8fa3' : '#ffe27a');
   ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(sx, sy, Math.max(0, sw * sFrac), 14, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.fillText('STAMINA', sx, sy - 6);
-  if (me.maxStam < 99){ ctx.fillStyle = '#ff8fa3'; ctx.fillText('hungry – eat food', sx, sy + 28); }
-  const hx = sx + sw * .62, hw = sw * .38;
-  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(hx, sy - 14, hw, 6);
-  ctx.fillStyle = '#ff5d73'; ctx.fillRect(hx, sy - 14, hw * clamp(me.hp / 100, 0, 1), 6);
-  ctx.fillStyle = '#ff8fa3'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'right'; ctx.fillText('HEALTH', hx - 6, sy - 6); ctx.textAlign = 'left';
+  // skadorna äter mätaren från höger: hunger, skada, kyla, gift, vikt
+  const vals = {hu: me.hu, inj: me.inj, co: me.co, po: me.po, wt: me.inv.length * CFG.WEIGHT_PER_ITEM};
+  let ex = sx + sw; const legend = [];
+  ctx.save(); ctx.beginPath(); ctx.roundRect(sx, sy, sw, 14, 7); ctx.clip();
+  for (const a of AFF){
+    const w = sw * clamp(vals[a.k] / 100, 0, 1); if (w < .5) continue;
+    ex -= w; ctx.fillStyle = a.c; ctx.fillRect(ex, sy, w, 14);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(ex, sy, 1.5, 14);
+    if (vals[a.k] >= 2) legend.push(a);
+  }
+  ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.fillText(me.nrg ? 'STAMINA · ENERGIZED!' : me.warm ? 'STAMINA · WARM' : 'STAMINA', sx, sy - 6);
+  ctx.font = 'bold 10px system-ui'; let lx = sx;
+  for (const a of legend){ ctx.fillStyle = a.c; const s = a.name + ' ' + Math.round(vals[a.k]); ctx.fillText(s, lx, sy + 28); lx += ctx.measureText(s).width + 12; }
   // föremål
   for (let i = 0; i < 2; i++){
     const ix = sx + sw + 26 + i * 44, iy = sy - 18;
@@ -1649,7 +1780,7 @@ function drawHUD(t){
   if (mode !== 'solo'){ ctx.fillStyle = '#ffd23f'; ctx.fillText('Room ' + NET.code, CW - 16, ry); ry += 18; }
   for (const p of v.players.values()){
     ctx.fillStyle = colorOf(p.id);
-    ctx.fillText((p.rescued ? '🚁 ' : p.ko ? '💫 ' : '') + (nameOf(p.id) || p.name) + ' · ' + Math.floor(clamp(altOfY(p.y + p.h), 0, 1000)) + ' m', CW - 16, ry); ry += 16;
+    ctx.fillText((p.rescued ? '🚁 ' : p.lost ? '👻 ' : p.ko ? '💫 ' : '') + (nameOf(p.id) || p.name) + ' · ' + Math.floor(clamp(altOfY(p.y + p.h), 0, 1000)) + ' m', CW - 16, ry); ry += 16;
   }
   ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = '600 11px system-ui';
   ctx.fillText((AU.muted ? 'Sound off (M)' : 'M sound') + ' · Esc menu · 1–4 shouts · T chat', CW - 16, ry + 4);
@@ -1666,7 +1797,7 @@ function drawHUD(t){
   ctx.globalAlpha = 1;
   // pilar mot kompisar utanför bild
   for (const p of v.players.values()){
-    if (p.id === localId || p.rescued) continue;
+    if (p.id === localId || p.rescued || p.lost) continue;
     const sxp = (((p.rx ?? p.x) + 7) - cam.x) * cam.s + CW / 2, syp = (((p.ry ?? p.y) + 12) - cam.y) * cam.s + CH / 2;
     if (sxp > 10 && sxp < CW - 10 && syp > 10 && syp < CH - 10) continue;
     const ang = Math.atan2(syp - CH / 2, sxp - CW / 2);
@@ -1685,14 +1816,26 @@ function drawHUD(t){
 }
 function contextHint(me, v){
   if (me.rescued) return 'You are rescued! Wait for the rest of the team 🚁';
-  if (me.ko) return 'Knocked out! You will wake up at the last base camp…';
+  if (me.lost) return 'You are lost… your team brings you back by lighting the next campfire';
+  if (me.ko) return [...v.players.values()].some(o => o.id !== me.id && !o.rescued && !o.ko) ? 'You passed out! A friend can hold E next to you to help you up (' + Math.max(0, Math.ceil(me.down)) + 's)' : 'You passed out… waking up at the campfire';
+  for (const o of v.players.values()) if (o.id !== me.id && o.ko && !o.lost && Math.hypot(o.x - me.x, o.y - me.y) < 40) return 'Hold E to help ' + (nameOf(o.id) || 'your friend') + ' up!';
   if (me.dizzy) return 'Dizzy! Controls are reversed';
+  if (me.maxStam < 25) return 'Your stamina bar is almost gone! Eat, bandage up or warm up by a fire';
   if (me.exh) return 'Out of stamina!';
   if (me.liana >= 0) return 'A/D swing · W/S climb · Space jump';
   if (me.grip) return me.stam < 30 ? 'Hurry! Climb up or find a rest' : 'W/S climb · Space lunge up · away = let go' + (me.inv.includes('o') ? ' · E place bolt' : '');
   if (me.hang) return me.harness ? 'Resting in the rope · W climb the rope' : 'Hanging on the rope · W climb · ask your friend to hold E';
   const px = me.x + 7, py = me.y + me.h;
-  for (const b of W.bushes) if (!v.eaten.has(b.id) && Math.abs(b.x - px) < 26 && Math.abs(b.y - py) < 20) return 'E: eat berries (' + (b.poison ? 'purple – poisonous?' : 'blue – energy') + ')';
+  for (const b of W.bushes) if (!v.eaten.has(b.id) && Math.abs(b.x - px) < 26 && Math.abs(b.y - py) < 20) return 'E: eat ' + BERRY_COLS[b.col].name + ' berries (' + (v.known && v.known.has(b.col) ? BERRY_FX[W.berryFx[b.col]] : 'unknown today – risky!') + ')';
+  for (let i = (v.lit | 0) + 1; i < W.camps.length; i++){
+    const c = W.camps[i];
+    if (Math.abs(px - c.x) < CFG.FIRE_RANGE && Math.abs(py - c.y) < 70){
+      const up = [...v.players.values()].filter(o => !o.rescued && !o.ko), here = up.filter(o => Math.abs(o.x + 7 - c.x) < CFG.FIRE_RANGE && Math.abs(o.y + o.h - c.y) < 70).length;
+      return 'Campfire: gather the whole team here to light it (' + here + '/' + up.length + ')';
+    }
+  }
+  if (me.co > 25) return 'Freezing! Find a campfire or use a heat pack';
+  if (me.hu > 45) return 'Starving! Eat food or try some berries';
   for (const r of v.ropes){ if (r.bolt < 0 && (r.a === me.id || r.b === me.id)){ const o = v.players.get(r.a === me.id ? r.b : r.a); if (o && !o.onGround && !o.grip && o.liana < 0 && (me.onGround || me.grip)) return 'Hold E to pull up ' + (nameOf(o.id) || 'kompisen'); } }
   if (v.players.size > 1 && !v.ropes.some(r => r.a === me.id || r.b === me.id)){
     for (const o of v.players.values()) if (o.id !== me.id && !o.rescued && Math.hypot(o.x - me.x, o.y - me.y) < 120) return 'R: tie a rope to ' + (nameOf(o.id) || 'your friend');
@@ -1895,7 +2038,7 @@ function render(dt, t){
   drawDecor(t, vy0, vy1);
   drawTiles(vx0, vy0, vx1, vy1, t);
   drawRopes();
-  const pl = playersList().sort((a, b) => (a.id === localId) - (b.id === localId));
+  const pl = playersList().filter(p => !p.lost).sort((a, b) => (a.id === localId) - (b.id === localId));
   for (const p of pl) drawPlayer(p, t);
   for (const p of pl) drawNameAndBars(p);
   drawRocks(vy0);
@@ -1913,8 +2056,8 @@ function updateCamera(dt, t){
     return;
   }
   const me = localPlayer();
-  if (me && !me.rescued) target = me;
-  else { const rest = playersList().filter(p => !p.rescued); target = rest.sort((a, b) => b.y - a.y)[0] || me; }
+  if (me && !me.rescued && !me.lost) target = me;
+  else { const rest = playersList().filter(p => !p.rescued && !p.lost); target = rest.sort((a, b) => b.y - a.y)[0] || me; }
   if (!target) return;
   const tx = (target.rx ?? target.x) + 7, ty = (target.ry ?? target.y) + 12 - 40;
   const k = Math.min(1, dt * 6);
@@ -1990,7 +2133,8 @@ function showWin(){
   const prev = +SAVE.get(key) || 0;
   if (!prev || v.won < prev) SAVE.set(key, String(Math.floor(v.won)));
   $('wBest').textContent = fmtTime(+SAVE.get(key));
-  $('wTxt').textContent = playersList().length > 1 ? 'The whole team made it! New mountain tomorrow.' : 'You beat today\'s mountain! New mountain tomorrow – or invite some friends.';
+  const all = playersList(), made = all.filter(p => p.rescued).length;
+  $('wTxt').textContent = all.length > 1 ? (made === all.length ? 'The whole team made it! New mountain tomorrow.' : made + ' of ' + all.length + ' made it to the helicopter. New mountain tomorrow.') : 'You beat today\'s mountain! New mountain tomorrow – or invite some friends.';
   $('bAgain').classList.toggle('hidden', mode === 'client');
 }
 function startSolo(){
@@ -2074,7 +2218,7 @@ function debugTeleport(alt){
   for (const o of W.outcrops){ const d = Math.abs(altOfRow(o.top) - alt); if (d < bd){ bd = d; best = o; } }
   if (best){ p.x = (best.x0 + best.x1) / 2 * T; p.y = best.top * T - p.h - 1; p.vx = p.vy = 0; p.grip = 0; p.liana = -1; p.rx = p.x; p.ry = p.y; }
 }
-window.__hang = {simStep, regen(seed){ W = genWorld(seed); startSim(); }, get S(){ return S; }, get W(){ return W; }, get CL(){ return CL; }, debugTeleport, cam, get mode(){ return mode; }, startSolo};
+window.__hang = {makeTestPlayer(id){ const p = makePlayer(id, 'Bot' + id, COLORS[id % COLORS.length]); updateMaxStam(p); return p; }, simStep, regen(seed){ W = genWorld(seed); startSim(); }, get S(){ return S; }, get W(){ return W; }, get CL(){ return CL; }, debugTeleport, cam, get mode(){ return mode; }, startSolo};
 
 // förifyll rumskod från länk
 const qRoom = new URLSearchParams(location.search).get('room');
