@@ -125,17 +125,16 @@
     return [plate(17, 20, 'a'), gate(20, 18, 1, 3, 0, -3, 'a'), plate(16, 7, 'b'), gate(10, 5, 1, 3, 0, -3, 'b')];
   });
 
-  def({ name: 'Catwalks', wing: 1, par: 70, hint: 'Thin catwalks can be jumped through from below. Each of you holds the other\'s lift lever.' }, function (g) {
-    g.f(1, 21, 38, 21); g.f(19, 5, 20, 20);
-    g.f(3, 21, 6, 21, 'L'); g.f(12, 21, 15, 21, 'L'); g.f(33, 21, 36, 21, 'W'); g.f(24, 21, 27, 21, 'W');
-    g.p(9, 20, '^'); g.p(10, 20, '^'); g.p(29, 20, '^'); g.p(30, 20, '^');
-    g.f(2, 18, 8, 18, '='); g.f(10, 15, 16, 15, '='); g.f(2, 12, 8, 12, '='); g.f(3, 7, 9, 7, '=');
-    g.f(31, 18, 37, 18, '='); g.f(23, 15, 29, 15, '='); g.f(31, 12, 37, 12, '='); g.f(30, 7, 36, 7, '=');
-    g.f(13, 4, 26, 4);
-    g.p(2, 20, 'E'); g.p(37, 20, 'R');
-    g.p(13, 13, 'e'); g.p(5, 19, 'e'); g.p(6, 5, 'e'); g.p(26, 13, 'r'); g.p(34, 19, 'r'); g.p(33, 5, 'r');
-    g.p(16, 3, 'D'); g.p(23, 3, 'F');
-    return [lever(5, 11, 'a'), lift(27, 12, 3, 0, -5, 'a'), lever(34, 11, 'b'), lift(10, 12, 3, 0, -5, 'b')];
+  def({ name: 'Drawbridge', wing: 1, par: 70, hint: 'The bridge slides while its plate is held. Ride it across, then send it back for your friend.' }, function (g) {
+    g.f(1, 19, 11, 21); g.f(28, 19, 38, 21); g.f(12, 21, 27, 21); g.f(12, 20, 27, 20, '^');
+    g.f(5, 19, 6, 19, 'L'); g.f(32, 19, 33, 19, 'W');
+    g.f(36, 16, 38, 18);
+    g.f(8, 13, 34, 13); g.f(20, 13, 22, 13, 'L'); g.f(26, 13, 28, 13, 'W'); g.f(16, 1, 16, 9);
+    g.p(2, 18, 'E'); g.p(4, 18, 'R');
+    g.p(5, 16, 'e'); g.p(15, 17, 'e'); g.p(21, 10, 'e'); g.p(32, 16, 'r'); g.p(24, 17, 'r'); g.p(27, 10, 'r');
+    g.p(10, 12, 'D'); g.p(13, 12, 'F');
+    return [plate(9, 18, 'a'), plate(30, 18, 'a'), lift(12, 19, 8, 8, 0, 'a', { speed: 2.6 }),
+      lever(35, 18, 'b'), gate(16, 10, 1, 3, 0, -3, 'b')];
   });
 
   def({ name: 'Frost and Cinder', wing: 1, par: 70, hint: 'Ember melts frost. Ripple puts out cinders. Careful: you can also melt the bridge your friend needs.' }, function (g) {
