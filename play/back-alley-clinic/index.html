@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-game="back-alley-clinic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Back-Alley Clinic – chaotic co-op surgery</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1614;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1d;touch-action:none}
+  .hidden{display:none!important}
+  .chunky{font-family:"Arial Black","Arial Rounded MT Bold",Impact,system-ui,sans-serif;font-weight:900}
+  #stage{position:fixed;inset:0;display:flex}
+  #cvWrap{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;background:#0d1614}
+  #cv{display:block;cursor:none;touch-action:none}
+  #manual{flex:0 0 40%;min-width:0;overflow:auto;background:#3a3631;padding:54px 14px 30px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  body.v-surgeon #manual{display:none}
+  body.v-manual #cvWrap{display:none}
+  body.v-manual #manual{flex:1 1 auto}
+  body.v-manual .book{max-width:780px}
+
+  /* ---------- toppknappar ---------- */
+  #topbar{position:fixed;top:8px;left:104px;z-index:20;display:flex;gap:6px;align-items:center}
+  #topbar button,#leftbar button{font:800 13px system-ui;border:2px solid #1b1b1b;background:#f3efe2;color:#1b1b1b;border-radius:9px;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #1b1b1b}
+  #topbar button.on{background:#ffd23f}
+  #topbar button:active,#leftbar button:active{transform:translateY(2px);box-shadow:0 1px 0 #1b1b1b}
+  #leftbar{position:fixed;top:8px;left:8px;z-index:20;display:flex;gap:6px;align-items:center}
+  #roleTag{font:800 12px system-ui;background:#1b1b1b;color:#ffd23f;padding:6px 10px;border-radius:9px}
+  #touchBar{position:fixed;right:10px;bottom:10px;z-index:20;display:none;gap:8px}
+  #touchBar button{font:900 15px system-ui;width:62px;height:52px;border-radius:12px;border:3px solid #1b1b1b;background:#f3efe2;box-shadow:0 3px 0 #1b1b1b}
+  @media (max-height:520px),(max-width:700px){ #topbar button,#leftbar button{font-size:11px;padding:4px 7px} #topbar{left:78px} #roleTag{font-size:10px;padding:4px 7px} #touchBar button{width:50px;height:42px;font-size:13px} }
+  @media (max-height:520px) and (orientation:landscape){ #topbar{flex-direction:column;left:8px;top:44px;align-items:flex-start} }
+  @media (pointer:coarse){ body.v-surgeon #touchBar, body.v-split #touchBar{display:flex} }
+
+  /* ---------- överlägg (meny, lobby, betyg) ---------- */
+  .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,14,12,.72);padding:14px;overflow:auto}
+  .card{width:min(560px,96vw);max-height:96vh;overflow:auto;background:#f4f1e6;border:4px solid #1b1b1b;border-radius:16px;padding:22px 24px;box-shadow:0 8px 0 #1b1b1b,0 30px 80px rgba(0,0,0,.5);text-align:center;transform:rotate(-.5deg)}
+  .card h1{margin:0;font-size:46px;line-height:.95;letter-spacing:-1px;color:#1b1b1b}
+  .card h1 span{display:block;color:#2f9c7a}
+  .card .tag{margin:8px 0 14px;font-weight:700;color:#5a5a5a}
+  .card h2{margin:0 0 10px;font-size:26px}
+  .btn{display:block;width:100%;margin:8px 0;font:900 18px "Arial Black",system-ui;padding:13px 14px;border:3px solid #1b1b1b;border-radius:12px;background:#ffd23f;color:#1b1b1b;cursor:pointer;box-shadow:0 4px 0 #1b1b1b}
+  .btn.alt{background:#8fe3c4}
+  .btn.ghost{background:#fff}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1b}
+  .btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;align-items:stretch}
+  .row > *{flex:1}
+  input[type=text]{width:100%;font:800 18px system-ui;padding:11px 12px;border:3px solid #1b1b1b;border-radius:12px;background:#fff;text-transform:none}
+  #joinCode{text-transform:uppercase;letter-spacing:4px;text-align:center}
+  .small{font-size:13px;color:#555;line-height:1.4}
+  .how{text-align:left;background:#fff;border:2px dashed #1b1b1b;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.45}
+  .how b{color:#2f9c7a}
+  #msg{min-height:20px;font-weight:800;color:#c8323f;margin-top:6px}
+  .code{font:900 54px "Arial Black",system-ui;letter-spacing:10px;background:#1b1b1b;color:#ffd23f;border-radius:12px;padding:6px 0 4px;margin:6px 0 12px}
+  .roster{text-align:left;margin:10px 0}
+  .roster div{display:flex;justify-content:space-between;align-items:center;border:2px solid #1b1b1b;border-radius:10px;padding:7px 10px;margin:5px 0;background:#fff;font-weight:800}
+  .roster .r{font-size:12px;padding:3px 8px;border-radius:7px;background:#8fe3c4}
+  .roster .r.spec{background:#ffd23f}
+  .rolepick{display:flex;gap:8px}
+  .rolepick button{flex:1;font:900 15px system-ui;padding:10px;border:3px solid #1b1b1b;border-radius:12px;background:#fff;cursor:pointer}
+  .rolepick button.on{background:#ffd23f}
+  .grade{font:900 110px/1 "Arial Black",Impact,system-ui;margin:2px 0;color:#c8323f;text-shadow:4px 4px 0 #1b1b1b;-webkit-text-stroke:3px #1b1b1b}
+  .grade.good{color:#2fbf8f}
+  .gtitle{font:900 22px "Arial Black",system-ui;margin-bottom:6px}
+  .stamp{display:inline-block;border:4px solid #c8323f;color:#c8323f;font:900 15px "Arial Black",system-ui;padding:3px 10px;transform:rotate(-6deg);border-radius:6px;margin:4px 0 10px}
+  .lines{text-align:left;font:600 14px ui-monospace,Menlo,Consolas,monospace;background:#fff;border:2px solid #1b1b1b;border-radius:10px;padding:8px 12px;margin:8px 0}
+  .lines div{display:flex;justify-content:space-between;border-bottom:1px dotted #bbb;padding:3px 0}
+  .lines div:last-child{border:0;font-weight:900}
+  .neg{color:#c8323f}.pos{color:#1f8f6a}
+
+  /* ---------- MANUALEN (fotokopierad monteringsbok) ---------- */
+  .book{max-width:620px;margin:0 auto;position:relative}
+  .specbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1b1b1b;color:#f3efe2;border-radius:10px;padding:8px 12px;margin:0 0 10px;font:800 14px system-ui}
+  .specbar b{color:#ffd23f;font:900 20px "Arial Black",system-ui}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:-2px;position:relative;z-index:2}
+  .tabs button{font:900 13px "Trebuchet MS",system-ui;border:2px solid #222;border-bottom:none;background:#cfc8b4;border-radius:8px 8px 0 0;padding:7px 10px;cursor:pointer;color:#222}
+  .tabs button.on{background:#f1ede0}
+  .page{display:none;position:relative;background:#f1ede0;border:2px solid #222;padding:22px 24px 46px;min-height:560px;color:#161616;
+    font-family:"Futura","Century Gothic","Trebuchet MS",system-ui,sans-serif;font-size:15.5px;line-height:1.45;overflow:hidden;
+    background-image:
+      radial-gradient(circle at 84% 12%, transparent 0 38px, rgba(122,78,30,.28) 39px 44px, transparent 46px),
+      radial-gradient(circle at 15% 78%, rgba(150,110,40,.16) 0 60px, transparent 90px),
+      radial-gradient(ellipse at 60% 105%, rgba(90,80,60,.25), transparent 50%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.02) 0 2px, transparent 2px 5px);
+    box-shadow:inset 0 0 60px rgba(70,60,40,.35), 0 6px 0 #1b1b1b;filter:contrast(1.08) grayscale(.15)}
+  .page.on{display:block}
+  .page:before{content:"";position:absolute;left:-10px;top:30%;width:70%;height:3px;background:rgba(0,0,0,.08);transform:rotate(-1deg)}
+  .page h3{font:900 30px "Futura","Century Gothic","Trebuchet MS",system-ui;letter-spacing:2px;margin:0 0 2px;text-transform:uppercase}
+  .page .sub{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#555;margin-bottom:12px}
+  .page .pnum{position:absolute;right:16px;bottom:8px;font:900 46px "Futura","Trebuchet MS",system-ui;opacity:.85}
+  .page .foot{position:absolute;left:24px;bottom:12px;font-size:10px;color:#666;letter-spacing:1px;text-transform:uppercase}
+  .page h4{font:900 17px "Trebuchet MS",system-ui;margin:16px 0 6px;text-transform:uppercase;letter-spacing:1px;border-bottom:3px solid #161616;display:inline-block}
+  .page ol,.page ul{margin:6px 0;padding-left:22px}
+  .page li{margin:4px 0}
+  .warn{border:3px solid #161616;padding:8px 10px 8px 46px;margin:10px 0;position:relative;background:rgba(255,255,255,.4)}
+  .warn:before{content:"!";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:3px solid #161616;border-radius:50%;text-align:center;font:900 20px/24px system-ui}
+  .rule{border-left:6px solid #161616;padding:2px 10px;margin:6px 0;background:rgba(0,0,0,.035)}
+  .rule b.k{display:inline-block;min-width:22px;background:#161616;color:#f1ede0;text-align:center;border-radius:4px;margin-right:6px}
+  .dia{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
+  .dia svg{flex:0 0 auto;stroke:#161616;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  table.mt{border-collapse:collapse;margin:8px 0;width:100%}
+  table.mt td,table.mt th{border:2px solid #161616;padding:5px 8px;text-align:left}
+  table.mt th{background:#161616;color:#f1ede0;text-transform:uppercase;font-size:12px;letter-spacing:1px}
+  .big{font:900 22px "Arial Black",system-ui}
+  .sw{display:inline-block;width:14px;height:14px;border:2px solid #161616;vertical-align:-2px;border-radius:3px}
+  .stamp2{position:absolute;right:20px;top:64px;transform:rotate(9deg);border:3px solid rgba(160,30,30,.6);color:rgba(160,30,30,.6);font:900 13px "Arial Black",system-ui;padding:2px 8px}
+</style>
+</head>
+<body class="v-split">
+<div id="stage">
+  <div id="cvWrap"><canvas id="cv" width="1280" height="720"></canvas></div>
+  <div id="manual">
+    <div class="book">
+      <div class="specbar"><span>SHIFT <b id="specTime">3:00</b></span><span id="specPat">Patient #1</span><span id="specState">♥ alive</span></div>
+      <div class="tabs" id="tabs">
+        <button data-p="1" class="on">1 · BÖRJA</button><button data-p="2">2 · SÖVLA</button><button data-p="3">3 · UTTAG</button><button data-p="4">4 · KABEL</button><button data-p="5">5 · HJÄRTA</button>
+      </div>
+
+      <!-- SIDA 1 -->
+      <div class="page on" data-page="1">
+        <h3>Börja Här</h3>
+        <div class="sub">Klinik-Manual for Bakgård Surgery · Model Nº 4-B · Translated by cousin</div>
+        <div class="stamp2">COPY OF COPY</div>
+        <div class="dia">
+          <svg width="120" height="120" viewBox="0 0 120 120"><circle cx="55" cy="28" r="14"/><path d="M55 42 L55 82 M55 82 L40 112 M55 82 L70 112 M55 55 L32 70 M55 55 L72 40 L66 22"/><path d="M80 16 q8 -10 14 0 q2 8 -7 11 l0 6" /><circle cx="87" cy="40" r="1.5" fill="#161616"/><path d="M98 50 q6 -7 10 0 q1 5 -5 7 l0 4"/><circle cx="103" cy="66" r="1.2" fill="#161616"/><path d="M14 30 h12 v16 h-12z"/><path d="M17 36 h6 M17 41 h6"/></svg>
+          <div>Welcome, <b>SPECIALIST</b>. You have the book. Your <b>SURGEON</b> friend has the saw. Surgeon cannot read this. You cannot see patient. <b>Talk LOUD.</b> Talk FAST.</div>
+        </div>
+        <h4>Fråga · Ask the surgeon</h4>
+        <ul>
+          <li>What colour is the <b>TOE TAG</b>? (on the foot)</li>
+          <li>What <b>BLOOD TYPE</b>? (clipboard on wall)</li>
+          <li>How many <b>TEETH</b> are left in the mouth?</li>
+          <li>What <b>PULSE</b> (BPM) on the heart-monitor?</li>
+          <li>What is <b>INSIDE</b> the patient? Is something <b>RINGING</b> or <b>GLOWING</b>?</li>
+        </ul>
+        <h4>Patient-Typ</h4>
+        <table class="mt">
+          <tr><th>Surgeon sees</th><th>Name</th></tr>
+          <tr><td>Alarm clock in chest + toaster on head</td><td><b>MORGON-RUTIN</b></td></tr>
+          <tr><td>Car battery + garden gnome in belly</td><td><b>GÖR-DET-SJÄLV</b></td></tr>
+          <tr><td>Glowing cables + puzzle cube</td><td><b>SPAGETT-KAOS</b></td></tr>
+        </table>
+        <h4>Ordning · Order of business</h4>
+        <ol>
+          <li><b>SÖVLA</b> the patient with syringe (page 2). Before ANY cutting.</li>
+          <li><b>KABEL</b> + <b>UTTAG</b>: cut correct cable, take things out in correct order (page 3 + 4).</li>
+          <li>Heart wobbly? <b>ZÄPP</b> (page 5).</li>
+          <li><b>TEJP</b> the hatch and <b>BOOP</b> the nose (page 5). Done. Go home.</li>
+        </ol>
+        <div class="warn">Patient bleeding? <b>TEJP IT.</b> Grey tape solves 90% of medicine. The other 10% also tape.</div>
+        <div class="foot">Do not show this book to patient · Unit 1 of 5</div><div class="pnum">1</div>
+      </div>
+
+      <!-- SIDA 2 -->
+      <div class="page" data-page="2">
+        <h3>Sövla</h3>
+        <div class="sub">The sleepy juice · green · do not drink</div>
+        <div class="dia">
+          <svg width="150" height="90" viewBox="0 0 150 90"><path d="M10 20 L60 20 L60 36 L10 36 Z M60 28 L84 28 M2 28 L10 28 M2 20 L2 36"/><path d="M20 20 L20 36 M30 20 L30 36 M40 20 L40 36"/><path d="M88 32 q2 6 0 8 q-3 -2 0 -8" /><path d="M96 70 h46 M100 70 q0 -16 14 -16 q14 0 14 16"/><circle cx="104" cy="50" r="8"/><path d="M118 30 h8 l-8 8 h8 M130 16 h6 l-6 6 h6"/></svg>
+          <div>Patient must be <b>SÖVD</b> (sleeping) before first cut, pull, or zäpp. Count doses carefully. Every click of syringe on patient = <b>1 dose</b>.</div>
+        </div>
+        <table class="mt">
+          <tr><th>Blood type</th><th>Doses</th><th>Comment</th></tr>
+          <tr><td class="big">O</td><td class="big">0</td><td>ZERO. NOLL. Do not even look at syringe.</td></tr>
+          <tr><td class="big">A</td><td class="big">1</td><td>One. Like one.</td></tr>
+          <tr><td class="big">B</td><td class="big">2</td><td>Two. Not three.</td></tr>
+          <tr><td class="big">AB</td><td class="big">3</td><td>Three. Patient is big sleeper.</td></tr>
+        </table>
+        <div class="warn">Toe tag is <b>GREEN</b>? Patient is allergic to sleeping. Give <b>ONE LESS</b> dose. (Never less than 0. We checked.)</div>
+        <h4>What happen if wrong</h4>
+        <ul>
+          <li>Too few: patient <b>WAKES UP</b> during first cut. Screaming. Flailing. Bad review.</li>
+          <li>Too many: organs turn to <b>RUBBER</b> and go BOING. Very hard to grab.</li>
+          <li>After first cut, extra doses calm the heart (about −15 BPM each). More than 2 extra = BOING.</li>
+        </ul>
+        <div class="foot">Syringe content: mostly legal · Unit 2 of 5</div><div class="pnum">2</div>
+      </div>
+
+      <!-- SIDA 3 -->
+      <div class="page" data-page="3">
+        <h3>Uttag</h3>
+        <div class="sub">Taking out the wrong things in the right order</div>
+        <div class="dia">
+          <svg width="150" height="100" viewBox="0 0 150 100"><circle cx="40" cy="22" r="11"/><path d="M40 33 L40 66 L28 94 M40 66 L54 94 M40 44 L64 50 M40 44 L62 58"/><path d="M70 30 L80 62 L60 62 Z"/><path d="M64 62 q6 14 16 0"/><path d="M96 50 h40 M126 40 l10 10 l-10 10"/></svg>
+          <div>Things <b>stuck with cables</b> cannot come out. Pull too hard = <b>RIPP</b> = big ZÄPP. Free them first (page 4). Drop thing <b>outside the patient</b> = taken out.</div>
+        </div>
+        <h4>Morgon-Rutin</h4>
+        <div class="rule"><b class="k">1</b>Alarm clock is <b>RINGING</b>? → <b>CLOCK FIRST.</b> Always.</div>
+        <div class="rule"><b class="k">2</b>Not ringing and patient has <b>MORE THAN 5 TEETH</b>? → <b>TOASTER FIRST.</b></div>
+        <div class="rule"><b class="k">3</b>Otherwise → <b>CLOCK FIRST.</b></div>
+        <div class="rule"><b class="k">⚡</b>Toaster slots <b>GLOW RED</b> (toaster is ON)? → cut its black <b>CORD</b> before pulling. Not glowing? Just pull it off the head.</div>
+        <h4>Gör-Det-Själv</h4>
+        <div class="rule"><b class="k">1</b>Garden gnome has <b>RED HAT</b>? → <b>GNOME FIRST</b>, battery after.</div>
+        <div class="rule"><b class="k">2</b>Any other hat → <b>BATTERY FIRST</b>, gnome last.</div>
+        <h4>Spagett-Kaos</h4>
+        <div class="rule"><b class="k">1</b>Free the puzzle cube with ONE correct cable (page 4). Then pull it out.</div>
+        <div class="dia">
+          <svg width="130" height="70" viewBox="0 0 130 70"><path d="M20 20 q-12 -14 -2 -16 q8 -2 10 8 q2 -10 10 -8 q10 2 -2 16 l-8 10 z"/><path d="M60 14 l14 0 l-4 6 l22 -6 l-4 10 l14 -2"/><path d="M58 40 L118 8 M58 8 L118 40" stroke-width="5"/></svg>
+          <div>Do <b>NOT</b> saw the heart. Do <b>NOT</b> anger the spleen (small purple one, right side of hatch).</div>
+        </div>
+        <div class="foot">Removed objects are not refundable · Unit 3 of 5</div><div class="pnum">3</div>
+      </div>
+
+      <!-- SIDA 4 -->
+      <div class="page" data-page="4">
+        <h3>Kabel</h3>
+        <div class="sub">Cable logic · first rule that is true wins</div>
+        <div class="dia">
+          <svg width="140" height="70" viewBox="0 0 140 70"><path d="M4 40 q30 -30 60 0 q30 30 70 -10"/><path d="M56 6 L76 46 M50 50 l26 -4" stroke-width="4"/><path d="M60 52 l4 8 M70 50 l6 6 M80 48 l8 4"/></svg>
+          <div>Cut with the <b>TIP of the SAW</b> (hold to rev). Cut <b>ONE</b> cable unless book says more. Wrong cable = <b>ZÄPP</b>. Pulse changes! Check BPM <b>at the moment</b> of cutting.</div>
+        </div>
+        <h4>Klocka · alarm clock</h4>
+        <div class="rule"><b class="k">A</b>Ringing <b>AND</b> pulse above <b>110</b> → cut <span class="sw" style="background:#3a66ff"></span> <b>BLUE</b>.</div>
+        <div class="rule"><b class="k">B</b>Ringing (any pulse) → cut <span class="sw" style="background:#e3342f"></span> <b>RED</b>.</div>
+        <div class="rule"><b class="k">C</b>Serial number (SN tag) ends with <b>ODD</b> digit → cut <span class="sw" style="background:#ffd83a"></span> <b>YELLOW</b>.</div>
+        <div class="rule"><b class="k">D</b>Otherwise → cut <span class="sw" style="background:#2fbf55"></span> <b>GREEN</b>.</div>
+        <h4>Batteri · car battery</h4>
+        <div class="rule"><b class="k">1</b>Cut <span class="sw" style="background:#222"></span> <b>BLACK</b>, then <span class="sw" style="background:#e3342f"></span> <b>RED</b>.</div>
+        <div class="rule"><b class="k">2</b>Blood type <b>AB</b>? Reverse: RED, then BLACK.</div>
+        <div class="rule"><b class="k">✕</b>NEVER cut the <span class="sw" style="background:#fff"></span> <b>WHITE</b> one. It is sensor. Very angry sensor.</div>
+        <h4>Spagett-Kub · cube cables</h4>
+        <div class="rule"><b class="k">A</b><b>5 or more</b> cables to the cube <b>and NO red one</b> → cut <span class="sw" style="background:#fff"></span> <b>WHITE</b>.</div>
+        <div class="rule"><b class="k">B</b>Toe tag is <b>BLUE</b> → cut <span class="sw" style="background:#2fbf55"></span> <b>GREEN</b>.</div>
+        <div class="rule"><b class="k">C</b>Pulse above <b>110</b> → cut <span class="sw" style="background:#ffd83a"></span> <b>YELLOW</b>.</div>
+        <div class="rule"><b class="k">D</b>Otherwise → cut <span class="sw" style="background:#a64dff"></span> <b>PURPLE</b>.</div>
+        <div class="foot">Colour-blind? Ask cousin · Unit 4 of 5</div><div class="pnum">4</div>
+      </div>
+
+      <!-- SIDA 5 -->
+      <div class="page" data-page="5">
+        <h3>Hjärta + Stängning</h3>
+        <div class="sub">Zäpp-paddles · closing the hatch · the boop</div>
+        <div class="dia">
+          <svg width="140" height="90" viewBox="0 0 140 90"><path d="M20 70 h100"/><circle cx="70" cy="50" r="18"/><path d="M30 20 h20 v12 h-20z M90 20 h20 v12 h-20z M40 32 L56 46 M100 32 L84 46"/><path d="M66 6 l-8 12 h10 l-8 12" stroke-width="2.5"/></svg>
+          <div>Monitor says <b>FIBRILL!!</b> = heart is wobbling. BPM climbs and climbs. <b>Hold</b> paddles to charge (listen: whiiiine). <b>Let go ON THE CHEST</b>. Short charge = not enough.</div>
+        </div>
+        <div class="warn">Car <b>BATTERY still inside</b>? <b>NEVER ZÄPP.</b> Battery go KABOOM. Give <b>1 syringe dose</b> instead. This fixes the wobble.</div>
+        <ul>
+          <li>Zäpp when heart is fine = very bad.</li>
+          <li>Drop charged paddles = everybody gets zäpped.</li>
+        </ul>
+        <h4>Stängning · closing</h4>
+        <div class="rule">When all foreign stuff is out: slap <b>TEJP strips inside the open hatch</b> (the belly hole).</div>
+        <div class="rule">Number of strips = <b>TEETH ÷ 2</b>, round down. Minimum <b>1</b>.</div>
+        <div class="rule">Toe tag <b>YELLOW</b>? <b>+1 strip</b> for luck.</div>
+        <div class="rule">Strips on bleeding wounds do not count. Strips on tools: please no.</div>
+        <div class="dia">
+          <svg width="120" height="70" viewBox="0 0 120 70"><circle cx="34" cy="36" r="26"/><circle cx="26" cy="30" r="4"/><circle cx="42" cy="30" r="4"/><circle cx="34" cy="42" r="5"/><path d="M110 42 L48 42 M60 34 q-10 -6 -14 8 q4 8 14 2"/><path d="M80 20 l6 -8 M92 22 l4 -10"/></svg>
+          <div>Last: <b>BOOP THE NOSE</b> with an <b>empty hand</b>. Patient goes home. Medical Board gives you a grade. Do not argue with Board.</div>
+        </div>
+        <div class="foot">This manual belongs to nobody · Do not return · Unit 5 of 5</div><div class="pnum">5</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="leftbar" class="hidden"><button id="btnMenu">☰ Menu</button><span id="roleTag" class="hidden"></span></div>
+<div id="topbar" class="hidden">
+  <button data-v="surgeon">🩺 Surgeon</button><button data-v="manual">📖 Manual</button><button data-v="split" class="on">⧉ Split</button>
+</div>
+<div id="touchBar"><button id="tRotL">⟲</button><button id="tRotR">⟳</button><button id="tDrop">DROP</button></div>
+
+<!-- MENY -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1 class="chunky">BACK-ALLEY<span>CLINIC</span></h1>
+    <div class="tag">One reads the manual. One holds the saw. Nobody went to med school.</div>
+    <input type="text" id="nameIn" maxlength="12" placeholder="Your name">
+    <button class="btn" id="btnSolo">▶ PLAY ON ONE SCREEN</button>
+    <button class="btn alt" id="btnHost">HOST ONLINE ROOM</button>
+    <div class="row"><input type="text" id="joinCode" maxlength="4" placeholder="CODE"><button class="btn ghost" id="btnJoin" style="margin:0">JOIN</button></div>
+    <div id="msg"></div>
+    <div class="how">
+      <b>The Specialist</b> only sees the cryptic manual. <b>The Surgeon(s)</b> only see the patient. Talk to each other (same sofa, or a voice call)!<br>
+      <b>Controls:</b> click a tool on the tray to grab it · hold mouse to use · right-click / Space to drop · wheel or Q/E to rotate · boop the nose with an empty hand to finish.<br>
+      <b>One screen?</b> Use the Surgeon / Manual / Split buttons in the top corner.
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="lobby" class="overlay hidden">
+  <div class="card">
+    <h2 class="chunky">ROOM CODE</h2>
+    <div class="code" id="lobCode">----</div>
+    <div class="small">Friends open the same page and type this code.</div>
+    <div class="roster" id="roster"></div>
+    <div class="small" style="margin-bottom:6px">Your role:</div>
+    <div class="rolepick"><button data-r="surgeon" class="on">🩺 SURGEON</button><button data-r="specialist">📖 SPECIALIST</button></div>
+    <button class="btn" id="btnStart" style="margin-top:12px">START SHIFT</button>
+    <div class="small" id="lobWait"></div>
+    <button class="btn ghost" id="btnLeave">LEAVE</button>
+  </div>
+</div>
+
+<!-- BETYG -->
+<div id="score" class="overlay hidden">
+  <div class="card">
+    <div class="small" style="letter-spacing:2px;font-weight:900">MEDICAL BOARD REVIEW</div>
+    <div id="scOut" class="small"></div>
+    <div class="grade" id="scGrade">F-</div>
+    <div class="gtitle" id="scTitle">Wanted for Malpractice</div>
+    <div class="stamp" id="scStamp">REVIEWED</div>
+    <div class="lines" id="scLines"></div>
+    <button class="btn" id="btnNext">NEXT PATIENT ▶</button>
+    <button class="btn ghost" id="btnScMenu">MENU</button>
+  </div>
+</div>
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="../_sdk/bn-net.js"></script>
+<script src="game.js?v=1.0.0"></script>
+</body>
+</html>
