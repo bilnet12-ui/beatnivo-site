@@ -55,6 +55,8 @@
     }, true);
   }
 
+  var TH = T.theme || {};
+  function v3(a) { return 'vec3(' + a.map(function (x) { return x.toFixed(3); }).join(',') + ')'; }
   function makeSky(scene) {
     var geo = new THREE.SphereGeometry(1400, 32, 16);
     var mat = new THREE.ShaderMaterial({
@@ -66,11 +68,11 @@
         'float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }',
         'void main(){',
         '  float y = vDir.y;',
-        '  vec3 top = vec3(0.07,0.06,0.20); vec3 mid = vec3(0.42,0.20,0.46); vec3 hor = vec3(1.0,0.48,0.30);',
+        '  vec3 top = ' + v3(TH.skyTop || [0.07, 0.06, 0.20]) + '; vec3 mid = ' + v3(TH.skyMid || [0.42, 0.20, 0.46]) + '; vec3 hor = ' + v3(TH.skyHor || [1.0, 0.48, 0.30]) + ';',
         '  vec3 col = mix(hor, mid, smoothstep(-0.02, 0.22, y));',
         '  col = mix(col, top, smoothstep(0.18, 0.75, y));',
         '  float s = max(dot(vDir, sunDir), 0.0);',
-        '  col += vec3(1.0,0.55,0.25) * pow(s, 8.0) * 0.55 + vec3(1.0,0.8,0.5) * pow(s, 200.0) * 2.5;',
+        '  col += ' + v3(TH.sun || [1.0, 0.55, 0.25]) + ' * pow(s, 8.0) * 0.55 + vec3(1.0,0.8,0.5) * pow(s, 200.0) * 2.5;',
         '  vec2 g = floor(vDir.xz / max(0.15, vDir.y) * 140.0);',
         '  float st = step(0.9975, h(g)) * smoothstep(0.25, 0.7, y);',
         '  col += vec3(st) * 0.8;',
@@ -91,7 +93,8 @@
     var pad = 260; minX -= pad; maxX += pad; minZ -= pad; maxZ += pad;
     var nx = 120, nz = 120;
     var hs = [], cols = [];
-    var cLow = new THREE.Color('#3b3a2a'), cGrass = new THREE.Color('#4a5a2c'), cRock = new THREE.Color('#6a5464'), cHigh = new THREE.Color('#8f7a86'), tmp = new THREE.Color();
+    var GC = TH.ground || ['#3b3a2a', '#4a5a2c', '#6a5464', '#8f7a86'];
+    var cLow = new THREE.Color(GC[0]), cGrass = new THREE.Color(GC[1]), cRock = new THREE.Color(GC[2]), cHigh = new THREE.Color(GC[3]), tmp = new THREE.Color();
     for (var j = 0; j <= nz; j++) for (var i = 0; i <= nx; i++) {
       var x = minX + (maxX - minX) * i / nx, z = minZ + (maxZ - minZ) * j / nz;
       var n = nearest(x, z);
@@ -327,7 +330,7 @@
 
     // distant ridge silhouettes
     var ring = new THREE.Group();
-    var mm = new THREE.MeshBasicMaterial({ color: '#2a1838', fog: false });
+    var mm = new THREE.MeshBasicMaterial({ color: TH.ridge || '#2a1838', fog: false });
     var cx = (terr.minX + terr.maxX) / 2, cz = (terr.minZ + terr.maxZ) / 2;
     for (k = 0; k < 46; k++) {
       var a = k / 46 * Math.PI * 2 + r() * 0.1, rad = 900 + r() * 150, hgt = 120 + r() * 200;
@@ -365,7 +368,7 @@
     var sign = canvasTex(1024, 128, function (c, w, h) {
       c.fillStyle = '#0d0b18'; c.fillRect(0, 0, w, h);
       c.font = '900 84px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.shadowColor = '#ff3fd2'; c.shadowBlur = 24; c.fillStyle = '#ffe4fb'; c.fillText('SIDEWAYS  SUMMIT', w / 2, h / 2 + 4);
+      c.shadowColor = '#ff3fd2'; c.shadowBlur = 24; c.fillStyle = '#ffe4fb'; c.fillText(T.map.sign, w / 2, h / 2 + 4);
     });
     [1, -1].forEach(function (s) {
       var sm = new THREE.Mesh(new THREE.PlaneGeometry(T.WALL * 2 - 1, 1.3), new THREE.MeshBasicMaterial({ map: sign }));
@@ -546,11 +549,11 @@
 
   function World(renderer, opts) {
     var scene = this.scene = new THREE.Scene();
-    scene.fog = new THREE.Fog('#5a2f52', 90, 620);
+    scene.fog = new THREE.Fog(TH.fog || '#5a2f52', 90, 620);
     this.mobile = !!opts.mobile;
     makeSky(scene);
-    var hemi = new THREE.HemisphereLight('#b39cff', '#4a2a34', 1.6); scene.add(hemi);
-    var sun = this.sun = new THREE.DirectionalLight('#ffb27a', 2.8);
+    var hemi = new THREE.HemisphereLight(TH.hemiSky || '#b39cff', TH.hemiGround || '#4a2a34', 1.6); scene.add(hemi);
+    var sun = this.sun = new THREE.DirectionalLight(TH.sunCol || '#ffb27a', 2.8);
     sun.position.set(-75, 18, 66);
     if (!this.mobile) {
       sun.castShadow = true;

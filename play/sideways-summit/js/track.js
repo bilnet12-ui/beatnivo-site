@@ -6,24 +6,50 @@
   'use strict';
   var SS = G.SS = G.SS || {};
 
-  // x, z, height (metres). Driven in this order.
-  var CTRL = [
-    [0, 0, 0], [70, -2, 0.5], [140, 2, 1.5],
-    [205, 25, 3], [240, 75, 5],                    // long right sweeper
-    [222, 128, 7], [250, 178, 9], [222, 228, 11],  // S-curves going downhill... (uphill)
-    [235, 290, 13], [272, 318, 14],                // into the bottom hairpin
-    [300, 296, 15], [305, 255, 16.5],              // hairpin exit
-    [330, 195, 19], [350, 125, 22], [342, 55, 25], // climb along the ridge
-    [355, -20, 28], [340, -90, 30],
-    [310, -132, 31], [270, -140, 31.5], [245, -112, 31], // summit hairpin
-    [250, -70, 30], [225, -40, 28.5],              // tight left-right
-    [180, -55, 26], [140, -95, 23],                // descending sweeper
-    [90, -120, 20], [40, -110, 17], [-5, -125, 14],// S-curves downhill
-    [-55, -150, 11], [-110, -140, 8],
-    [-150, -105, 6], [-160, -60, 4.5],             // wide apex
-    [-130, -20, 3], [-150, 25, 2],                 // chicane
-    [-120, 55, 1.2], [-65, 40, 0.6], [-30, 8, 0.2]
-  ];
+  // Maps: control points x, z, height (metres), driven in this order, plus a look for each.
+  var MAPS = {
+    summit: {
+      name: 'Summit Pass', sign: 'SIDEWAYS  SUMMIT',
+      ctrl: [
+        [0, 0, 0], [70, -2, 0.5], [140, 2, 1.5],
+        [205, 25, 3], [240, 75, 5],
+        [222, 128, 7], [250, 178, 9], [222, 228, 11],
+        [235, 290, 13], [272, 318, 14],
+        [300, 296, 15], [305, 255, 16.5],
+        [330, 195, 19], [350, 125, 22], [342, 55, 25],
+        [355, -20, 28], [340, -90, 30],
+        [310, -132, 31], [270, -140, 31.5], [245, -112, 31],
+        [250, -70, 30], [225, -40, 28.5],
+        [180, -55, 26], [140, -95, 23],
+        [90, -120, 20], [40, -110, 17], [-5, -125, 14],
+        [-55, -150, 11], [-110, -140, 8],
+        [-150, -105, 6], [-160, -60, 4.5],
+        [-130, -20, 3], [-150, 25, 2],
+        [-120, 55, 1.2], [-65, 40, 0.6], [-30, 8, 0.2]
+      ]
+    },
+    canyon: {
+      name: 'Midnight Canyon', sign: 'MIDNIGHT  CANYON',
+      theme: {
+        skyTop: [0.02, 0.03, 0.10], skyMid: [0.08, 0.16, 0.34], skyHor: [0.20, 0.75, 0.85], sun: [0.4, 0.8, 1.0],
+        fog: '#173048', hemiSky: '#8fb8ff', hemiGround: '#2a2440', sunCol: '#9fd8ff',
+        ground: ['#3a2a26', '#5a3a2c', '#8a4a34', '#b06a48'], ridge: '#0f1a2c'
+      },
+      ctrl: [
+        [0, 0, 0], [80, 0, 1], [150, 10, 2], [195, 45, 3.5], [200, 100, 5],
+        [170, 140, 6], [130, 150, 7], [100, 180, 8], [110, 230, 9],
+        [150, 250, 10], [200, 240, 11], [240, 260, 12], [250, 310, 13],
+        [220, 350, 14], [170, 345, 14], [150, 310, 13.5],
+        [100, 300, 12], [50, 320, 10], [0, 300, 8], [-30, 260, 7],
+        [-20, 200, 6], [-60, 160, 5], [-100, 170, 4], [-140, 140, 3],
+        [-150, 90, 2.5], [-120, 50, 2], [-70, 40, 1.5], [-40, 10, 0.5]
+      ]
+    }
+  };
+  var MAP_ID = 'summit';
+  try { var mq = /[?&]map=([a-z]+)/.exec(G.location.search); if (mq && MAPS[mq[1]]) MAP_ID = mq[1]; } catch (e) {}
+  var MAP = MAPS[MAP_ID];
+  var CTRL = MAP.ctrl;
 
   var ROAD_W = 13;          // asphalt width
   var HALF = ROAD_W / 2;
@@ -146,6 +172,7 @@
     pts: PTS, n: N, zones: ZONES, ctrl: CTRL,
     ROAD_W: ROAD_W, HALF: HALF, WALL: WALL,
     locate: locate, grade: grade,
-    start: 6
+    start: 6,
+    mapId: MAP_ID, map: MAP, maps: MAPS, theme: MAP.theme || null
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css?v=6"></head><body>
+<!doctype html><html lang="en" data-game="sideways-summit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sideways Summit</title><link rel="stylesheet" href="style.css?v=7"></head><body>
 <canvas id="cv" aria-label="Your car on a mountain pass at dusk"></canvas>
 
 <header class="hud" id="hud" hidden>
@@ -21,6 +21,7 @@
 <div class="pops" id="pops"></div>
 <div class="banner" id="banner" hidden></div>
 
+<canvas class="minimap" id="minimap" width="240" height="240" aria-hidden="true" hidden></canvas>
 <div class="gauges" id="gauges" hidden>
   <canvas id="angleG" width="200" height="110" aria-hidden="true"></canvas>
   <canvas id="tach" width="220" height="220" aria-hidden="true"></canvas>
@@ -44,30 +45,18 @@
 
 <section class="menu" id="menu" hidden>
   <div class="mcard">
-    <div class="tag"><span class="dot"></span>Beatnivo Original</div>
     <h1>Sideways <em>Summit</em></h1>
-    <p class="lead">Throw the car sideways down a mountain pass at dusk. Hold the angle, kiss the glowing clip zones, chain the corners and bank the combo.</p>
+    <div class="maps" id="maps" role="radiogroup" aria-label="Map"></div>
     <div class="modes">
-      <button class="mode" id="mAttack" data-mode="attack">
-        <span class="mt">Time Attack</span>
-        <span class="md">2 minutes. Hit bronze, silver and gold score targets.</span>
-        <span class="mb" id="bestAttack">No run yet</span>
-      </button>
-      <button class="mode" id="mFree" data-mode="free">
-        <span class="mt">Free Drift</span>
-        <span class="md">No timer. Practise lines, angles and long chains.</span>
-        <span class="mb" id="bestFree">Best drift: 0</span>
-      </button>
+      <button class="mode" id="mAttack"><span class="mt">Time Attack</span><span class="mb" id="bestAttack"></span></button>
+      <button class="mode hard" id="mChal"><span class="mt">Challenge</span><span class="mb" id="bestChal"></span></button>
+      <button class="mode" id="mFree"><span class="mt">Free Drive</span><span class="mb" id="bestFree"></span></button>
     </div>
     <div class="opts">
       <div class="paints" id="paints" role="radiogroup" aria-label="Car colour"></div>
-      <label class="tog"><input type="checkbox" id="manualTog"><span>Manual gears</span></label>
+      <label class="tog"><input type="checkbox" id="manualTog"><span>Manual</span></label>
+      <button class="howto" id="helpBtn" aria-label="How to drift">?</button>
     </div>
-    <ul class="keys" id="keysHelp">
-      <li><kbd>W</kbd><kbd>↑</kbd> gas</li><li><kbd>S</kbd><kbd>↓</kbd> brake / reverse</li><li><kbd>A</kbd><kbd>D</kbd> steer</li>
-      <li><kbd>Space</kbd> handbrake</li><li><kbd>E</kbd>/<kbd>Shift</kbd> up, <kbd>Q</kbd>/<kbd>Ctrl</kbd> down</li><li><kbd>R</kbd> reset</li><li><kbd>Esc</kbd> pause</li>
-    </ul>
-    <button class="howto" id="helpBtn" aria-label="How to drift">How to drift</button>
   </div>
 </section>
 
@@ -81,6 +70,11 @@
       <li><b>Chain it.</b> Keep drifting and flick into the next corner to build the multiplier up to x5.</li>
       <li><b>Bank it.</b> Straighten out cleanly to bank the points. Spin out or hit a wall head-on and the unbanked points are gone.</li>
     </ol>
+    <ul class="keys" id="keysHelp">
+      <li><kbd>W</kbd><kbd>↑</kbd> gas</li><li><kbd>S</kbd><kbd>↓</kbd> brake</li><li><kbd>A</kbd><kbd>D</kbd> steer</li>
+      <li><kbd>Space</kbd> handbrake</li><li><kbd>E</kbd>/<kbd>Q</kbd> gears</li><li><kbd>R</kbd> reset</li><li><kbd>Esc</kbd> pause</li>
+    </ul>
+    <p class="modehelp"><b>Time Attack</b> 2 minutes for medals. <b>Challenge</b> 60 seconds: big drifts add time, crashes cost time. <b>Free Drive</b> no timer.</p>
     <div class="row"><button class="b" id="helpClose">Got it</button></div>
   </div>
 </section>
@@ -120,7 +114,7 @@
     if (shown++ > 2) return;
     var b = document.getElementById('errbox');
     if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.className = 'errbox'; b.title = 'Tap to hide'; b.addEventListener('click', function () { b.remove(); }); (document.body || document.documentElement).appendChild(b); }
-    b.textContent += (b.textContent ? '\n' : '') + 'Error (v6): ' + msg;
+    b.textContent += (b.textContent ? '\n' : '') + 'Error (v7): ' + msg;
     try { window.BN && BN.error && BN.error(msg); } catch (_) {}
   }
   window.addEventListener('error', function (e) { show((e.message || 'unknown') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
@@ -130,11 +124,11 @@
 </script>
 <script src="../_sdk/bn-sdk.js"></script>
 <script src="three.min.js"></script>
-<script src="js/track.js?v=6"></script>
-<script src="js/car.js?v=6"></script>
-<script src="js/sim.js?v=6"></script>
-<script src="js/world.js?v=6"></script>
-<script src="js/fx.js?v=6"></script>
-<script src="js/audio.js?v=6"></script>
-<script src="js/main.js?v=6"></script>
-<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js?v=6"></script></body></html>
+<script src="js/track.js?v=7"></script>
+<script src="js/car.js?v=7"></script>
+<script src="js/sim.js?v=7"></script>
+<script src="js/world.js?v=7"></script>
+<script src="js/fx.js?v=7"></script>
+<script src="js/audio.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
+<script src="../_sdk/bn-tutor.js"></script><script src="tutor.js?v=7"></script></body></html>
