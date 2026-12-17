@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Beacon Hold – build, upgrade and defend the beacon together</title>
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<link rel="stylesheet" href="style.css?v=1.1.0">
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
+<div id="padLabels"></div>
 <div id="ftLayer"></div>
 <div id="vignette"></div>
 
@@ -56,17 +57,17 @@
   <div class="tcard wide">
     <h2 class="lilita">HOW TO PLAY</h2>
     <div class="steps">
-      <div><b class="lilita">1</b><span><em>Dusk.</em> Red arrows show the gates the zombies will use tonight. Build walls to steer them and turrets to shoot them.</span></div>
-      <div><b class="lilita">2</b><span><em>Night.</em> Start the night when you are ready. You shoot by yourselves; run around, pick up scrap and revive each other.</span></div>
-      <div><b class="lilita">3</b><span><em>Dawn.</em> Pick a reward card, upgrade your buildings into stronger versions and get ready for the next night.</span></div>
+      <div><b class="lilita">1</b><span><em>Dusk.</em> Walk onto a glowing pad to buy what is drawn on it. Every pad you buy opens new pads. Red arrows show where the zombies come from tonight.</span></div>
+      <div><b class="lilita">2</b><span><em>Guns.</em> Step onto a gun rack in a corner to buy a new gun. Every gun has its own upgrades: damage, fire rate and a special power.</span></div>
+      <div><b class="lilita">3</b><span><em>Night.</em> Start the night when you are ready. You shoot by yourselves; pick up scrap, revive each other and pick a reward card at dawn.</span></div>
     </div>
     <p class="small">Lose the beacon and it is over. Survive 15 nights to win. Every fifth night a boss comes.</p>
     <div class="keys keyOnly">
-      <div><b class="c1 lilita">PLAYER 1</b>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>Next building <kbd>Q</kbd><br>Build / open <kbd>E</kbd></div>
-      <div><b class="c2 lilita">PLAYER 2</b>Move <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><br>Next building <kbd>K</kbd> or <kbd>R-Shift</kbd><br>Build / open <kbd>L</kbd> or <kbd>Enter</kbd></div>
+      <div><b class="c1 lilita">PLAYER 1</b>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>Gun upgrades <kbd>Q</kbd><br>Upgrade building <kbd>E</kbd></div>
+      <div><b class="c2 lilita">PLAYER 2</b>Move <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><br>Gun upgrades <kbd>K</kbd> or <kbd>R-Shift</kbd><br>Upgrade building <kbd>L</kbd> or <kbd>Enter</kbd></div>
     </div>
-    <p class="small keyOnly">You can also click any tile with the mouse. Start the night: <kbd>Space</kbd> · Pause: <kbd>P</kbd></p>
-    <p class="small touchOnly">Drag on your side of the screen to move. Tap any tile to build there, tap a building to upgrade it, and tap the beacon for new guns. With two players, hold the device sideways: one on each half.</p>
+    <p class="small keyOnly">You can also click pads and buildings with the mouse. Start the night: <kbd>Space</kbd> · Pause: <kbd>P</kbd></p>
+    <p class="small touchOnly">Drag on your side of the screen to move. Walk onto glowing pads to buy them, tap a building to upgrade it, and tap your player card for gun upgrades. With two players, hold the device sideways: one on each half.</p>
     <button class="btn main lilita" id="bHelpOk">GOT IT</button>
   </div>
 </div>
@@ -102,8 +103,8 @@
 <div id="rotate" class="hidden"><div class="lilita">Turn your device sideways</div><small>Beacon Hold plays best in landscape</small></div>
 
 <script src="../_sdk/bn-sdk.js"></script>
-<script src="game.js?v=1.0.0"></script>
+<script src="game.js?v=1.1.0"></script>
 <script src="../_sdk/bn-tutor.js"></script>
-<script src="tutor.js?v=1.0.0"></script>
+<script src="tutor.js?v=1.1.0"></script>
 </body>
 </html>
