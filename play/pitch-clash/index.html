@@ -2,6 +2,7 @@
 <html lang="en" data-game="pitch-clash">
 <head>
 <meta charset="utf-8">
+<script src="../_sdk/bn-look.js" data-look="race"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pitch Clash</title>
 <link rel="stylesheet" href="../_sdk/game.css">
@@ -17,9 +18,9 @@ body{background:#101D3D}
 .keys{color:#8f9cc0}
 kbd{background:#1d2c57;color:#e7ecfa}
 .seg{display:inline-flex;background:#0a1430;border-radius:10px;padding:3px;margin-top:12px;gap:2px}
-.seg button{appearance:none;border:0;background:none;color:#a9b5d6;font:600 13px system-ui,sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer}
+.seg button{appearance:none;border:0;background:none;color:#a9b5d6;font:600 13px var(--bn-b,system-ui,sans-serif);padding:7px 12px;border-radius:8px;cursor:pointer}
 .seg button.on{background:#38D9C5;color:#101D3D}
-.tag{font:700 11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#38D9C5;margin-bottom:6px}
+.tag{font:700 11px var(--bn-b,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#38D9C5;margin-bottom:6px}
 @media (max-height:320px){.seg{margin-top:6px}.seg button{padding:5px 8px;font-size:12px}.tag{display:none}}
 </style>
 </head>

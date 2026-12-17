@@ -3,7 +3,7 @@
 :root { --bg: #14161b; --bg2: #1d2027; --line: #2c313a; --ink: #eef0f3; --mute: #9aa2ad; --accent: #f2b33d; --accent-ink: #1a1408;
   --p0: #20232a; --p1: #f4f1ea; --good: #5fd39a; --bad: #ff6b6b; --r: 12px; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
-  font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-user-select: none; user-select: none;
+  font: 15px/1.4 var(--bn-b,system-ui,sans-serif); -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; }
 .bb { position: fixed; inset: 0; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg) 70%); }
@@ -66,13 +66,13 @@ button { font: inherit; color: inherit; }
 .seg { display: flex; background: #12141a; border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
 .seg button { flex: 1; appearance: none; border: 0; background: transparent; padding: 9px 6px; border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--mute); }
 .seg button[aria-pressed="true"] { background: #2f3541; color: var(--ink); }
-.inp { width: 100%; background: #12141a; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; color: var(--ink); font: 650 16px system-ui, sans-serif;
+.inp { width: 100%; background: #12141a; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; color: var(--ink); font: 650 16px var(--bn-b,system-ui,sans-serif);
   -webkit-user-select: text; user-select: text; outline: none; }
 .inp:focus { border-color: var(--accent); }
 .inp.code { text-transform: uppercase; letter-spacing: .3em; text-align: center; font-size: 20px; font-weight: 800; }
 .joinrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .joinrow .b { width: auto; padding: 0 18px; }
-.bigcode { font: 900 44px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .18em; margin: 10px 0 4px; color: var(--ink);
+.bigcode { font: 900 44px/1 var(--bn-m,ui-monospace,monospace); letter-spacing: .18em; margin: 10px 0 4px; color: var(--ink);
   background: #12141a; border: 1px dashed #3a414d; border-radius: 14px; padding: 16px 8px 16px 20px; -webkit-user-select: text; user-select: text; }
 .err { color: var(--bad); font-weight: 650; font-size: 13.5px; min-height: 18px; margin-top: 8px; }
 .spin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #3a414d; border-top-color: var(--accent); margin: 14px auto; animation: spin .8s linear infinite; }

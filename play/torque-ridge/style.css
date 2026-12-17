@@ -1,11 +1,11 @@
 /* Torque Ridge, a Beatnivo Original */
 :root{--blue:#2459F5;--mid:#101D3D;--sun:#FFCA42;--mint:#38D9C5;--coral:#FF795F;--ink:#F4F6FB;--soft:#A9B8E2;--panel:#13214a;--line:#2a3c74}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--mid);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--mid);color:var(--ink);font-family:var(--bn-b,system-ui,sans-serif);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
-kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:5px;background:#ffffff1c;border:1px solid #ffffff2a;border-bottom-width:2px;font:700 11px/16px system-ui,sans-serif;text-align:center;color:var(--ink)}
+kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:5px;background:#ffffff1c;border:1px solid #ffffff2a;border-bottom-width:2px;font:700 11px/16px var(--bn-b,system-ui,sans-serif);text-align:center;color:var(--ink)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* HUD */

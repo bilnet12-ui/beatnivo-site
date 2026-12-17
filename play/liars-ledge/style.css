@@ -1,7 +1,7 @@
 /* Liar's Ledge. Beatnivo Games, all rights reserved. */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #120e22; color: #f4efff;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-user-select: none; user-select: none;
+  font-family: var(--bn-b,system-ui,sans-serif); -webkit-user-select: none; user-select: none;
   touch-action: none; -webkit-tap-highlight-color: transparent; }
 canvas { position: absolute; display: block; outline: none; }
 button { font: inherit; color: inherit; }
@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; }
 .b.alt:hover { background: #4a3d86; }
 .b:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .keys { font-size: 12.5px; color: #a99cd6; margin: 16px 0 0; line-height: 1.9; }
-kbd { background: #3a2f6b; border-radius: 5px; padding: 1px 7px; font: 700 11px system-ui, sans-serif; color: #f4efff; }
+kbd { background: #3a2f6b; border-radius: 5px; padding: 1px 7px; font: 700 11px var(--bn-b,system-ui,sans-serif); color: #f4efff; }
 .touchonly { display: none; }
 .touch .touchonly { display: block; }
 .touch .keys:not(.touchonly) { display: none; }

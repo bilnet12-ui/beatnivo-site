@@ -1,7 +1,7 @@
 /* Lexilock, a Beatnivo Original */
 :root{--blue:#2459F5;--mid:#101D3D;--sun:#FFCA42;--mint:#38D9C5;--coral:#FF795F;--ink:#F4F6FB;--soft:#9FB0DB;--panel:#16254c;--line:#2a3c74;--t:56px;--kh:54px}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--mid);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--mid);color:var(--ink);font-family:var(--bn-b,system-ui,sans-serif);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{background:radial-gradient(120% 70% at 50% -10%,#1d3277 0,#101D3D 60%) fixed}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
