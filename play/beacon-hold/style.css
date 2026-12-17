@@ -212,3 +212,9 @@ p.small,.small{font-size:13px;opacity:.85;line-height:1.45;margin:6px 0}
   h2{font-size:26px;margin-bottom:6px}
   .steps div{padding:6px 10px;font-size:13px}
 }
+@media (max-height:520px){
+  #preview{width:170px;padding:6px 8px}#preview h3{font-size:13px;margin-bottom:2px}
+  .pv{margin:3px 0}.pv .g{font-size:9px}.chip img{width:20px;height:20px}.chip{font-size:11px}
+  .newE{font-size:10px;padding:3px 5px}.newE img{width:24px;height:24px}
+}
+body.menuopen #preview{opacity:.15}
