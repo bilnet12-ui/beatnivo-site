@@ -5,7 +5,7 @@ html, body {
   height: 100%;
   background: #0a1a0f;
   color: #e8f2e8;
-  font-family: "Courier New", ui-monospace, monospace;
+  font-family: var(--bn-m,ui-monospace,monospace);
   overflow: hidden;
   /* No rubber banding, no pinch zoom, no text selection while you are playing. */
   overscroll-behavior: none;

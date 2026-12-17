@@ -1,11 +1,11 @@
 /* Sideways Summit, a Beatnivo Original */
 :root{--ink:#f6f1fb;--soft:#c7b6d8;--dim:#8e7ca3;--pink:#ff3fd2;--cyan:#2ff3ff;--sun:#ffb24a;--red:#ff4a5a;--panel:#160f24e0;--line:#ffffff24;--gold:#ffd25a;--silver:#d6dbe6;--bronze:#d08a52}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1a1028;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1a1028;color:var(--ink);font-family:var(--bn-b,system-ui,sans-serif);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible,input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
 [hidden]{display:none!important}
-kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:5px;background:#ffffff1c;border:1px solid #ffffff2a;border-bottom-width:2px;font:700 11px/16px system-ui,sans-serif;text-align:center;color:var(--ink)}
+kbd{display:inline-block;min-width:20px;padding:1px 5px;border-radius:5px;background:#ffffff1c;border:1px solid #ffffff2a;border-bottom-width:2px;font:700 11px/16px var(--bn-b,system-ui,sans-serif);text-align:center;color:var(--ink)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* HUD */
@@ -151,5 +151,5 @@ body.touch #angleG{display:none}
 .tc button.gm{font-size:9px;letter-spacing:.5px}.tc button.gm.man{color:#ff3fd2;border-color:#ff3fd299}
 .tcr .col.gears{gap:6px}
 @media (max-height:360px){.tc button.gb{width:40px;height:28px;font-size:12px}.tc button.gm{font-size:8px}.tcr .col.gears{gap:4px}}
-.errbox{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(92%,520px);z-index:50;background:#2a0b14e6;border:2px solid #ff4a5a;border-radius:10px;padding:6px 10px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#ffd7dc;white-space:pre-wrap;word-break:break-word;max-height:30%;overflow:auto;pointer-events:auto}
+.errbox{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(92%,520px);z-index:50;background:#2a0b14e6;border:2px solid #ff4a5a;border-radius:10px;padding:6px 10px;font:11px/1.3 var(--bn-m,ui-monospace,monospace);color:#ffd7dc;white-space:pre-wrap;word-break:break-word;max-height:30%;overflow:auto;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.pop,.count,.mult.bump{animation-duration:.01s}}

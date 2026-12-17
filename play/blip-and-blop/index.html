@@ -2,10 +2,12 @@
 <html lang="en" data-game="blip-and-blop">
 <head>
 <meta charset="utf-8" />
+<script src="look-icons.js"></script>
+<script src="../_sdk/bn-look.js" data-look="pixel"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title id="docTitle">Blip's Grove</title>
 <style>
-  html,body{margin:0;padding:0;width:100%;height:100%;background:#0b1020;color:#eaf2ff;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:hidden;touch-action:none;}
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#0b1020;color:#eaf2ff;font-family:var(--bn-m,ui-monospace,monospace);overflow:hidden;touch-action:none;}
   body{display:flex;align-items:stretch;justify-content:stretch;width:100vw;height:100vh;height:100dvh;}
   .stage{position:relative;width:100vw;height:100vh;height:100dvh;background:#8bd6ff;overflow:hidden;image-rendering:pixelated;user-select:none;}
   #game{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;}
@@ -57,7 +59,7 @@
   @keyframes combo-pulse{0%{transform:translateX(-50%) scale(1.4)}100%{transform:translateX(-50%) scale(1)}}
 
   /* Level Editor — M5.4 */
-  #editorOverlay{position:absolute;inset:0;display:none;flex-direction:row;z-index:10;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;}
+  #editorOverlay{position:absolute;inset:0;display:none;flex-direction:row;z-index:10;font-family:var(--bn-m,ui-monospace,monospace);font-size:11px;}
   .ed-sidebar{width:148px;min-width:148px;background:#1a1322;border-right:3px solid #0b1020;display:flex;flex-direction:column;gap:4px;padding:8px 6px;overflow-y:auto;color:#eaf2ff;}
   .ed-logo{font-size:13px;font-weight:bold;letter-spacing:3px;color:#7ff2e2;text-align:center;padding:4px 0 6px;border-bottom:2px solid #0b1020;}
   .ed-name-row{display:flex;gap:4px;}
@@ -254,7 +256,7 @@
     <!-- M6.1 Co-op HUD: ping + revive arcs -->
     <div id="coopNetPip" style="display:none;position:absolute;top:48px;right:8px;
       background:rgba(11,16,32,.78);color:#7ff2e2;
-      font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+      font-family:var(--bn-m,ui-monospace,monospace);
       font-size:9px;letter-spacing:1px;padding:4px 8px;
       display:flex;flex-direction:column;gap:2px;align-items:flex-end;">
       <span id="coopRoleVal" style="font-weight:bold;"></span>

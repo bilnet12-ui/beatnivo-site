@@ -2,13 +2,15 @@
 <html lang="en" data-game="back-alley-clinic">
 <head>
 <meta charset="utf-8">
+<script src="look-icons.js"></script>
+<script src="../_sdk/bn-look.js" data-look="toon"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Back-Alley Clinic – chaotic co-op surgery</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#0d1614;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1d;touch-action:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1614;font-family:var(--bn-b,system-ui,sans-serif);color:#1d1d1d;touch-action:none}
   .hidden{display:none!important}
-  .chunky{font-family:"Arial Black","Arial Rounded MT Bold",Impact,system-ui,sans-serif;font-weight:900}
+  .chunky{font-family:var(--bn-d,system-ui,sans-serif);font-weight:900}
   #stage{position:fixed;inset:0;display:flex}
   #cvWrap{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;background:#0d1614}
   #cv{display:block;cursor:none;touch-action:none}
@@ -20,13 +22,13 @@
 
   /* ---------- toppknappar ---------- */
   #topbar{position:fixed;top:8px;left:104px;z-index:20;display:flex;gap:6px;align-items:center}
-  #topbar button,#leftbar button{font:800 13px system-ui;border:2px solid #1b1b1b;background:#f3efe2;color:#1b1b1b;border-radius:9px;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #1b1b1b}
+  #topbar button,#leftbar button{font:800 13px var(--bn-b,system-ui,sans-serif);border:2px solid #1b1b1b;background:#f3efe2;color:#1b1b1b;border-radius:9px;padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #1b1b1b}
   #topbar button.on{background:#ffd23f}
   #topbar button:active,#leftbar button:active{transform:translateY(2px);box-shadow:0 1px 0 #1b1b1b}
   #leftbar{position:fixed;top:8px;left:8px;z-index:20;display:flex;gap:6px;align-items:center}
-  #roleTag{font:800 12px system-ui;background:#1b1b1b;color:#ffd23f;padding:6px 10px;border-radius:9px}
+  #roleTag{font:800 12px var(--bn-b,system-ui,sans-serif);background:#1b1b1b;color:#ffd23f;padding:6px 10px;border-radius:9px}
   #touchBar{position:fixed;right:10px;bottom:10px;z-index:20;display:none;gap:8px}
-  #touchBar button{font:900 15px system-ui;width:62px;height:52px;border-radius:12px;border:3px solid #1b1b1b;background:#f3efe2;box-shadow:0 3px 0 #1b1b1b}
+  #touchBar button{font:900 15px var(--bn-d,system-ui,sans-serif);width:62px;height:52px;border-radius:12px;border:3px solid #1b1b1b;background:#f3efe2;box-shadow:0 3px 0 #1b1b1b}
   @media (max-height:520px),(max-width:700px){ #topbar button,#leftbar button{font-size:11px;padding:4px 7px} #topbar{left:78px} #roleTag{font-size:10px;padding:4px 7px} #touchBar button{width:50px;height:42px;font-size:13px} }
   @media (max-height:520px) and (orientation:landscape){ #topbar{flex-direction:column;left:8px;top:44px;align-items:flex-start} }
   @media (pointer:coarse){ body.v-surgeon #touchBar, body.v-split #touchBar{display:flex} }
@@ -38,45 +40,45 @@
   .card h1 span{display:block;color:#2f9c7a}
   .card .tag{margin:8px 0 14px;font-weight:700;color:#5a5a5a}
   .card h2{margin:0 0 10px;font-size:26px}
-  .btn{display:block;width:100%;margin:8px 0;font:900 18px "Arial Black",system-ui;padding:13px 14px;border:3px solid #1b1b1b;border-radius:12px;background:#ffd23f;color:#1b1b1b;cursor:pointer;box-shadow:0 4px 0 #1b1b1b}
+  .btn{display:block;width:100%;margin:8px 0;font:900 18px var(--bn-d,system-ui,sans-serif);padding:13px 14px;border:3px solid #1b1b1b;border-radius:12px;background:#ffd23f;color:#1b1b1b;cursor:pointer;box-shadow:0 4px 0 #1b1b1b}
   .btn.alt{background:#8fe3c4}
   .btn.ghost{background:#fff}
   .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1b1b1b}
   .btn:disabled{opacity:.45;cursor:default}
   .row{display:flex;gap:8px;align-items:stretch}
   .row > *{flex:1}
-  input[type=text]{width:100%;font:800 18px system-ui;padding:11px 12px;border:3px solid #1b1b1b;border-radius:12px;background:#fff;text-transform:none}
+  input[type=text]{width:100%;font:800 18px var(--bn-d,system-ui,sans-serif);padding:11px 12px;border:3px solid #1b1b1b;border-radius:12px;background:#fff;text-transform:none}
   #joinCode{text-transform:uppercase;letter-spacing:4px;text-align:center}
   .small{font-size:13px;color:#555;line-height:1.4}
   .how{text-align:left;background:#fff;border:2px dashed #1b1b1b;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13.5px;line-height:1.45}
   .how b{color:#2f9c7a}
   #msg{min-height:20px;font-weight:800;color:#c8323f;margin-top:6px}
-  .code{font:900 54px "Arial Black",system-ui;letter-spacing:10px;background:#1b1b1b;color:#ffd23f;border-radius:12px;padding:6px 0 4px;margin:6px 0 12px}
+  .code{font:900 54px var(--bn-d,system-ui,sans-serif);letter-spacing:10px;background:#1b1b1b;color:#ffd23f;border-radius:12px;padding:6px 0 4px;margin:6px 0 12px}
   .roster{text-align:left;margin:10px 0}
   .roster div{display:flex;justify-content:space-between;align-items:center;border:2px solid #1b1b1b;border-radius:10px;padding:7px 10px;margin:5px 0;background:#fff;font-weight:800}
   .roster .r{font-size:12px;padding:3px 8px;border-radius:7px;background:#8fe3c4}
   .roster .r.spec{background:#ffd23f}
   .rolepick{display:flex;gap:8px}
-  .rolepick button{flex:1;font:900 15px system-ui;padding:10px;border:3px solid #1b1b1b;border-radius:12px;background:#fff;cursor:pointer}
+  .rolepick button{flex:1;font:900 15px var(--bn-d,system-ui,sans-serif);padding:10px;border:3px solid #1b1b1b;border-radius:12px;background:#fff;cursor:pointer}
   .rolepick button.on{background:#ffd23f}
-  .grade{font:900 110px/1 "Arial Black",Impact,system-ui;margin:2px 0;color:#c8323f;text-shadow:4px 4px 0 #1b1b1b;-webkit-text-stroke:3px #1b1b1b}
+  .grade{font:900 110px/1 var(--bn-d,system-ui,sans-serif);margin:2px 0;color:#c8323f;text-shadow:4px 4px 0 #1b1b1b;-webkit-text-stroke:3px #1b1b1b}
   .grade.good{color:#2fbf8f}
-  .gtitle{font:900 22px "Arial Black",system-ui;margin-bottom:6px}
-  .stamp{display:inline-block;border:4px solid #c8323f;color:#c8323f;font:900 15px "Arial Black",system-ui;padding:3px 10px;transform:rotate(-6deg);border-radius:6px;margin:4px 0 10px}
-  .lines{text-align:left;font:600 14px ui-monospace,Menlo,Consolas,monospace;background:#fff;border:2px solid #1b1b1b;border-radius:10px;padding:8px 12px;margin:8px 0}
+  .gtitle{font:900 22px var(--bn-d,system-ui,sans-serif);margin-bottom:6px}
+  .stamp{display:inline-block;border:4px solid #c8323f;color:#c8323f;font:900 15px var(--bn-d,system-ui,sans-serif);padding:3px 10px;transform:rotate(-6deg);border-radius:6px;margin:4px 0 10px}
+  .lines{text-align:left;font:600 14px var(--bn-m,ui-monospace,monospace);background:#fff;border:2px solid #1b1b1b;border-radius:10px;padding:8px 12px;margin:8px 0}
   .lines div{display:flex;justify-content:space-between;border-bottom:1px dotted #bbb;padding:3px 0}
   .lines div:last-child{border:0;font-weight:900}
   .neg{color:#c8323f}.pos{color:#1f8f6a}
 
   /* ---------- MANUALEN (fotokopierad monteringsbok) ---------- */
   .book{max-width:620px;margin:0 auto;position:relative}
-  .specbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1b1b1b;color:#f3efe2;border-radius:10px;padding:8px 12px;margin:0 0 10px;font:800 14px system-ui}
-  .specbar b{color:#ffd23f;font:900 20px "Arial Black",system-ui}
+  .specbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1b1b1b;color:#f3efe2;border-radius:10px;padding:8px 12px;margin:0 0 10px;font:800 14px var(--bn-d,system-ui,sans-serif)}
+  .specbar b{color:#ffd23f;font:900 20px var(--bn-d,system-ui,sans-serif)}
   .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:-2px;position:relative;z-index:2}
-  .tabs button{font:900 13px "Trebuchet MS",system-ui;border:2px solid #222;border-bottom:none;background:#cfc8b4;border-radius:8px 8px 0 0;padding:7px 10px;cursor:pointer;color:#222}
+  .tabs button{font:900 13px var(--bn-b,system-ui,sans-serif);border:2px solid #222;border-bottom:none;background:#cfc8b4;border-radius:8px 8px 0 0;padding:7px 10px;cursor:pointer;color:#222}
   .tabs button.on{background:#f1ede0}
   .page{display:none;position:relative;background:#f1ede0;border:2px solid #222;padding:22px 24px 46px;min-height:560px;color:#161616;
-    font-family:"Futura","Century Gothic","Trebuchet MS",system-ui,sans-serif;font-size:15.5px;line-height:1.45;overflow:hidden;
+    font-family:var(--bn-d,system-ui,sans-serif);font-size:15.5px;line-height:1.45;overflow:hidden;
     background-image:
       radial-gradient(circle at 84% 12%, transparent 0 38px, rgba(122,78,30,.28) 39px 44px, transparent 46px),
       radial-gradient(circle at 15% 78%, rgba(150,110,40,.16) 0 60px, transparent 90px),
@@ -86,15 +88,15 @@
     box-shadow:inset 0 0 60px rgba(70,60,40,.35), 0 6px 0 #1b1b1b;filter:contrast(1.08) grayscale(.15)}
   .page.on{display:block}
   .page:before{content:"";position:absolute;left:-10px;top:30%;width:70%;height:3px;background:rgba(0,0,0,.08);transform:rotate(-1deg)}
-  .page h3{font:900 30px "Futura","Century Gothic","Trebuchet MS",system-ui;letter-spacing:2px;margin:0 0 2px;text-transform:uppercase}
+  .page h3{font:900 30px var(--bn-d,system-ui,sans-serif);letter-spacing:2px;margin:0 0 2px;text-transform:uppercase}
   .page .sub{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#555;margin-bottom:12px}
-  .page .pnum{position:absolute;right:16px;bottom:8px;font:900 46px "Futura","Trebuchet MS",system-ui;opacity:.85}
+  .page .pnum{position:absolute;right:16px;bottom:8px;font:900 46px var(--bn-d,system-ui,sans-serif);opacity:.85}
   .page .foot{position:absolute;left:24px;bottom:12px;font-size:10px;color:#666;letter-spacing:1px;text-transform:uppercase}
-  .page h4{font:900 17px "Trebuchet MS",system-ui;margin:16px 0 6px;text-transform:uppercase;letter-spacing:1px;border-bottom:3px solid #161616;display:inline-block}
+  .page h4{font:900 17px var(--bn-d,system-ui,sans-serif);margin:16px 0 6px;text-transform:uppercase;letter-spacing:1px;border-bottom:3px solid #161616;display:inline-block}
   .page ol,.page ul{margin:6px 0;padding-left:22px}
   .page li{margin:4px 0}
   .warn{border:3px solid #161616;padding:8px 10px 8px 46px;margin:10px 0;position:relative;background:rgba(255,255,255,.4)}
-  .warn:before{content:"!";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:3px solid #161616;border-radius:50%;text-align:center;font:900 20px/24px system-ui}
+  .warn:before{content:"!";position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:3px solid #161616;border-radius:50%;text-align:center;font:900 20px/24px var(--bn-d,system-ui,sans-serif)}
   .rule{border-left:6px solid #161616;padding:2px 10px;margin:6px 0;background:rgba(0,0,0,.035)}
   .rule b.k{display:inline-block;min-width:22px;background:#161616;color:#f1ede0;text-align:center;border-radius:4px;margin-right:6px}
   .dia{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
@@ -102,9 +104,9 @@
   table.mt{border-collapse:collapse;margin:8px 0;width:100%}
   table.mt td,table.mt th{border:2px solid #161616;padding:5px 8px;text-align:left}
   table.mt th{background:#161616;color:#f1ede0;text-transform:uppercase;font-size:12px;letter-spacing:1px}
-  .big{font:900 22px "Arial Black",system-ui}
+  .big{font:900 22px var(--bn-d,system-ui,sans-serif)}
   .sw{display:inline-block;width:14px;height:14px;border:2px solid #161616;vertical-align:-2px;border-radius:3px}
-  .stamp2{position:absolute;right:20px;top:64px;transform:rotate(9deg);border:3px solid rgba(160,30,30,.6);color:rgba(160,30,30,.6);font:900 13px "Arial Black",system-ui;padding:2px 8px}
+  .stamp2{position:absolute;right:20px;top:64px;transform:rotate(9deg);border:3px solid rgba(160,30,30,.6);color:rgba(160,30,30,.6);font:900 13px var(--bn-d,system-ui,sans-serif);padding:2px 8px}
 </style>
 </head>
 <body class="v-split">
