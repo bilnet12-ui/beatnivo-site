@@ -101,6 +101,8 @@
   /* ===== in-game HUD ===== */
   #hud{position:fixed;inset:0;pointer-events:none;color:#fff8e8;font-family:var(--bn-b,system-ui,sans-serif)}
   #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(30,15,5,.28) 100%)}
+  @media (pointer:fine){ canvas{filter:saturate(1.1) contrast(1.04)} }
   .tag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
   .tag .nm{font:900 13px/1 var(--bn-d,system-ui,sans-serif);padding:4px 8px;border-radius:7px;background:rgba(30,20,12,.6);border-bottom:3px solid #fff;letter-spacing:.5px}
   .tag .bub{font:800 14px/1.2 var(--bn-b,system-ui,sans-serif);color:#3b2a1a;background:#fff8e8;padding:6px 10px;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.25);max-width:220px;white-space:normal;text-align:center}
@@ -240,6 +242,7 @@
 <input id="chatIn" class="hidden" maxlength="60" placeholder="Type and press Enter…" autocomplete="off">
 
 
+<div id="vig"></div>
 <div id="labels"></div>
 <div id="hud" class="hidden">
   <div id="altBox"><b id="altTxt">0 m</b><span id="zoneTxt"></span></div>
