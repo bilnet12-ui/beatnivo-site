@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-game="beacon-hold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Beacon Hold – build, upgrade and defend the beacon together</title>
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="ftLayer"></div>
+<div id="vignette"></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="pcard p1" id="pc0"><div class="pname">P1</div><div class="pbar"><i></i></div><div class="pweap"><img alt=""><span></span></div></div>
+  <div id="center">
+    <div id="nightLbl" class="lilita">NIGHT 1</div>
+    <div id="beaconBar"><i></i><b></b><span class="lilita">BEACON</span></div>
+    <div id="scrapBox" class="lilita"><span class="gear"></span><span id="scrapN">0</span></div>
+  </div>
+  <div class="pcard p2" id="pc1"><div class="pname">P2</div><div class="pbar"><i></i></div><div class="pweap"><img alt=""><span></span></div></div>
+  <button id="pauseBtn" aria-label="Pause"><i></i><i></i></button>
+</div>
+<div id="bossBar" class="hidden"><div class="lilita" id="bossName"></div><div class="bb"><i></i></div></div>
+<div id="combo" class="lilita hidden"></div>
+<div id="progress" class="hidden"><i></i></div>
+
+<div id="preview" class="hidden"></div>
+<button id="startBtn" class="lilita hidden"><span id="startTxt">START NIGHT 1</span><small class="keyOnly">SPACE</small></button>
+
+<div id="buildBars"></div>
+<div id="menuBox" class="hidden"></div>
+<div id="toasts"></div>
+<div id="banner" class="hidden"><div class="t1 lilita"></div><div class="t2"></div></div>
+
+<!-- touch sticks -->
+<div id="sticks"></div>
+
+<!-- Title -->
+<div class="ov" id="title">
+  <div class="tcard">
+    <div class="logo lilita"><span class="l1">BEACON</span><span class="l2">HOLD</span></div>
+    <div class="tag">Build · Upgrade · Survive the night</div>
+    <button class="btn main lilita" id="b2p"><span>2 PLAYERS</span><small>Same keyboard or same screen</small></button>
+    <button class="btn lilita" id="b1p"><span>SOLO</span></button>
+    <div class="row">
+      <button class="btn ghost lilita" id="bHelp">HOW TO PLAY</button>
+      <button class="btn ghost lilita" id="bSound">SOUND: ON</button>
+    </div>
+    <div id="best"></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="help">
+  <div class="tcard wide">
+    <h2 class="lilita">HOW TO PLAY</h2>
+    <div class="steps">
+      <div><b class="lilita">1</b><span><em>Dusk.</em> Red arrows show the gates the zombies will use tonight. Build walls to steer them and turrets to shoot them.</span></div>
+      <div><b class="lilita">2</b><span><em>Night.</em> Start the night when you are ready. You shoot by yourselves; run around, pick up scrap and revive each other.</span></div>
+      <div><b class="lilita">3</b><span><em>Dawn.</em> Pick a reward card, upgrade your buildings into stronger versions and get ready for the next night.</span></div>
+    </div>
+    <p class="small">Lose the beacon and it is over. Survive 15 nights to win. Every fifth night a boss comes.</p>
+    <div class="keys keyOnly">
+      <div><b class="c1 lilita">PLAYER 1</b>Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><br>Next building <kbd>Q</kbd><br>Build / open <kbd>E</kbd></div>
+      <div><b class="c2 lilita">PLAYER 2</b>Move <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><br>Next building <kbd>K</kbd> or <kbd>R-Shift</kbd><br>Build / open <kbd>L</kbd> or <kbd>Enter</kbd></div>
+    </div>
+    <p class="small keyOnly">You can also click any tile with the mouse. Start the night: <kbd>Space</kbd> · Pause: <kbd>P</kbd></p>
+    <p class="small touchOnly">Drag on your side of the screen to move. Tap any tile to build there, tap a building to upgrade it, and tap the beacon for new guns. With two players, hold the device sideways: one on each half.</p>
+    <button class="btn main lilita" id="bHelpOk">GOT IT</button>
+  </div>
+</div>
+
+<div class="ov hidden" id="pause">
+  <div class="tcard">
+    <h2 class="lilita">PAUSED</h2>
+    <button class="btn main lilita" id="bResume">RESUME</button>
+    <div class="row"><button class="btn ghost lilita" id="bSound2">SOUND: ON</button><button class="btn ghost lilita" id="bQuality">GRAPHICS: HIGH</button></div>
+    <button class="btn ghost lilita" id="bQuit">QUIT TO MENU</button>
+  </div>
+</div>
+
+<div class="ov hidden clear" id="cardsOv">
+  <div class="cardsWrap">
+    <h2 class="lilita" id="cardsTitle">CHOOSE A REWARD</h2>
+    <div id="cards"></div>
+    <div class="small" id="cardsHint"></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="over">
+  <div class="tcard">
+    <h2 class="lilita" id="ovTitle">THE BEACON FELL</h2>
+    <div id="ovSub"></div>
+    <div class="stats" id="ovStats"></div>
+    <button class="btn main lilita" id="bAgain">PLAY AGAIN</button>
+    <button class="btn lilita hidden" id="bEndless">KEEP GOING (ENDLESS)</button>
+    <button class="btn ghost lilita" id="bMenu">MENU</button>
+  </div>
+</div>
+
+<div id="rotate" class="hidden"><div class="lilita">Turn your device sideways</div><small>Beacon Hold plays best in landscape</small></div>
+
+<script src="../_sdk/bn-sdk.js"></script>
+<script src="game.js?v=1.0.0"></script>
+<script src="../_sdk/bn-tutor.js"></script>
+<script src="tutor.js?v=1.0.0"></script>
+</body>
+</html>
