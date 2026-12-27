@@ -30,6 +30,9 @@ input,select,textarea{width:100%;font:400 1.0625rem/1.4 Schibsted,Arial,sans-ser
 .offer p{font-size:1.1875rem;line-height:1.5;max-width:54ch}
 .case{padding:clamp(60px,8vw,108px) var(--pad) 0;display:grid;gap:32px}
 .case p{margin-top:14px;color:var(--soft);max-width:52ch}
+.case figure{margin:24px 0 0}
+.case blockquote{margin:0;font-size:1.4rem;line-height:1.35;font-weight:600;text-wrap:balance}
+.case figcaption{margin-top:6px;color:var(--soft)}
 .case__img{display:block;border:1px solid var(--line)}
 .case img{display:block;width:100%;height:auto}
 .care,.plans,.work{padding:clamp(60px,8vw,108px) var(--pad)}
