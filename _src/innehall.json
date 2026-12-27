@@ -1,0 +1,20 @@
+{
+  "_info": "Ändra priser och kontaktuppgifter här och kör sedan: python3 _src/build.py",
+  "epost": "beatnivo10@gmail.com",
+  "moms": "",
+  "service_pris": "159 kr",
+  "paket": [
+    {"namn": "Start", "pris": "2 300 kr", "belopp": 2300,
+     "for": "För dig som behöver en enkel och professionell närvaro på nätet.",
+     "ingar": ["En sida med tjänster, öppettider, karta och kontakt", "Anpassad för mobil och dator", "Hjälp med texterna", "Grunderna för att synas på Google"],
+     "extra": ["Fler undersidor", "Domän, till självkostnad", "Hemsideservice"]},
+    {"namn": "Företag", "pris": "5 500 kr", "belopp": 5500,
+     "for": "För dig som behöver flera undersidor och vill berätta mer.",
+     "ingar": ["Allt i Start", "Flera undersidor, till exempel en per tjänst", "Bildgalleri med era jobb", "Offertformulär"],
+     "extra": ["Butik eller bokning", "Domän, till självkostnad", "Hemsideservice"]},
+    {"namn": "Premium", "pris": "9 900 kr", "belopp": 9900,
+     "for": "För dig som vill ta bokningar eller sälja direkt på hemsidan.",
+     "ingar": ["Allt i Företag", "Webbshop med betalning eller en bokningskalender", "Genomgång av hur du hanterar ordrar eller bokningar"],
+     "extra": ["Avgifter till betal- eller bokningstjänsten", "Domän, till självkostnad", "Hemsideservice"]}
+  ]
+}
