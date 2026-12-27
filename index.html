@@ -3,119 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Beatnivo: hemsidor för småföretag</title>
-<meta name="description" content="Beatnivo bygger hemsidor åt småföretag. Testa med ditt eget företagsnamn och se ett första utkast direkt på sidan.">
+<title>Beatnivo – hemsidor för småföretag</title>
+<meta name="description" content="Vi bygger hemsidor åt småföretag och sköter dem efteråt: drift, uppgraderingar och ändringar när du behöver dem.">
 <link rel="canonical" href="https://beatnivo.com/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'">
-<meta name="theme-color" content="#2459F5">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="Beatnivo">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Beatnivo: hemsidor för småföretag">
-<meta property="og:description" content="Testa med ditt eget företagsnamn och se ett första utkast direkt.">
+<meta property="og:title" content="Beatnivo – hemsidor för småföretag">
+<meta property="og:description" content="Vi bygger din hemsida och sköter den efteråt.">
 <meta property="og:url" content="https://beatnivo.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:image" content="https://beatnivo.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/bricolage-var.a97804dc9f.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/foretag/site.css">
-<script src="/foretag/site.js" defer></script>
+<link rel="preload" href="/assets/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/foretag/site.css?v=2">
+<script src="/foretag/site.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
-  <a class="brand" href="#main">Beatnivo</a>
+  <a class="brand" href="/">Beatnivo</a>
   <nav aria-label="Huvudmeny">
-    <a href="#process">Så går det till</a>
+    <a href="#skotsel">Skötsel</a>
     <a href="#paket">Paket</a>
-    <a href="#fragor">Frågor</a>
+    <a href="#sa-jobbar-vi">Så jobbar vi</a>
+    <a class="top__cta" href="#kontakt">Kontakt</a>
   </nav>
-  <a class="btn btn--small" href="#kontakt">Begär offert</a>
 </header>
 <main id="main">
-<section class="hero">
-  <div class="hero__text">
-    <h1>Vi bygger hemsidan åt ditt företag</h1>
-    <p>Du sköter jobbet du är bra på. Vi gör en sida där kunderna hittar dig, förstår vad du gör och hör av sig.</p>
-    <form class="try" id="try">
-      <label for="namn">Vad heter ditt företag?</label>
-      <input id="namn" type="text" maxlength="28" autocomplete="organization" placeholder="Skriv namnet här">
-      <fieldset>
-        <legend>Vad gör ni?</legend>
-        <div class="trades">
-          <label><input type="radio" name="bransch" value="salong" checked><span>Salong</span></label>
-          <label><input type="radio" name="bransch" value="bygg"><span>Bygg</span></label>
-          <label><input type="radio" name="bransch" value="cafe"><span>Café</span></label>
-          <label><input type="radio" name="bransch" value="verkstad"><span>Verkstad</span></label>
-          <label><input type="radio" name="bransch" value="stad"><span>Städ</span></label>
-        </div>
-      </fieldset>
-    </form>
+<section class="intro">
+  <h1>Vi bygger hemsidor åt småföretag och sköter dem efteråt</h1>
+  <div>
+    <p>Du får en sida som visar vad ni gör och gör det lätt att höra av sig. När den är klar håller vi den igång, uppgraderar den och ändrar det du vill ha ändrat.</p>
+    <p class="intro__act"><a class="btn" href="#kontakt">Begär offert</a><a href="mailto:beatnivo10@gmail.com">beatnivo10@gmail.com</a></p>
   </div>
-  <figure class="stage">
-    <div class="window">
-      <div class="window__bar"><span id="url">dittforetag.se</span></div>
-      <div class="mini" id="mini" data-t="salong">
-        <div class="mini__nav"><b id="mNamn">Ditt företag</b><span id="mMeny"></span></div>
-        <div class="mini__hero">
-          <div><p class="mini__h" id="mRubrik"></p><p id="mText"></p><span class="mini__btn" id="mKnapp"></span></div>
-          <div class="mini__art" id="mBild" aria-hidden="true"></div>
-        </div>
-        <ul class="mini__list" id="mLista"></ul>
-      </div>
+</section>
+
+<section class="demo" aria-label="Exempel på hemsida">
+  <form id="try">
+    <div class="field"><label for="namn">Prova med ditt företagsnamn</label><input id="namn" type="text" maxlength="28" autocomplete="organization" placeholder="Till exempel Lindas Salong"></div>
+    <div class="field"><label for="bransch">Bransch</label><select id="bransch"><option value="salong">Salong</option><option value="bygg">Bygg</option><option value="cafe">Café</option><option value="verkstad">Verkstad</option><option value="stad">Städ</option></select></div>
+  </form>
+  <div class="site" id="mini" data-t="salong">
+    <div class="site__url" id="url">dittforetag.se</div>
+    <div class="site__nav"><b id="mNamn">Ditt företag</b><span id="mMeny"></span></div>
+    <div class="site__main">
+      <div class="site__lead"><p class="site__h" id="mRubrik"></p><p id="mText"></p><span class="site__btn" id="mKnapp"></span></div>
+      <div class="site__info"><p id="mTitel"></p><dl id="mLista"></dl></div>
     </div>
-    <figcaption>Ett exempel som ändras när du skriver. Din riktiga sida får egna bilder och texter.</figcaption>
-  </figure>
+  </div>
+  <p class="note">Påhittat exempel. Er sida får egen form, egna bilder och egna texter.</p>
 </section>
 
-<section class="needs">
-  <h2>En bra sida svarar på kundens frågor</h2>
-  <dl>
-    <div><dt>Gör ni det jag behöver?</dt><dd>Era tjänster står tydligt, med vanliga ord, redan på första skärmen.</dd></div>
-    <div><dt>Kan jag lita på er?</dt><dd>Bilder på riktiga jobb, vilka ni är och var ni håller till.</dd></div>
-    <div><dt>Hur får jag tag på er?</dt><dd>Telefon, formulär eller bokning är aldrig mer än ett tryck bort, även på mobilen.</dd></div>
-  </dl>
-</section>
-
-<section class="process" id="process">
-  <h2>Så går det till</h2>
-  <ol>
-    <li><h3>Vi pratar igenom behovet</h3><p>Du berättar om företaget, kunderna och vad sidan ska leda till. Har du en gammal sida tittar vi på den.</p></li>
-    <li><h3>Du får en offert</h3><p>Där står vad som ingår och vad det kostar. Du bestämmer om vi ska börja.</p></li>
-    <li><h3>Vi bygger, du tycker till</h3><p>Du får en länk till ett utkast och säger vad som ska ändras innan något blir publikt.</p></li>
-    <li><h3>Sidan går live</h3><p>Vi kopplar din domän, testar på mobil och dator och visar hur du får hjälp efteråt.</p></li>
-  </ol>
+<section class="care" id="skotsel">
+  <div class="care__text">
+    <h2>Vi tar hand om sidan när den är klar</h2>
+    <p>En hemsida blir snabbt gammal om ingen rör den. Därför kan du låta oss sköta den, så behöver du inte lära dig något system.</p>
+    <h3>Drift</h3><p>Vi ser till att sidan ligger uppe och att domän och säkerhet är i ordning.</p>
+    <h3>Uppgraderingar</h3><p>Vi håller tekniken aktuell och bygger ut sidan när företaget växer.</p>
+    <h3>Ändringar</h3><p>Mejla vad du vill ha ändrat, så gör vi det.</p>
+  </div>
+  <table>
+    <caption>Så kan det låta</caption>
+    <thead><tr><th scope="col">Du skriver</th><th scope="col">Vi gör</th></tr></thead>
+    <tbody>
+      <tr><td>”Vi har stängt mellan jul och nyår.”</td><td>Ändrar öppettiderna och lägger en rad högst upp på startsidan.</td></tr>
+      <tr><td>”Vi har anställt Amir.”</td><td>Lägger in namn, bild och telefonnummer bland er personal.</td></tr>
+      <tr><td>”Folk frågar alltid om vi gör badrum.”</td><td>Bygger en egen sida om badrum, med bilder från era jobb.</td></tr>
+      <tr><td>”Kan man boka tid på sidan?”</td><td>Föreslår en lösning och säger vad den kostar innan vi börjar.</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section class="plans" id="paket">
-  <h2>Välj en storlek att börja med</h2>
-  <p class="lead">Priset beror på hur mycket som ska göras, så du får det i en offert.</p>
-  <div class="plan"><h3>En sida</h3><p>För dig som är nystartad eller mest behöver finnas på nätet.</p><p>Tjänster, kontaktuppgifter, öppettider och karta på en enda sida.</p><a href="#kontakt" data-paket="En sida">Fråga om En sida</a></div>
-  <div class="plan"><h3>Företagssida</h3><p>För dig som vill visa mer och få in förfrågningar.</p><p>Flera sidor, bildgalleri, offertformulär och grundläggande sökoptimering.</p><a href="#kontakt" data-paket="Företagssida">Fråga om Företagssida</a></div>
-  <div class="plan"><h3>Webbutik eller bokning</h3><p>För dig som vill att kunden ska kunna handla eller boka själv.</p><p>Allt i Företagssida, plus produkter med betalning eller en bokningskalender.</p><a href="#kontakt" data-paket="Webbutik eller bokning">Fråga om butik eller bokning</a></div>
+  <h2>Tre sätt att börja</h2>
+  <p>Alla sidor fungerar på mobil och dator, och skötsel kan läggas till. Du får priset i en offert innan vi sätter igång.</p>
+  <table>
+    <thead><tr><th scope="col">Paket</th><th scope="col">Passar</th><th scope="col">Innehåll</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">En sida</th><td>Nystartade och den som mest behöver synas</td><td>Tjänster, öppettider, karta och kontakt</td></tr>
+      <tr><th scope="row">Företagssida</th><td>Företag som vill få in fler förfrågningar</td><td>Flera sidor, bildgalleri och offertformulär</td></tr>
+      <tr><th scope="row">Butik eller bokning</th><td>Den som vill sälja eller ta bokningar på nätet</td><td>Som Företagssida, plus betalning eller kalender</td></tr>
+    </tbody>
+  </table>
 </section>
 
-<section class="faq" id="fragor">
-  <h2>Vanliga frågor</h2>
-  <div>
-    <details><summary>Jag har ingen domän. Kan ni hjälpa till?</summary><p>Ja. Vi hjälper dig att välja en adress och registrera den i ditt företags namn, så att den är din.</p></details>
-    <details><summary>Måste jag skriva alla texter själv?</summary><p>Nej. Berätta om företaget så skriver vi ett förslag. Du läser och godkänner innan det publiceras.</p></details>
-    <details><summary>Kan ni göra om sidan jag redan har?</summary><p>Ja. Skicka adressen i formuläret, så tittar vi på vad som kan behållas och vad som bör göras om.</p></details>
-    <details><summary>Fungerar sidan på mobilen?</summary><p>Ja. Vi utgår från mobilen och anpassar sedan för större skärmar.</p></details>
+<section class="work" id="sa-jobbar-vi">
+  <h2>Så jobbar vi</h2>
+  <div class="work__text">
+    <p>Vi börjar med ett samtal om företaget, kunderna och vad sidan ska leda till. Sedan får du en offert där det står vad som ingår och vad det kostar.</p>
+    <p>Säger du ja bygger vi ett utkast som du får som länk. Du tittar, visar det för någon du litar på och säger vad som ska ändras. Inget blir publikt förrän du har godkänt det.</p>
+    <h3>Texter och bilder</h3>
+    <p>Du behöver inte skriva själv. Berätta hur ni jobbar så skriver vi ett förslag. Egna bilder från riktiga jobb är nästan alltid bäst, och mobilkameran räcker långt.</p>
+    <h3>Domänen är din</h3>
+    <p>Har du ingen adress hjälper vi dig att välja en. Den registreras i ditt företags namn.</p>
+    <h3>Har du redan en hemsida?</h3>
+    <p>Skicka adressen. Vi säger vad som går att behålla och vad som bör göras om.</p>
   </div>
 </section>
 
 <section class="contact" id="kontakt">
-  <div><h2>Berätta om ditt företag</h2><p>Knappen öppnar ditt mejlprogram med allt ifyllt. Du kan också mejla direkt till <a href="mailto:beatnivo10@gmail.com">beatnivo10@gmail.com</a>.</p></div>
+  <div><h2>Berätta vad du behöver</h2><p>Några rader räcker. Knappen öppnar ditt mejlprogram med allt ifyllt, eller så mejlar du direkt till <a href="mailto:beatnivo10@gmail.com">beatnivo10@gmail.com</a>.</p></div>
   <form id="offert">
     <label>Företag<input name="foretag" type="text" autocomplete="organization" required></label>
     <label>Ditt namn<input name="kontakt" type="text" autocomplete="name" required></label>
-    <label>Vad behöver du?<select name="paket"><option>Vet inte än</option><option>En sida</option><option>Företagssida</option><option>Webbutik eller bokning</option></select></label>
-    <label>Beskriv kort<textarea name="text" rows="4"></textarea></label>
+    <label class="wide">Vad gäller det?<select name="paket"><option>Vet inte än</option><option>En sida</option><option>Företagssida</option><option>Butik eller bokning</option><option>Göra om en sida jag redan har</option></select></label>
+    <label class="wide">Berätta kort<textarea name="text" rows="5"></textarea></label>
+    <label class="check wide"><input name="skotsel" type="checkbox"> Jag vill att ni sköter sidan efteråt</label>
     <button class="btn" type="submit">Skriv mejlet</button>
-    <p id="status" role="status"></p>
+    <p id="status" class="wide" role="status"></p>
   </form>
 </section>
 </main>
-<footer><b>Beatnivo</b><nav aria-label="Sidfot"><a href="mailto:beatnivo10@gmail.com">beatnivo10@gmail.com</a><a href="/integritet/">Integritet</a></nav></footer>
+<footer><span>Beatnivo</span><a href="mailto:beatnivo10@gmail.com">beatnivo10@gmail.com</a><a href="/integritet/">Integritet</a></footer>
 </body>
 </html>
