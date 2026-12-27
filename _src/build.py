@@ -3,7 +3,7 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '23', '2026-12-27'
+BAS, V, DATUM = 'https://beatnivo.com', '24', '2026-12-27'
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -29,6 +29,7 @@ FAQ = [
  ('Vad händer om jag vill bygga ut hemsidan?', 'Du kan börja litet och lägga till undersidor, bokning eller butik senare. Du får ett pris innan vi gör något.'),
  ('Måste jag skriva texterna själv?', 'Nej. Berätta hur ni jobbar så skriver vi ett förslag. Du läser och godkänner innan något publiceras.'),
  ('Kan ni göra om hemsidan jag redan har?', 'Ja. Skicka adressen så säger vi vad som går att behålla och vad som bör göras om.'),
+ ('Hur skyddar ni min hemsida?', f'I hemsideservice för {SP} i månaden ingår säker anslutning, säkerhetskopior, säkerhetsuppdateringar och hjälp att få upp sidan igen om något händer. Ingen kan lova att en hemsida aldrig drabbas, men vi gör den säkrare och lättare att återställa.'),
 ]
 def faq(lista): return '<div class="faq">' + ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in lista) + '</div>'
 
@@ -47,7 +48,7 @@ STEG = '''<ol class="steg"><li><h3>Du berättar om ditt företag</h3><p>Vad ni g
 <li><h3>Du granskar och godkänner</h3><p>Du får en länk, tittar i lugn och ro och säger vad som ska ändras.</p></li>
 <li><h3>Vi publicerar och hjälper dig vidare</h3><p>Vi kopplar domänen, och sedan kan vi sköta sidan åt dig.</p></li></ol>'''
 
-SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>Sidan hålls igång och domänen förnyas i tid</li><li>Uppgraderingar, så att den fungerar i nya mobiler och webbläsare</li><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>En kontaktväg: du mejlar eller ringer, vi gör</li></ul></div>
+SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>Sidan hålls igång och domänen förnyas i tid</li><li>Uppgraderingar, så att den fungerar i nya mobiler och webbläsare</li><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>Säker anslutning, säkerhetskopior och säkerhetsuppdateringar</li><li>En kontaktväg: du mejlar eller ringer, vi gör</li></ul></div>
 <div><h3>Det här får du ett pris på först</h3><ul class="plus"><li>Nya undersidor</li><li>Nya funktioner, som bokning eller butik</li><li>En helt ny design</li><li>Domänens årsavgift, till självkostnad</li></ul></div></div>'''
 
 CITAT = '<figure class="citat"><blockquote>”Enkelt, billigt och väldigt snabb responstid!”</blockquote><figcaption>NexGen MediQ</figcaption></figure>'
@@ -177,10 +178,11 @@ sida('/webbshop-bokning/', f'Webbshop eller bokning på hemsidan från {P[2]["pr
 <section class="text2" id="bokning"><h2>Bokning</h2><div><p>Passar salonger, konsulter och andra som arbetar med tider. Kunden ser vad som är ledigt och bokar själv.</p><ul class="ja"><li>Kalender på din egen hemsida</li><li>Dina tjänster att välja mellan</li><li>Genomgång av hur du ändrar tider</li></ul></div></section>
 <section class="text2"><h2>Bra att veta om kostnader</h2><div><p>Betaltjänster och bokningssystem kan ha egna avgifter. Vi föreslår en lösning och skriver ut vad den kostar i offerten, så att du slipper överraskningar.</p><p>Behöver du inte butik eller bokning än? Börja med en <a href="/hemsida-smaforetag/">enklare hemsida</a> och bygg ut senare.</p></div></section>''' + slut('Vill du sälja eller ta bokningar på nätet?', 'Berätta vad du säljer eller vilka tider du erbjuder, så föreslår vi en lösning.'), [tjanst('Webbshop och bokning', '/webbshop-bokning/', P[2]['belopp'], 'Hemsida med webbshop eller bokningskalender.')], 'Butik och bokning')
 
-sida('/hemsideservice/', f'Hemsida med underhåll för {D["service_pris"]} i månaden | Beatnivo', f'Vi håller din hemsida igång och gör ändringarna åt dig. Obegränsat med ändringar av texter, bilder, priser och öppettider för {D["service_pris"]} i månaden.', huvud(f'Hemsideservice för {SP} i månaden', 'Du behöver inte tänka på tekniken. Vi håller hemsidan igång och ändrar det du ber om.') + f'''
+sida('/hemsideservice/', f'Hemsida med underhåll för {D["service_pris"]} i månaden | Beatnivo', f'Vi håller din hemsida igång och säker och gör ändringarna åt dig. Obegränsat med ändringar av texter, bilder, priser och öppettider för {D["service_pris"]} i månaden.', huvud(f'Hemsideservice för {SP} i månaden', 'Du behöver inte tänka på tekniken. Vi håller hemsidan igång och ändrar det du ber om.') + f'''
 <section class="grå"><h2>Vad du får</h2>{SERVICE}</section>
+<section class="text2" id="sakerhet"><h2>Vi håller din hemsida säker</h2><div><ul class="ja"><li><b>Säker anslutning,</b> så att webbläsaren inte varnar dina besökare</li><li><b>Säkerhetskopior,</b> så att sidan går att återställa</li><li><b>Uppdateringar</b> när det kommer nya säkerhetsrättningar</li><li><b>Hjälp att få upp sidan igen</b> om något händer</li></ul><p>Ingen kan lova att en hemsida aldrig drabbas av problem. Vi gör det svårare för dem som försöker, och lättare att komma tillbaka.</p></div></section>
 <section class="text2"><h2>Så kan det låta</h2><table><thead><tr><th scope="col">Du skriver</th><th scope="col">Vi gör</th></tr></thead><tbody><tr><td>”Vi har stängt mellan jul och nyår.”</td><td>Ändrar öppettiderna och lägger en rad högst upp på startsidan.</td></tr><tr><td>”Vi har anställt Amir.”</td><td>Lägger in namn, bild och telefonnummer bland er personal.</td></tr><tr><td>”Priserna höjs den första.”</td><td>Byter prislistan den dagen.</td></tr><tr><td>”Kan man boka tid på sidan?”</td><td>Föreslår en lösning och säger vad den kostar innan vi börjar.</td></tr></tbody></table></section>
-<section class="fragor"><h2>Frågor om service</h2>{faq([FAQ[5], FAQ[3], FAQ[4], FAQ[1]])}</section>''' + slut('Slipp tänka på hemsidan', 'Berätta vilken sida det gäller och vad du behöver hjälp med.'), [tjanst('Hemsideservice', '/hemsideservice/', int(''.join(c for c in D['service_pris'] if c.isdigit())), 'Drift, uppgraderingar och obegränsade innehållsändringar.', True)], 'Hemsideservice')
+<section class="fragor"><h2>Frågor om service</h2>{faq([FAQ[5], FAQ[-1], FAQ[3], FAQ[4], FAQ[1]])}</section>''' + slut('Slipp tänka på hemsidan', 'Berätta vilken sida det gäller och vad du behöver hjälp med.'), [tjanst('Hemsideservice', '/hemsideservice/', int(''.join(c for c in D['service_pris'] if c.isdigit())), 'Drift, säkerhetskopior, säkerhetsuppdateringar och obegränsade innehållsändringar.', True)], 'Hemsideservice')
 
 sida('/priser/', f'Vad kostar en hemsida? Priser från {P[0]["pris"]} | Beatnivo', f'Hemsida från {P[0]["pris"]}, företagssida från {P[1]["pris"]}, butik eller bokning från {P[2]["pris"]}. Se vad som ingår och vad som kostar extra.', huvud('Vad kostar en hemsida?', 'Här ser du våra priser och vad som ingår. Det exakta priset får du i en offert, innan vi börjar.', False) + f'''
 <section class="tatt">{paket('h2')}</section>
@@ -264,7 +266,7 @@ ren = lambda x: html.unescape(x).replace('\xa0', ' ')
 rad = [f'# Beatnivo', '', f'> Beatnivo bygger hemsidor åt svenska småföretag och sköter dem efteråt. Hemsida från {P[0]["pris"]}. Löpande service för {D["service_pris"]} i månaden. Kontakt: {MAIL}, {D["telefon"]}', '',
  'Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast och godkänner innan något publiceras. Domänen registreras i kundens namn och debiteras till självkostnad.', '', '## Priser', '']
 rad += [f'- {p["namn"]}, från {p["pris"]}: {p["for"]} Ingår: {"; ".join(p["ingar"])}. Kostar extra: {"; ".join(p["extra"])}.' for p in P]
-rad += [f'- Hemsideservice, {D["service_pris"]} per månad: drift, uppgraderingar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.', '', '## Sidor', '']
+rad += [f'- Hemsideservice, {D["service_pris"]} per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.', '', '## Sidor', '']
 rad += [f'- [{n}]({BAS}{u}): {b}' for u, n, b in [('/hemsida-smaforetag/', 'Hemsida till småföretag', 'vad som ingår och vad olika företag behöver'), ('/webbshop-bokning/', 'Webbshop och bokning', 'sälja eller ta bokningar på hemsidan'), ('/hemsideservice/', 'Hemsideservice', 'underhåll och ändringar'), ('/priser/', 'Priser', 'paket, tillägg och domän'), ('/hemsida-hantverkare/', 'Hemsida till hantverkare', 'innehåll, bilder och offertförfrågningar'), ('/hemsida-salong/', 'Hemsida till frisör och salong', 'prislista, öppettider och bokning'), ('/hemsida-restaurang/', 'Hemsida till restaurang och café', 'meny, öppettider och karta'), ('/guide-foretagshemsida/', 'Guide: skapa företagshemsida', 'åtta steg för den som är ny'), ('/jobb/', 'Våra jobb', 'hemsidan för NexGen MediQ, medicinteknik på fyra språk'), ('/om/', 'Om Beatnivo', 'hur vi arbetar'), ('/kontakt/', 'Kontakt', 'be om en kostnadsfri offert')]]
 rad += ['', '## Vanliga frågor', ''] + [f'### {q}\n\n{ren(a)}\n' for q, a in FAQ]
 open(os.path.join(ROT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(rad))

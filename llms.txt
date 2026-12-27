@@ -9,7 +9,7 @@ Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast 
 - Start, från 2 300 kr: För dig som behöver en enkel och professionell närvaro på nätet. Ingår: En sida med tjänster, öppettider, karta och kontakt; Anpassad för mobil och dator; Hjälp med texterna; Grunderna för att synas på Google. Kostar extra: Fler undersidor; Domän, till självkostnad; Hemsideservice.
 - Företag, från 5 500 kr: För dig som behöver flera undersidor och vill berätta mer. Ingår: Allt i Start; Flera undersidor, till exempel en per tjänst; Bildgalleri med era jobb; Offertformulär. Kostar extra: Butik eller bokning; Domän, till självkostnad; Hemsideservice.
 - Premium, från 9 900 kr: För dig som vill ta bokningar eller sälja direkt på hemsidan. Ingår: Allt i Företag; Webbshop med betalning eller en bokningskalender; Genomgång av hur du hanterar ordrar eller bokningar. Kostar extra: Avgifter till betal- eller bokningstjänsten; Domän, till självkostnad; Hemsideservice.
-- Hemsideservice, 159 kr per månad: drift, uppgraderingar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.
+- Hemsideservice, 159 kr per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.
 
 ## Sidor
 
@@ -70,3 +70,7 @@ Nej. Berätta hur ni jobbar så skriver vi ett förslag. Du läser och godkänne
 ### Kan ni göra om hemsidan jag redan har?
 
 Ja. Skicka adressen så säger vi vad som går att behålla och vad som bör göras om.
+
+### Hur skyddar ni min hemsida?
+
+I hemsideservice för 159 kr i månaden ingår säker anslutning, säkerhetskopior, säkerhetsuppdateringar och hjälp att få upp sidan igen om något händer. Ingen kan lova att en hemsida aldrig drabbas, men vi gör den säkrare och lättare att återställa.
