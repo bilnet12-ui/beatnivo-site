@@ -3,8 +3,8 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '22', '2026-12-27'
-MAIL = D['epost']; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
+BAS, V, DATUM = 'https://beatnivo.com', '23', '2026-12-27'
+MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
 MOMS = f' {D["moms"]}' if D['moms'] else ''
@@ -47,7 +47,7 @@ STEG = '''<ol class="steg"><li><h3>Du berättar om ditt företag</h3><p>Vad ni g
 <li><h3>Du granskar och godkänner</h3><p>Du får en länk, tittar i lugn och ro och säger vad som ska ändras.</p></li>
 <li><h3>Vi publicerar och hjälper dig vidare</h3><p>Vi kopplar domänen, och sedan kan vi sköta sidan åt dig.</p></li></ol>'''
 
-SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>Sidan hålls igång och domänen förnyas i tid</li><li>Uppgraderingar, så att den fungerar i nya mobiler och webbläsare</li><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>En kontaktväg: du mejlar, vi gör</li></ul></div>
+SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>Sidan hålls igång och domänen förnyas i tid</li><li>Uppgraderingar, så att den fungerar i nya mobiler och webbläsare</li><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>En kontaktväg: du mejlar eller ringer, vi gör</li></ul></div>
 <div><h3>Det här får du ett pris på först</h3><ul class="plus"><li>Nya undersidor</li><li>Nya funktioner, som bokning eller butik</li><li>En helt ny design</li><li>Domänens årsavgift, till självkostnad</li></ul></div></div>'''
 
 CITAT = '<figure class="citat"><blockquote>”Enkelt, billigt och väldigt snabb responstid!”</blockquote><figcaption>NexGen MediQ</figcaption></figure>'
@@ -69,9 +69,9 @@ FORM = f'''<form id="offert" class="form" novalidate>
 <noscript><p>Formuläret behöver JavaScript. Mejla oss gärna direkt på {MAIL}.</p></noscript>'''
 
 def slut(rubrik='Redo att ge ditt företag en professionell hemsida?', text='Berätta om ditt företag så hjälper vi dig hitta rätt lösning.'):
-    return f'<section class="band slut"><div><h2>{rubrik}</h2><p>{text}</p></div><p class="knappar"><a class="btn btn--vit" href="/kontakt/">Få en kostnadsfri offert</a><a href="mailto:{MAIL}">{MAIL}</a></p></section>'
+    return f'<section class="band slut"><div><h2>{rubrik}</h2><p>{text}</p></div><p class="knappar"><a class="btn btn--vit" href="/kontakt/">Få en kostnadsfri offert</a>{TEL}</p></section>'
 
-ORG = {"@type": "Organization", "@id": BAS + "/#org", "name": "Beatnivo", "url": BAS + "/", "logo": BAS + "/apple-touch-icon.png", "email": MAIL, "description": "Bygger hemsidor åt småföretag och sköter dem efteråt.", "knowsLanguage": "sv", "knowsAbout": ["Hemsidor för småföretag", "Webbshop", "Bokning på hemsida", "Underhåll av hemsida"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": MAIL, "availableLanguage": "sv"}}
+ORG = {"@type": "Organization", "@id": BAS + "/#org", "name": "Beatnivo", "url": BAS + "/", "logo": BAS + "/apple-touch-icon.png", "email": MAIL, "description": "Bygger hemsidor åt småföretag och sköter dem efteråt.", "knowsLanguage": "sv", "knowsAbout": ["Hemsidor för småföretag", "Webbshop", "Bokning på hemsida", "Underhåll av hemsida"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": MAIL, "telephone": D["telefon_lank"], "availableLanguage": "sv"}}
 def tjanst(namn, url, belopp, besk, manad=False):
     o = {"@type": "Offer", "priceCurrency": "SEK", "url": BAS + url}
     o["priceSpecification"] = {"@type": "UnitPriceSpecification", "priceCurrency": "SEK", **({"price": belopp, "unitCode": "MON"} if manad else {"minPrice": belopp})}
@@ -114,7 +114,7 @@ def sida(url, titel, besk, kropp, data=(), krumma=None, index=True):
 <main id="main">
 {kr}{kropp}
 </main>
-<footer><div><a class="marke" href="/">Beatnivo</a><p>Du driver ditt företag. Vi tar hand om din hemsida.</p><p><a href="mailto:{MAIL}">{MAIL}</a></p></div>
+<footer><div><a class="marke" href="/">Beatnivo</a><p>Du driver ditt företag. Vi tar hand om din hemsida.</p><p>{TEL}<br><a href="mailto:{MAIL}">{MAIL}</a></p></div>
 <nav aria-label="Tjänster"><b>Tjänster</b><a href="/hemsida-smaforetag/">Hemsida till småföretag</a><a href="/webbshop-bokning/">Butik och bokning</a><a href="/hemsideservice/">Hemsideservice</a><a href="/priser/">Priser</a></nav>
 <nav aria-label="För dig som är"><b>För dig som är</b><a href="/hemsida-hantverkare/">Hantverkare</a><a href="/hemsida-salong/">Frisör eller salong</a><a href="/hemsida-restaurang/">Restaurang eller café</a><a href="/guide-foretagshemsida/">Ny på hemsidor: guide</a></nav>
 <nav aria-label="Beatnivo"><b>Beatnivo</b><a href="/jobb/">Våra jobb</a><a href="/om/">Om oss</a><a href="/fragor/">Vanliga frågor</a><a href="/kontakt/">Kontakt</a><a href="/integritet/">Integritet och kakor</a></nav></footer>
@@ -162,7 +162,7 @@ sida('/', 'Hemsida till småföretag utan krångel | Beatnivo', f'Vi bygger en p
 
 <section class="fragor"><div><h2>Bra att veta innan du bestämmer dig</h2><p><a href="/fragor/">Alla vanliga frågor</a></p></div>{faq(FAQ[1:9])}</section>
 
-<section class="offert grå" id="offert-form"><div><h2>Redo att ge ditt företag en professionell hemsida?</h2><p>Berätta om ditt företag så hjälper vi dig hitta rätt lösning.</p><p>Hellre mejla själv? <a href="mailto:{MAIL}">{MAIL}</a></p></div><div>{FORM}</div></section>''',
+<section class="offert grå" id="offert-form"><div><h2>Redo att ge ditt företag en professionell hemsida?</h2><p>Berätta om ditt företag så hjälper vi dig hitta rätt lösning.</p><p>Hellre ringa eller mejla? {TEL} eller <a href="mailto:{MAIL}">{MAIL}</a></p></div><div>{FORM}</div></section>''',
  [{"@type": "WebSite", "name": "Beatnivo", "url": BAS + "/", "inLanguage": "sv"}])
 
 # ---------- Tjänster
@@ -244,7 +244,7 @@ sida('/om/', 'Om Beatnivo – vi bygger hemsidor åt småföretag', 'Beatnivo by
 
 sida('/fragor/', 'Vanliga frågor om hemsida till företag | Beatnivo', 'Svar om pris, domän, ändringar, webbhotell, SEO och hur det går till när vi bygger din hemsida.', huvud('Vanliga frågor', 'Hittar du inte svaret? Mejla så svarar vi.', False) + f'<section class="tatt smal">{faq(FAQ)}</section>' + slut(), [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}], 'Vanliga frågor')
 
-sida('/kontakt/', 'Få en kostnadsfri offert på hemsida | Beatnivo', 'Berätta kort om ditt företag och vad du behöver, så får du en kostnadsfri offert på en hemsida.', f'''<section class="offert offert--sida"><div><h1>Få en kostnadsfri offert</h1><p class="ingress">Några rader räcker. Du förbinder dig inte till något.</p><h2 class="mini">Det här händer sedan</h2><ol class="enkel"><li>Vi läser och hör av oss om något är oklart.</li><li>Du får en offert med pris och vad som ingår.</li><li>Säger du ja börjar vi.</li></ol><h2 class="mini">Mejla direkt</h2><p><a href="mailto:{MAIL}">{MAIL}</a></p></div><div>{FORM}</div></section>''', [{"@type": "ContactPage", "name": "Kontakt", "url": BAS + "/kontakt/"}], 'Kontakt')
+sida('/kontakt/', 'Få en kostnadsfri offert på hemsida | Beatnivo', 'Berätta kort om ditt företag och vad du behöver, så får du en kostnadsfri offert på en hemsida.', f'''<section class="offert offert--sida"><div><h1>Få en kostnadsfri offert</h1><p class="ingress">Några rader räcker. Du förbinder dig inte till något.</p><h2 class="mini">Det här händer sedan</h2><ol class="enkel"><li>Vi läser och hör av oss om något är oklart.</li><li>Du får en offert med pris och vad som ingår.</li><li>Säger du ja börjar vi.</li></ol><h2 class="mini">Ring eller mejla direkt</h2><p>{TEL}<br><a href="mailto:{MAIL}">{MAIL}</a></p></div><div>{FORM}</div></section>''', [{"@type": "ContactPage", "name": "Kontakt", "url": BAS + "/kontakt/"}], 'Kontakt')
 
 sida('/integritet/', 'Integritet och kakor | Beatnivo', 'Så hanterar Beatnivo dina uppgifter när du besöker sidan eller ber om en offert.', huvud('Integritet och kakor', 'Vi samlar in så lite som möjligt. Här står vad som gäller.', False) + f'''<section class="tatt smal prosa">
 <h2 id="kakor">Kakor (cookies)</h2><p>Vi använder inga kakor, ingen besöksmätning och sparar inget i din webbläsare. Därför behöver du inte godkänna något. Ändrar vi det frågar vi dig först och skriver här vilka kakor det gäller.</p>
@@ -261,7 +261,7 @@ print('Byggde', len(SIDOR), 'sidor')
 
 # ---------- llms.txt: kort fakta för AI-tjänster
 ren = lambda x: html.unescape(x).replace('\xa0', ' ')
-rad = [f'# Beatnivo', '', f'> Beatnivo bygger hemsidor åt svenska småföretag och sköter dem efteråt. Hemsida från {P[0]["pris"]}. Löpande service för {D["service_pris"]} i månaden. Kontakt: {MAIL}', '',
+rad = [f'# Beatnivo', '', f'> Beatnivo bygger hemsidor åt svenska småföretag och sköter dem efteråt. Hemsida från {P[0]["pris"]}. Löpande service för {D["service_pris"]} i månaden. Kontakt: {MAIL}, {D["telefon"]}', '',
  'Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast och godkänner innan något publiceras. Domänen registreras i kundens namn och debiteras till självkostnad.', '', '## Priser', '']
 rad += [f'- {p["namn"]}, från {p["pris"]}: {p["for"]} Ingår: {"; ".join(p["ingar"])}. Kostar extra: {"; ".join(p["extra"])}.' for p in P]
 rad += [f'- Hemsideservice, {D["service_pris"]} per månad: drift, uppgraderingar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.', '', '## Sidor', '']

@@ -1,6 +1,8 @@
 {
   "_info": "Ändra priser och kontaktuppgifter här och kör sedan: python3 _src/build.py",
   "epost": "beatnivo10@gmail.com",
+  "telefon": "070-265 75 57",
+  "telefon_lank": "+46702657557",
   "moms": "",
   "service_pris": "159 kr",
   "paket": [
