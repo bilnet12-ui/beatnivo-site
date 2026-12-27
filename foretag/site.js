@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var EMAIL = "games@beatnivo.com";
+  var EMAIL = "beatnivo10@gmail.com";
   var S = '<svg viewBox="0 0 200 180">';
   var T = {
     salong: ["Håret du trivs med, varje dag", "Klippning och färg i lugn miljö. Boka en tid som passar dig.", "Boka tid", ["Klippning", "Färg", "Styling"], "Priser   Boka",

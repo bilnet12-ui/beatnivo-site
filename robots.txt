@@ -1,8 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /search/
-Disallow: /recent/
-Disallow: /favorites/
 
 Sitemap: https://beatnivo.com/sitemap.xml
