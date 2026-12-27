@@ -48,7 +48,10 @@ th,td{padding:15px 20px 15px 0;vertical-align:top;border-top:1px solid var(--lin
 .plans{padding-top:0}
 .plans>p{margin:10px 0 30px;color:var(--soft)}
 .plans thead th{font-size:.9375rem;color:var(--soft);font-weight:500;padding-block:9px}
-.plans tbody th{font-size:1.25rem;line-height:1.4;width:28%}.plans tbody td{width:36%}
+.plans tbody th{font-size:1.25rem;line-height:1.4;width:22%}.plans tbody td{width:31%}
+.plans tbody td:last-child{width:16%;font-weight:650;white-space:nowrap;color:var(--ink)}
+.extra>div{border-top:1px solid var(--line);padding:15px 0;display:grid;gap:5px}
+.extra dt{font-size:1.25rem;line-height:1.4;font-weight:600}.extra dd:last-child{font-weight:650}
 .work{border-top:1px solid var(--line);display:grid;gap:22px}
 .work__text{max-width:64ch}.work__text p+p{margin-top:14px}.work h3{margin-top:26px}
 .contact{background:#142F70;color:#fff;padding:clamp(56px,7vw,92px) var(--pad);display:grid;gap:34px}
@@ -67,9 +70,10 @@ footer span{font-weight:650;margin-right:auto}footer a{color:var(--ink)}
 @media(max-width:700px){
 .plans thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .plans table,.plans tbody,.plans tr,.plans tbody th,.plans tbody td{display:block;width:auto;border:0;padding:0}
-.plans tr{border-top:1px solid var(--line);padding:18px 0}.plans tbody td{padding-top:5px}.plans tbody td+td{color:var(--soft)}
+.plans tr{border-top:1px solid var(--line);padding:18px 0}.plans tbody td{padding-top:5px}.plans tbody td:nth-child(3){color:var(--soft)}.plans tbody td:last-child{width:auto}
 }
 @media(min-width:760px){
+.extra>div{grid-template-columns:22% 62% 16%;gap:0}
 .top nav a:not(.top__cta){display:block}
 .contact form{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}
 }
