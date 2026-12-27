@@ -15,36 +15,19 @@ a:hover{text-decoration-thickness:2px}
 .btn:hover{background:#142F70}
 .top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px var(--pad)}
 .brand{font-weight:750;font-size:1.3rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
-.top nav{display:flex;gap:28px}
+.top nav{display:flex;align-items:center;gap:28px}
 .top nav a{color:var(--ink);text-decoration:none;padding:10px 0}.top nav a:hover{text-decoration:underline}
 .top nav a:not(.top__cta){display:none}
+.top nav .top__cta{border:1px solid var(--blue);border-radius:3px;color:var(--blue);font-weight:600;padding:9px 15px}
 .intro{padding:clamp(36px,6vw,84px) var(--pad) clamp(40px,5vw,68px);display:grid;gap:26px}
 .intro p{font-size:1.1875rem;line-height:1.55;color:var(--soft);max-width:52ch}
 .intro .intro__act{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;font-size:1.0625rem}
-.demo{background:#E9EBEE;padding:28px var(--pad) 24px}
-#try{display:grid;gap:14px;margin-bottom:22px}
-.field{display:grid;gap:5px}
 label{font-weight:550}
 input,select,textarea{width:100%;font:400 1.0625rem/1.4 Schibsted,Arial,sans-serif;color:var(--ink);background:#fff;border:1px solid #868C96;border-radius:3px;padding:11px 12px;min-height:48px}
-::placeholder{color:#6A707A;opacity:1}
-.note{margin-top:14px;font-size:.9375rem;color:#4A4F58}
-.site{--a:#5B2333;--g:#F6F1F2;background:#fff;border:1px solid #BFC4CB;overflow:hidden}
-.site__url{padding:9px 16px;font-size:.875rem;color:#4A4F58;background:#F7F8F9;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.site__nav{display:flex;justify-content:space-between;gap:20px;align-items:baseline;padding:18px clamp(18px,3.5vw,40px)}
-.site__nav b{font-size:1.25rem;overflow-wrap:anywhere}.site__nav span{display:none;font-size:.9375rem;white-space:pre}
-.site__main{display:grid}
-.site__lead{padding:clamp(28px,5vw,64px) clamp(18px,3.5vw,40px)}
-.site__h{font-size:clamp(1.7rem,3.3vw,2.7rem);line-height:1.12;margin-bottom:12px;text-wrap:balance}
-.site__btn{display:inline-block;margin-top:22px;background:var(--a);color:#fff;padding:11px 18px;font-weight:600;font-size:1rem}
-.site__info{background:var(--g);padding:clamp(22px,3.5vw,40px)}
-.site__info p{font-weight:650;margin-bottom:8px}
-.site__info dl>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid #0003}
-.site__info dd{white-space:nowrap}
-[data-t=salong] :is(b,.site__h){font-family:Georgia,"Times New Roman",serif;font-weight:400}
-.site[data-t=bygg]{--a:#B4410E;--g:#EEF0EE}[data-t=bygg] .site__nav{background:#23302B;color:#fff}[data-t=bygg] .site__h{font-weight:750;letter-spacing:-.02em}
-.site[data-t=cafe]{--a:#234534;--g:#234534}[data-t=cafe] .site__info{color:#fff}[data-t=cafe] .site__info dl>div{border-color:#fff6}[data-t=cafe] :is(b,.site__h){font-family:Georgia,"Times New Roman",serif;font-weight:700}
-.site[data-t=verkstad]{--a:#B3141F;--g:#F1F2F4}[data-t=verkstad] .site__lead{background:#1E2227;color:#fff}[data-t=verkstad] .site__h{font-weight:800}[data-t=verkstad] b{color:#B3141F;font-weight:800}
-.site[data-t=stad]{--a:#0A5A73;--g:#E3F0F4}[data-t=stad] .site__h{font-weight:600}[data-t=stad] .site__btn{border-radius:4px}
+.offer{background:#142F70;color:#fff;padding:clamp(28px,4vw,52px) var(--pad)}
+.offer>div{display:grid;gap:8px;padding:clamp(22px,2.6vw,32px) 0}
+.offer>div+div{border-top:1px solid #ffffff59}
+.offer p{font-size:1.1875rem;line-height:1.5;max-width:54ch}
 .care,.plans,.work{padding:clamp(60px,8vw,108px) var(--pad)}
 .care{display:grid;gap:44px}
 .care__text>p{color:var(--soft);max-width:52ch}.care h2+p{margin-top:16px;margin-bottom:10px}
@@ -80,12 +63,11 @@ footer span{font-weight:650;margin-right:auto}footer a{color:var(--ink)}
 .plans tr{border-top:1px solid var(--line);padding:18px 0}.plans tbody td{padding-top:5px}.plans tbody td+td{color:var(--soft)}
 }
 @media(min-width:760px){
-.top nav a:not(.top__cta){display:block}.site__nav span{display:block}
-#try{grid-template-columns:minmax(0,360px) 200px}
-.site__main{grid-template-columns:1.45fr 1fr}
+.top nav a:not(.top__cta){display:block}
 .contact form{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}
 }
 @media(min-width:960px){
+.offer>div{grid-template-columns:1.35fr 1fr;gap:72px;align-items:baseline}.offer h2{font-size:2.6rem}
 .intro{grid-template-columns:1.35fr 1fr;gap:72px;align-items:end}
 .care{grid-template-columns:1fr 1.25fr;gap:88px}
 .work,.contact{grid-template-columns:1fr 1.6fr;gap:72px}
