@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kundappen, demo | Beatnivo</title>
+<meta name="description" content="Prova en demo av Beatnivos kundapp: statistik, godkänn ändringar och be om nya.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="theme-color" content="#11275E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/app/app.css?v=3">
+<script src="/app/demo/demo.js?v=2" defer></script>
+</head>
+<body>
+<p class="demo">Demo med påhittade siffror. Inget du skriver skickas. <a href="/hemsideservice/#kundapp">Till Beatnivo</a></p>
+<div class="app">
+<header><p>Exempelsnickaren</p><span>Påhittat företag</span></header>
+<main>
+<section id="v-oversikt" aria-labelledby="h1">
+<div class="rad"><h1 id="h1">Besök</h1><div class="val" role="group" aria-label="Period"><button type="button" data-p="7" aria-pressed="true">7 dagar</button><button type="button" data-p="30" aria-pressed="false">30 dagar</button></div></div>
+<p class="tal" id="tal"></p><p class="jmf" id="jmf"></p>
+<div class="diagram" id="diagram" role="img"></div><p class="axel" id="axel"></p>
+<dl class="fakta"><div><dt>Tryckte på Ring</dt><dd id="ring"></dd></div><div><dt>Skickade offertfråga</dt><dd id="offert"></dd></div></dl>
+<h2>Sidorna de tittar på</h2><ol class="sidor" id="sidor"></ol>
+</section>
+<section id="v-godkann" aria-labelledby="h2" hidden><h1 id="h2">Godkänn</h1><p class="under">Inget publiceras förrän du har sagt ja.</p><div id="forslag"></div></section>
+<section id="v-be" aria-labelledby="h3" hidden><h1 id="h3">Be om en ändring</h1>
+<form id="form" novalidate><label for="text">Vad vill du ändra?</label><textarea id="text" rows="4" placeholder="Vi har stängt den 23 januari."></textarea>
+<p class="tips" id="tips"></p><p id="fel" role="alert"></p><button class="knapp" type="submit">Skicka</button></form>
+<h2>Dina ändringar</h2><ul class="lista" id="lista"></ul></section>
+</main>
+<p id="besked" role="status"></p>
+<nav aria-label="Appens delar"><button type="button" data-v="oversikt" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7M12 20V4M20 20v-11"/></svg>Statistik</button><button type="button" data-v="godkann"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Godkänn<b id="antal"></b></button><button type="button" data-v="be"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Be om ändring</button></nav>
+</div>
+<noscript><p class="demo">Demon behöver JavaScript.</p></noscript>
+</body>
+</html>
