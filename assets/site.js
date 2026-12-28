@@ -2,6 +2,13 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
 
+  // Besöksräknare (GoatCounter): inga kakor, inget sparas i webbläsaren
+  if (location.hostname === "beatnivo.com" && !navigator.webdriver) {
+    var kan = document.querySelector('link[rel="canonical"]'), e = encodeURIComponent;
+    new Image().src = "https://beatnivo.goatcounter.com/count?p=" + e(kan ? location.pathname : "/404") + "&t=" + e(document.title) +
+      "&r=" + e(document.referrer) + "&s=" + e(screen.width + "," + screen.height + "," + (window.devicePixelRatio || 1)) + "&rnd=" + Math.random().toString(36).slice(2, 8);
+  }
+
   // Mobilmeny: stäng med Escape eller klick utanför
   var meny = document.querySelector(".mobilmeny");
   document.addEventListener("keydown", function (e) {
