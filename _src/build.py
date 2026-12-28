@@ -49,7 +49,7 @@ STEG = '''<ol class="steg"><li><h3>Du berättar om ditt företag</h3><p>Vad ni g
 <li><h3>Du granskar och godkänner</h3><p>Du får en länk, tittar i lugn och ro och säger vad som ska ändras.</p></li>
 <li><h3>Vi publicerar och hjälper dig vidare</h3><p>Vi kopplar domänen, och sedan kan vi sköta sidan åt dig.</p></li></ol>'''
 
-SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>Sidan hålls igång och domänen förnyas i tid</li><li>Uppgraderingar, så att den fungerar i nya mobiler och webbläsare</li><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>Säker anslutning, säkerhetskopior och säkerhetsuppdateringar</li><li>En kontaktväg: du mejlar eller ringer, vi gör</li></ul></div>
+SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>Sidan hålls igång och domänen förnyas i tid</li><li>Uppgraderingar, så att den fungerar i nya mobiler och webbläsare</li><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>Säker anslutning, säkerhetskopior och säkerhetsuppdateringar</li><li>En kontaktväg: du säger till, vi gör</li></ul></div>
 <div><h3>Det här får du ett pris på först</h3><ul class="plus"><li>Nya undersidor</li><li>Nya funktioner, som bokning eller butik</li><li>En helt ny design</li><li>Domänens årsavgift, till självkostnad</li></ul></div></div>'''
 
 CITAT = '<figure class="citat"><blockquote>”Enkelt, billigt och väldigt snabb responstid!”</blockquote><figcaption>NexGen MediQ</figcaption></figure>'
