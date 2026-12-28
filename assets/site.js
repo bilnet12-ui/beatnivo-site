@@ -37,6 +37,17 @@
       return;
     }
     $("fel").textContent = "";
+    var knapp = form.querySelector("button[type=submit]"); if (knapp.disabled) return;
+    knapp.disabled = true; knapp.textContent = "Skickar…";
+    fetch("https://rozbthuxamlavjucnsgo.supabase.co/rest/v1/rpc/skicka_forfragan", { method: "POST", credentials: "omit",
+      headers: { "Content-Type": "application/json", apikey: "sb_publishable_aOFLUFZEYz9nuWw07qkeGA_XMjzFWKa" },
+      body: JSON.stringify({ p_namn: f.namn.value, p_foretag: f.foretag.value, p_epost: f.epost.value, p_typ: f.typ.value, p_behov: f.behov.value, p_budget: f.budget.value, p_webb: f.webb.value }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); $("tack-text").textContent = "Vi läser den och svarar till " + f.epost.value.trim() + "."; visa($("tack")); }, function () { reserv(); })
+      .catch(reserv).finally(function () { knapp.disabled = false; knapp.textContent = "Skicka förfrågan"; });
+  });
+  function visa(ruta) { form.hidden = true; ruta.hidden = false; ruta.focus({ preventScroll: true }); ruta.scrollIntoView(); }
+  // Går det inte att skicka får kunden texten som ett färdigt mejl
+  function reserv() {
     var amne = "Offert på hemsida: " + f.foretag.value.trim();
     var text = "Hej!\n\nJag vill ha en offert på en hemsida.\n\nNamn: " + f.namn.value.trim() + "\nFöretag: " + f.foretag.value.trim() +
       "\nE-post: " + f.epost.value.trim() + "\nTyp av hemsida: " + f.typ.value + (f.budget.value ? "\nBudget: " + f.budget.value : "") + "\n\n" + f.behov.value.trim();
@@ -44,9 +55,8 @@
     $("k-mejl").href = "mailto:" + till + "?" + q;
     $("k-gmail").href = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(till) + "&su=" + encodeURIComponent(amne) + "&body=" + encodeURIComponent(text);
     $("k-text").value = "Till: " + till + "\nÄmne: " + amne + "\n\n" + text;
-    $("k-status").textContent = "";
-    form.hidden = true; klart.hidden = false; klart.focus({ preventScroll: true }); klart.scrollIntoView();
-  });
+    $("k-status").textContent = ""; visa(klart);
+  }
   form.addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); });
   $("k-andra").addEventListener("click", function () { klart.hidden = true; form.hidden = false; f.namn.focus(); });
   $("k-kopiera").addEventListener("click", function () {

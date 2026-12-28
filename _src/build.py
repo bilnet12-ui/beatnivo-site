@@ -3,7 +3,7 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '28', '2026-12-28'
+BAS, V, DATUM = 'https://beatnivo.com', '31', '2026-12-28'
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -24,6 +24,7 @@ FAQ = [
  ('Vad händer om jag avslutar samarbetet?', 'Domänen är din och följer med dig. Uppsägningstid och vad som händer med själva sidan står i offerten.'),
  ('Ingår webbhotell?', 'Med hemsideservice ser vi till att sidan ligger uppe. Vill du sköta sidan själv berättar vi i offerten vad webbhotell kostar.'),
  ('Hur fungerar ändringar?', f'Säg vad du vill ändra, så gör vi det. Med hemsideservice för {SP} i månaden får du ändra texter, bilder, priser och öppettider hur ofta du vill. Nya sidor och nya funktioner får du ett pris på först. I kundappen ber du om ändringar och godkänner dem. Du kan också ringa eller mejla.'),
+ (f'Varför kostar servicen bara {SP}?', 'Priset gäller drift och ändringar av det som redan finns på sidan. Nya undersidor, nya funktioner och ny design ingår inte. Dem får du ett pris på innan vi börjar.'),
  ('Hur lång tid tar det?', 'Det beror på hur stor sidan är och hur snabbt vi får bilder och uppgifter från dig. Du får en tidsplan tillsammans med offerten.'),
  ('Kan jag få hjälp med SEO?', 'Ja. Vi gör grunderna på alla sidor vi bygger: tydliga titlar, beskrivningar, rubriker och snabba bilder. Ingen kan lova en viss plats på Google, och det gör inte vi heller.'),
  ('Vad händer om jag vill bygga ut hemsidan?', 'Du kan börja litet och lägga till undersidor, bokning eller butik senare. Du får ett pris innan vi gör något.'),
@@ -32,15 +33,16 @@ FAQ = [
  ('Kan ni göra om hemsidan jag redan har?', 'Ja. Skicka adressen så säger vi vad som går att behålla och vad som bör göras om.'),
  ('Hur skyddar ni min hemsida?', f'I hemsideservice för {SP} i månaden ingår säker anslutning, säkerhetskopior, säkerhetsuppdateringar och hjälp att få upp sidan igen om något händer. Ingen kan lova att en hemsida aldrig drabbas, men vi gör den säkrare och lättare att återställa.'),
 ]
+START_FAQ = ['Vem äger min domän?', 'Hur fungerar ändringar?', 'Varför kostar servicen bara ' + SP + '?', 'Kan jag inte bygga hemsidan själv med AI?', 'Kan ni göra om hemsidan jag redan har?']
 def faq(lista): return '<div class="faq">' + ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in lista) + '</div>'
 
-def paket(niva='h3'):
+def paket(niva='h3', kort=False):
     ut = ''
     u = 'h4' if niva == 'h3' else 'h3'
     for p in P:
         li = lambda x: ''.join(f'<li>{i}</li>' for i in x)
         ut += f'''<article class="paket"><{niva}>{p["namn"]}</{niva}><p class="pris"><small>från</small> {nb(p["pris"])}</p><p>{p["for"]}</p>
-<{u}>Det här ingår</{u}><ul class="ja">{li(p["ingar"])}</ul><{u}>Kostar extra</{u}><ul class="plus">{li(p["extra"])}</ul>
+<{u}>Det här ingår</{u}><ul class="ja">{li(p["ingar"])}</ul>{"" if kort else f"""<{u}>Kostar extra</{u}><ul class="plus">{li(p["extra"])}</ul>"""}
 <a class="btn btn--linje" href="/kontakt/?typ={p["namn"]}">Fråga om {p["namn"]}</a></article>'''
     return f'<div class="paketrad">{ut}</div>'
 
@@ -65,11 +67,13 @@ FORM = f'''<form id="offert" class="form" novalidate>
 <p class="falt"><label for="f-typ">Typ av hemsida</label><select id="f-typ" name="typ"><option>Vet inte än</option><option value="Start">Start: en enkel sida</option><option value="Företag">Företag: flera undersidor</option><option value="Premium">Premium: butik eller bokning</option><option>Göra om min nuvarande sida</option><option>Hemsideservice</option></select></p>
 <p class="falt bred"><label for="f-behov">Vad behöver du?</label><textarea id="f-behov" name="behov" rows="4" required></textarea></p>
 <p class="falt bred"><label for="f-budget">Budget (frivilligt)</label><select id="f-budget" name="budget"><option value="">Vill inte ange</option><option>Under 3 000 kr</option><option>3 000–6 000 kr</option><option>6 000–10 000 kr</option><option>Över 10 000 kr</option></select></p>
+<p class="webb" aria-hidden="true"><label for="f-webb">Lämna tomt</label><input id="f-webb" name="webb" type="text" tabindex="-1" autocomplete="off"></p>
 <p id="fel" class="fel bred" role="alert"></p>
-<p class="bred"><button class="btn" type="submit">Skapa min förfrågan</button></p>
-<p class="bred liten">Du får ett färdigt mejl som du skickar själv. Läs om hur vi hanterar <a href="/integritet/">dina uppgifter</a>.</p>
+<p class="bred"><button class="btn" type="submit">Skicka förfrågan</button></p>
+<p class="bred liten">Vi använder uppgifterna för att svara dig. Läs om hur vi hanterar <a href="/integritet/">dina uppgifter</a>.</p>
 </form>
-<div id="klart" class="klart" tabindex="-1" hidden><h3>Din förfrågan är klar att skicka</h3><p>Välj hur du vill skicka den. Den går till {MAIL}.</p>
+<div id="tack" class="klart" tabindex="-1" hidden><h3>Tack, din förfrågan är skickad</h3><p id="tack-text"></p></div>
+<div id="klart" class="klart" tabindex="-1" hidden><h3>Det gick inte att skicka härifrån</h3><p>Texten är kvar. Skicka den som ett vanligt mejl till {MAIL} i stället, eller ring {TEL}.</p>
 <p class="knappar"><a class="btn" id="k-mejl" href="mailto:{MAIL}">Öppna i mejlappen</a><a class="btn btn--linje" id="k-gmail" href="https://mail.google.com/" target="_blank" rel="noopener">Öppna i Gmail</a><button class="btn btn--linje" id="k-kopiera" type="button">Kopiera texten</button></p>
 <p id="k-status" role="status"></p><textarea id="k-text" rows="9" readonly aria-label="Din förfrågan"></textarea><p><button class="lank" id="k-andra" type="button">Ändra uppgifterna</button></p></div>
 <noscript><p>Formuläret behöver JavaScript. Mejla oss gärna direkt på {MAIL}.</p></noscript>'''
@@ -77,7 +81,7 @@ FORM = f'''<form id="offert" class="form" novalidate>
 def slut(rubrik='Redo att ge ditt företag en professionell hemsida?', text='Berätta om ditt företag så hjälper vi dig hitta rätt lösning.'):
     return f'<section class="band slut"><div><h2>{rubrik}</h2><p>{text}</p></div><p class="knappar"><a class="btn btn--vit" href="/kontakt/">Få en kostnadsfri offert</a>{TEL}</p></section>'
 
-ORG = {"@type": "Organization", "@id": BAS + "/#org", "name": "Beatnivo", "url": BAS + "/", "logo": BAS + "/apple-touch-icon.png", "email": MAIL, "description": "Bygger hemsidor åt småföretag och sköter dem efteråt.", "knowsLanguage": "sv", "knowsAbout": ["Hemsidor för småföretag", "Webbshop", "Bokning på hemsida", "Underhåll av hemsida"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": MAIL, "telephone": D["telefon_lank"], "availableLanguage": "sv"}}
+ORG = {"@type": "Organization", "@id": BAS + "/#org", "name": "Beatnivo", "url": BAS + "/", "logo": BAS + "/apple-touch-icon.png", "email": MAIL, "description": "Bygger hemsidor åt företag och sköter dem efteråt.", "knowsLanguage": "sv", "knowsAbout": ["Hemsidor för företag", "Webbshop", "Bokning på hemsida", "Underhåll av hemsida"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": MAIL, "telephone": D["telefon_lank"], "availableLanguage": "sv"}}
 def tjanst(namn, url, belopp, besk, manad=False):
     o = {"@type": "Offer", "priceCurrency": "SEK", "url": BAS + url}
     o["priceSpecification"] = {"@type": "UnitPriceSpecification", "priceCurrency": "SEK", **({"price": belopp, "unitCode": "MON"} if manad else {"minPrice": belopp})}
@@ -123,7 +127,7 @@ def sida(url, titel, besk, kropp, data=(), krumma=None, index=True):
 {kr}{kropp}
 </main>
 <footer><div><a class="marke" href="/">Beatnivo</a><p>Du driver ditt företag. Vi tar hand om din hemsida.</p><p>{TEL}<br><a href="mailto:{MAIL}">{MAIL}</a></p></div>
-<nav aria-label="Tjänster"><b>Tjänster</b><a href="/hemsida-smaforetag/">Hemsida till småföretag</a><a href="/webbshop-bokning/">Butik och bokning</a><a href="/hemsideservice/">Hemsideservice</a><a href="/priser/">Priser</a></nav>
+<nav aria-label="Tjänster"><b>Tjänster</b><a href="/hemsida-smaforetag/">Hemsida till företag</a><a href="/webbshop-bokning/">Butik och bokning</a><a href="/hemsideservice/">Hemsideservice</a><a href="/priser/">Priser</a></nav>
 <nav aria-label="För dig som är"><b>För dig som är</b><a href="/hemsida-hantverkare/">Hantverkare</a><a href="/hemsida-salong/">Frisör eller salong</a><a href="/hemsida-restaurang/">Restaurang eller café</a><a href="/guide-foretagshemsida/">Ny på hemsidor: guide</a></nav>
 <nav aria-label="Beatnivo"><b>Beatnivo</b><a href="/jobb/">Våra jobb</a><a href="/om/">Om oss</a><a href="/fragor/">Vanliga frågor</a><a href="/kontakt/">Kontakt</a><a href="/integritet/">Integritet och kakor</a></nav></footer>
 </body>
@@ -138,7 +142,7 @@ def huvud(h1, ingress, knapp=True):
     return f'<section class="huvud"><h1>{h1}</h1><p class="ingress">{ingress}</p>' + (f'<p class="knappar">{CTA}</p>' if knapp else '') + '</section>'
 
 # ---------- Startsida
-sida('/', 'Hemsida till småföretag utan krångel | Beatnivo', f'Vi bygger en professionell hemsida åt ditt företag och hjälper dig hålla den uppdaterad. Från {P[0]["pris"]}. Få en kostnadsfri offert.', f'''
+sida('/', 'Hemsida till företag utan krångel | Beatnivo', f'Vi bygger en professionell hemsida åt ditt företag och hjälper dig hålla den uppdaterad. Från {P[0]["pris"]}. Få en kostnadsfri offert.', f'''
 <section class="hero"><div class="hero__text"><h1>En professionell hemsida. Utan krångel.</h1>
 <p class="ingress">Vi bygger din hemsida och hjälper dig hålla den uppdaterad. Du fokuserar på företaget – vi tar hand om resten.</p>
 <p class="knappar">{CTA}<a class="btn btn--linje" href="/jobb/">Se våra hemsidor</a></p>
@@ -148,43 +152,34 @@ sida('/', 'Hemsida till småföretag utan krångel | Beatnivo', f'Vi bygger en p
 <section class="problem"><h2>Du driver ditt företag.<br>Vi tar hand om din hemsida.</h2>
 <div class="par"><div class="par__rad par__topp" aria-hidden="true"><span>Så är det ofta</span><span>Så gör vi</span></div>
 <div class="par__rad"><h3>Det är dyrt att anlita en webbyrå</h3><p>Du ser våra priser här på sidan och får ett fast besked i offerten.</p></div>
-<div class="par__rad"><h3>Det är svårt att bygga själv</h3><p>Vi gör design, texter och teknik. Du säger vad du tycker.</p></div>
 <div class="par__rad"><h3>Det tar tid att uppdatera</h3><p>Säg vad som ska ändras, så gör vi det.</p></div>
-<div class="par__rad"><h3>AI kan ju bygga en sida åt mig</h3><p>Ja, ett första utkast. Vi gör resten: rätt texter och bilder, domän, Google och ändringarna som kommer sedan.</p></div>
-<div class="par__rad"><h3>Man vet inte var man ska börja</h3><p>Berätta vad du gör. Vi föreslår vad sidan behöver.</p></div></div></section>
+<div class="par__rad"><h3>AI kan ju bygga en sida åt mig</h3><p>Ja, ett första utkast. Vi gör resten: rätt texter och bilder, domän, Google och ändringarna som kommer sedan.</p></div></div></section>
 {APP}
 
-
-<section class="grå"><h2>Det här hjälper vi dig med</h2>
-<div class="tjanster"><a class="kort kort--stor" href="/hemsida-smaforetag/"><h3>Hemsida för småföretag</h3><p>Kunden ser direkt vad du gör, var du finns och hur man når dig.</p><span class="fran">Från {pris["Start"]}</span></a>
-<a class="kort" href="/hemsida-smaforetag/#undersidor"><h3>Företagssida med undersidor</h3><p>En egen sida för varje tjänst, så att kunden hittar rätt.</p><span class="fran">Från {pris["Företag"]}</span></a>
-<a class="kort" href="/webbshop-bokning/#butik"><h3>Webbshop</h3><p>Sälj även när du har stängt.</p><span class="fran">Från {pris["Premium"]}</span></a>
-<a class="kort" href="/webbshop-bokning/#bokning"><h3>Bokning</h3><p>Kunden bokar själv, så slipper du ringa runt.</p><span class="fran">Från {pris["Premium"]}</span></a>
-<a class="kort" href="/hemsideservice/"><h3>Löpande hemsideservice</h3><p>Du behöver inte tänka på tekniken.</p><span class="fran">{SP} per månad</span></a></div></section>
 
 <section><h2>Så fungerar det</h2>{STEG}</section>
 
 <section class="jobb"><div><h2>Hemsidan vi byggde åt NexGen MediQ</h2><p>De säljer medicinteknik till sjukvården i Norden. Vi har gjort hela sidan, på fyra språk, och sköter den i dag.</p>{CITAT}<p class="knappar"><a class="btn btn--linje" href="/jobb/">Läs om jobbet</a></p></div>
 <div class="ram">{bild("nexgen-kardiologi", "Sidan Kardiologi på nexgenmediq.com med tre produktområden", 1345, 840, 720, "(min-width:1000px) 640px, 92vw")}</div></section>
 
-<section id="priser"><h2>Tydliga priser</h2><p class="under">Välj det som ligger närmast. Det exakta priset får du i offerten, innan vi börjar.</p>{paket()}</section>
+<section id="priser"><h2>Tydliga priser</h2><p class="under">Välj det som ligger närmast. Det exakta priset får du i offerten, innan vi börjar. <a href="/priser/">Se vad som kostar extra</a></p>{paket(kort=True)}</section>
 
-<section class="band"><div class="service"><div><h2>Hemsideservice</h2><p class="pris">{SP} <small>per månad</small></p><p>Du behöver inte tänka på tekniken. Vi håller hemsidan igång och uppdaterad.</p><p><a href="/hemsideservice/">Mer om hemsideservice</a></p></div>{SERVICE}</div></section>
+<section class="band"><div class="service"><div><h2>Hemsideservice</h2><p class="pris">{SP} <small>per månad</small></p><p>Vi håller hemsidan igång, säker och uppdaterad. Du säger till, vi gör.</p></div><div><ul class="ja"><li>Obegränsat med ändringar av texter, bilder, priser och öppettider</li><li>Uppgraderingar, säkerhetskopior och säker anslutning</li><li>Kundappen, med statistik och dina ändringar</li></ul><p class="knappar"><a class="btn btn--vit" href="/hemsideservice/">Se allt som ingår</a></p></div></div></section>
 
 
-<section class="fragor"><div><h2>Bra att veta innan du bestämmer dig</h2><p><a href="/fragor/">Alla vanliga frågor</a></p></div>{faq(FAQ[1:9])}</section>
+<section class="fragor"><div><h2>Bra att veta innan du bestämmer dig</h2><p><a href="/fragor/">Alla vanliga frågor</a></p></div>{faq([x for x in FAQ if x[0] in START_FAQ])}</section>
 
 <section class="offert grå" id="offert-form"><div><h2>Redo att ge ditt företag en professionell hemsida?</h2><p>Berätta om ditt företag så hjälper vi dig hitta rätt lösning.</p><p>Hellre ringa eller mejla? {TEL} eller <a href="mailto:{MAIL}">{MAIL}</a></p></div><div>{FORM}</div></section>''',
  [{"@type": "WebSite", "name": "Beatnivo", "url": BAS + "/", "inLanguage": "sv"}])
 
 # ---------- Tjänster
-sida('/hemsida-smaforetag/', f'Hemsida till småföretag från {P[0]["pris"]} | Beatnivo', 'Vi bygger företagshemsidor åt hantverkare, salonger, caféer, konsulter och andra småföretag. Du berättar, vi gör jobbet.', huvud('Hemsida till småföretag', 'Din hemsida ska göra en sak: få rätt kunder att höra av sig. Vi bygger den åt dig, från första texten till färdig sida.') + f'''
+sida('/hemsida-smaforetag/', f'Hemsida till företag från {P[0]["pris"]} | Beatnivo', 'Vi bygger företagshemsidor åt hantverkare, salonger, caféer, konsulter och andra företag. Du berättar, vi gör jobbet.', huvud('Hemsida till företag', 'Din hemsida ska göra en sak: få rätt kunder att höra av sig. Vi bygger den åt dig, från första texten till färdig sida.') + f'''
 <section class="grå"><h2>Vad din kund vill veta</h2><div class="tre"><div><h3>Gör ni det jag behöver?</h3><p>Dina tjänster står högst upp, med ord som kunden själv använder.</p></div><div><h3>Kan jag lita på er?</h3><p>Bilder från riktiga jobb, vilka ni är och var ni finns.</p></div><div><h3>Hur får jag tag på er?</h3><p>Telefon, mejl eller formulär ligger alltid nära, även i mobilen.</p></div></div></section>
 <section class="text2"><h2>Exempel på vad olika företag behöver</h2><div><h3><a href="/hemsida-hantverkare/">Hantverkare</a></h3><p>Bilder på färdiga jobb, vilka tjänster du tar och ett enkelt sätt att be om offert.</p><h3><a href="/hemsida-salong/">Frisörer och skönhetssalonger</a></h3><p>Behandlingar med priser, öppettider och bokning.</p><h3><a href="/hemsida-restaurang/">Restauranger och caféer</a></h3><p>Meny, öppettider och karta, lätt att läsa på väg dit.</p><h3>Konsulter och tjänsteföretag</h3><p>Vad du hjälper till med, för vem, och hur ett första samtal går till.</p></div></section>
 <section class="text2" id="undersidor"><h2>En sida eller flera?</h2><div><p><b>En sida räcker</b> om du har några få tjänster och mest vill finnas på nätet. Det är paketet Start, från {pris["Start"]}.</p><p><b>Flera undersidor passar</b> om du har olika tjänster som kunder söker efter var för sig. En egen sida om till exempel badrum är lättare att hitta på Google än en rad i en lista. Det är paketet Företag, från {pris["Företag"]}.</p><p><a href="/priser/">Jämför paketen</a> eller <a href="/jobb/">se en sida vi har byggt</a>.</p></div></section>
-<section><h2>Så fungerar det</h2>{STEG}</section>''' + slut(), [tjanst('Hemsida till småföretag', '/hemsida-smaforetag/', P[0]['belopp'], 'Design, texter och bygge av hemsida till småföretag.')], 'Hemsidor')
+<section><h2>Så fungerar det</h2>{STEG}</section>''' + slut(), [tjanst('Hemsida till företag', '/hemsida-smaforetag/', P[0]['belopp'], 'Design, texter och bygge av hemsida till företag.')], 'Hemsidor')
 
-sida('/webbshop-bokning/', f'Webbshop eller bokning på hemsidan från {P[2]["pris"]} | Beatnivo', 'Låt kunden handla eller boka tid direkt på din hemsida. Vi bygger webbshop och bokningslösning åt småföretag.', huvud('Webbshop och bokning på din hemsida', f'Låt kunden handla eller boka när det passar dem. Vi bygger lösningen och visar hur du använder den. Från {pris["Premium"]}.') + f'''
+sida('/webbshop-bokning/', f'Webbshop eller bokning på hemsidan från {P[2]["pris"]} | Beatnivo', 'Låt kunden handla eller boka tid direkt på din hemsida. Vi bygger webbshop och bokningslösning åt företag.', huvud('Webbshop och bokning på din hemsida', f'Låt kunden handla eller boka när det passar dem. Vi bygger lösningen och visar hur du använder den. Från {pris["Premium"]}.') + f'''
 <section class="text2" id="butik"><h2>Webbshop</h2><div><p>Passar dig som vill sälja varor även när butiken är stängd, eller som inte har någon butik alls.</p><ul class="ja"><li>Produkter med bild, pris och beskrivning</li><li>Betalning direkt på sidan</li><li>Genomgång av hur du lägger in varor och hanterar ordrar</li></ul></div></section>
 <section class="text2" id="bokning"><h2>Bokning</h2><div><p>Passar salonger, konsulter och andra som arbetar med tider. Kunden ser vad som är ledigt och bokar själv.</p><ul class="ja"><li>Kalender på din egen hemsida</li><li>Dina tjänster att välja mellan</li><li>Genomgång av hur du ändrar tider</li></ul></div></section>
 <section class="text2"><h2>Bra att veta om kostnader</h2><div><p>Betaltjänster och bokningssystem kan ha egna avgifter. Vi föreslår en lösning och skriver ut vad den kostar i offerten, så att du slipper överraskningar.</p><p>Behöver du inte butik eller bokning än? Börja med en <a href="/hemsida-smaforetag/">enklare hemsida</a> och bygg ut senare.</p></div></section>''' + slut('Vill du sälja eller ta bokningar på nätet?', 'Berätta vad du säljer eller vilka tider du erbjuder, så föreslår vi en lösning.'), [tjanst('Webbshop och bokning', '/webbshop-bokning/', P[2]['belopp'], 'Hemsida med webbshop eller bokningskalender.')], 'Butik och bokning')
@@ -252,8 +247,9 @@ sida('/jobb/', 'Hemsidor vi har byggt | Beatnivo', 'Se hemsidan vi byggde åt Ne
 <div><p>NexGen MediQ säljer medicinteknisk utrustning till sjukvården i Sverige, Norge och på Island. Sidan behövde fungera för flera länder och göra det lätt att hitta rätt bland många produkter.</p><p>Sidan finns på svenska, norska, isländska och engelska. Produkterna är ordnade efter vårdområde. Upphandlare har en egen sida, och den som är intresserad kan boka en visning.</p>{CITAT}</div></div>
 <div class="ram">{bild("nexgen-kardiologi", "Sidan Kardiologi på nexgenmediq.com med tre produktområden", 1345, 840, 720, "(min-width:1240px) 1160px, 92vw")}</div></article>''' + slut('Vill du ha en egen sida att visa upp?'), [{"@type": "CreativeWork", "name": "Hemsida för NexGen MediQ", "url": "https://www.nexgenmediq.com/", "creator": {"@id": BAS + "/#org"}}], 'Våra jobb')
 
-sida('/om/', 'Om Beatnivo – vi bygger hemsidor åt småföretag', 'Beatnivo bygger hemsidor åt småföretag och sköter dem efteråt. Läs om hur vi arbetar.', huvud('Du driver ditt företag. Vi tar hand om din hemsida.', 'Beatnivo bygger hemsidor åt småföretag och sköter dem efteråt.', False) + f'''
-<section class="text2 tatt"><h2>Därför finns vi</h2><div><p>Många som driver ett litet företag vet att de borde ha en bra hemsida, men har varken tid eller lust att lära sig hur man gör. Det ska inte behöva stoppa någon. Därför gör vi hela jobbet och pratar vanlig svenska under tiden.</p></div></section>
+sida('/om/', 'Om Beatnivo – vi bygger hemsidor åt företag', 'Beatnivo bygger hemsidor åt företag och sköter dem efteråt. Läs om hur vi arbetar.', huvud('Du driver ditt företag. Vi tar hand om din hemsida.', 'Beatnivo bygger hemsidor åt företag och sköter dem efteråt.', False) + f'''
+<section class="text2 tatt"><h2>Därför finns vi</h2><div><p>Många företagare vet att de borde ha en bra hemsida, men har varken tid eller lust att lära sig hur man gör. Det ska inte behöva stoppa någon. Därför gör vi hela jobbet och pratar vanlig svenska under tiden.</p></div></section>
+<section class="text2 grå"><h2>Det här kan du kontrollera själv</h2><div><h3>Ett riktigt jobb</h3><p>Vi har byggt <a href="https://nexgenmediq.com" rel="noopener">nexgenmediq.com</a>, på fyra språk, och sköter sidan i dag. Gå in och titta.</p>{CITAT}<h3>Öppna priser</h3><p>Alla priser står på <a href="/priser/">prissidan</a>. Du behöver inte ringa för att få veta vad det kostar.</p><h3>Appen</h3><p>Du kan <a href="/app/demo/">prova kundappen</a> innan du bestämmer dig.</p></div></section>
 <section class="text2"><h2>Så arbetar vi</h2><div><h3>Du vet priset innan</h3><p>Allt står i offerten: vad som ingår, vad det kostar och vad som gäller.</p><h3>Du bestämmer</h3><p>Inget publiceras förrän du har sett det och sagt ja.</p><h3>Domänen är din</h3><p>Den står på ditt företag, inte på oss.</p><h3>Vi finns kvar</h3><p>Med <a href="/hemsideservice/">hemsideservice</a> säger du till när något ska ändras. Så arbetar vi med <a href="/jobb/">NexGen MediQ</a> i dag.</p></div></section>''' + slut(), [], 'Om oss')
 
 sida('/fragor/', 'Vanliga frågor om hemsida till företag | Beatnivo', 'Svar om pris, domän, ändringar, webbhotell, SEO och hur det går till när vi bygger din hemsida.', huvud('Vanliga frågor', 'Hittar du inte svaret? Mejla så svarar vi.', False) + f'<section class="tatt smal">{faq(FAQ)}</section>' + slut(), [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}], 'Vanliga frågor')
@@ -264,12 +260,12 @@ sida('/integritet/', 'Integritet och kakor | Beatnivo', 'Så hanterar Beatnivo d
 <h2 id="kakor">Kakor (cookies)</h2><p>Vi använder inga kakor och sparar inget i din webbläsare när du besöker beatnivo.com. Loggar du in i kundappen sparas din inloggning i webbläsaren, så att du slipper logga in varje gång. Den försvinner när du loggar ut. Börjar vi med kakor frågar vi dig först och skriver här vilka det gäller.</p>
 <h2 id="besok">Så räknar vi besök</h2><p>Vi räknar hur många som besöker sidan med tjänsten GoatCounter. Då ser vi vilka sidor som lästs, vilken sida besökarna kom från, vilket land de är i, språk, typ av webbläsare och skärmbredd. Det går inte att se vem du är. GoatCounter använder din IP-adress för att inte räkna samma besök två gånger. Den ligger i minnet i högst åtta timmar och sparas inte i statistiken. Uppgifterna finns på servrar i Finland och Tyskland. Läs mer i <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounters integritetspolicy</a>.</p><p>Vi har också en egen räknare, samma som våra kunder kan ha på sina hemsidor. Den sparar bara antal per dag: besök, visade sidor, tryck på telefonnumret och ifyllda formulär. Den sparar inte vem du är. Siffrorna ligger hos Supabase i Frankfurt, som kan logga tekniska uppgifter, som IP-adress, av säkerhetsskäl.</p>
 <h2 id="appen">Kundappen</h2><p>Har du ett konto i kundappen sparar vi din e-post, ditt lösenord i krypterad form och de ändringar du ber om eller godkänner. Vi använder det bara för att sköta din hemsida. Uppgifterna ligger hos Supabase i Frankfurt. Vill du att kontot tas bort säger du till.</p>
-<h2>När du ber om en offert</h2><p>Formuläret skickar inget själv. Det gör i ordning ett mejl med det du skrivit: namn, företag, e-post, typ av hemsida, behov och eventuell budget. Du väljer själv om du vill skicka det till <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+<h2>När du ber om en offert</h2><p>När du skickar formuläret sparar vi det du skrivit: namn, företag, e-post, typ av hemsida, behov och eventuell budget. Uppgifterna ligger hos Supabase i Frankfurt och bara Beatnivo kan läsa dem.</p>
 <h2>Vad vi använder uppgifterna till</h2><p>Vi använder dem för att svara dig, ta fram en offert och, om du blir kund, göra jobbet. Vi säljer dem inte och använder dem inte till reklam. Mejlen hanteras i Gmail, som drivs av Google.</p><p>Vi tar bort förfrågningar som inte leder till något när vi inte längre behöver dem. Uppgifter om kunder sparas så länge lagen kräver det, till exempel för bokföring.</p>
 <h2>Dina rättigheter</h2><p>Du kan be att få se, rätta eller ta bort de uppgifter vi har om dig. Mejla <a href="mailto:{MAIL}">{MAIL}</a>. Är du missnöjd med hur vi hanterar dem kan du klaga hos Integritetsskyddsmyndigheten.</p>
 <h2>Var sidan ligger</h2><p>Sidan ligger på GitHub Pages. GitHub kan logga tekniska uppgifter, som IP-adress, av säkerhetsskäl.</p></section>''', [], 'Integritet')
 
-sida('/404', 'Sidan finns inte | Beatnivo', 'Sidan finns inte.', '<section class="huvud"><h1>Sidan finns inte</h1><p class="ingress">Adressen kan ha ändrats. Spelen som låg här tidigare är borttagna, och Beatnivo bygger nu hemsidor åt småföretag.</p><p class="knappar"><a class="btn" href="/">Till startsidan</a><a class="btn btn--linje" href="/kontakt/">Kontakta oss</a></p></section>', index=False)
+sida('/404', 'Sidan finns inte | Beatnivo', 'Sidan finns inte.', '<section class="huvud"><h1>Sidan finns inte</h1><p class="ingress">Adressen kan ha ändrats. Spelen som låg här tidigare är borttagna, och Beatnivo bygger nu hemsidor åt företag.</p><p class="knappar"><a class="btn" href="/">Till startsidan</a><a class="btn btn--linje" href="/kontakt/">Kontakta oss</a></p></section>', index=False)
 
 open(os.path.join(ROT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BAS}{u}</loc><lastmod>{DATUM}</lastmod></url>\n' for u in SIDOR) + '</urlset>\n')
 open(os.path.join(ROT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /_src/\n\nSitemap: {BAS}/sitemap.xml\n')
@@ -277,10 +273,10 @@ print('Byggde', len(SIDOR), 'sidor')
 
 # ---------- llms.txt: kort fakta för AI-tjänster
 ren = lambda x: html.unescape(x).replace('\xa0', ' ')
-rad = [f'# Beatnivo', '', f'> Beatnivo bygger hemsidor åt svenska småföretag och sköter dem efteråt. Hemsida från {P[0]["pris"]}. Löpande service för {D["service_pris"]} i månaden. Kontakt: {MAIL}, {D["telefon"]}', '',
+rad = [f'# Beatnivo', '', f'> Beatnivo bygger hemsidor åt företag i Sverige och sköter dem efteråt. Hemsida från {P[0]["pris"]}. Löpande service för {D["service_pris"]} i månaden. Kontakt: {MAIL}, {D["telefon"]}', '',
  'Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast och godkänner innan något publiceras. Domänen registreras i kundens namn och debiteras till självkostnad.', '', '## Priser', '']
 rad += [f'- {p["namn"]}, från {p["pris"]}: {p["for"]} Ingår: {"; ".join(p["ingar"])}. Kostar extra: {"; ".join(p["extra"])}.' for p in P]
 rad += [f'- Hemsideservice, {D["service_pris"]} per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.', '', '## Kundappen', '', f'Ingår i hemsideservice för {D["service_pris"]} i månaden. Kunden ser besöken på sin hemsida, godkänner ändringar innan de publiceras och ber om nya ändringar. Fungerar i mobilens webbläsare. Demo: {BAS}/app/demo/', '', '## Sidor', '']
-rad += [f'- [{n}]({BAS}{u}): {b}' for u, n, b in [('/hemsida-smaforetag/', 'Hemsida till småföretag', 'vad som ingår och vad olika företag behöver'), ('/webbshop-bokning/', 'Webbshop och bokning', 'sälja eller ta bokningar på hemsidan'), ('/hemsideservice/', 'Hemsideservice', 'underhåll och ändringar'), ('/priser/', 'Priser', 'paket, tillägg och domän'), ('/hemsida-hantverkare/', 'Hemsida till hantverkare', 'innehåll, bilder och offertförfrågningar'), ('/hemsida-salong/', 'Hemsida till frisör och salong', 'prislista, öppettider och bokning'), ('/hemsida-restaurang/', 'Hemsida till restaurang och café', 'meny, öppettider och karta'), ('/guide-foretagshemsida/', 'Guide: skapa företagshemsida', 'åtta steg för den som är ny'), ('/jobb/', 'Våra jobb', 'hemsidan för NexGen MediQ, medicinteknik på fyra språk'), ('/om/', 'Om Beatnivo', 'hur vi arbetar'), ('/kontakt/', 'Kontakt', 'be om en kostnadsfri offert')]]
+rad += [f'- [{n}]({BAS}{u}): {b}' for u, n, b in [('/hemsida-smaforetag/', 'Hemsida till företag', 'vad som ingår och vad olika företag behöver'), ('/webbshop-bokning/', 'Webbshop och bokning', 'sälja eller ta bokningar på hemsidan'), ('/hemsideservice/', 'Hemsideservice', 'underhåll och ändringar'), ('/priser/', 'Priser', 'paket, tillägg och domän'), ('/hemsida-hantverkare/', 'Hemsida till hantverkare', 'innehåll, bilder och offertförfrågningar'), ('/hemsida-salong/', 'Hemsida till frisör och salong', 'prislista, öppettider och bokning'), ('/hemsida-restaurang/', 'Hemsida till restaurang och café', 'meny, öppettider och karta'), ('/guide-foretagshemsida/', 'Guide: skapa företagshemsida', 'åtta steg för den som är ny'), ('/jobb/', 'Våra jobb', 'hemsidan för NexGen MediQ, medicinteknik på fyra språk'), ('/om/', 'Om Beatnivo', 'hur vi arbetar'), ('/kontakt/', 'Kontakt', 'be om en kostnadsfri offert')]]
 rad += ['', '## Vanliga frågor', ''] + [f'### {q}\n\n{ren(a)}\n' for q, a in FAQ]
 open(os.path.join(ROT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(rad))

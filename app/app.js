@@ -23,7 +23,7 @@
     var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", IKON[namn]); s.append(p); return s;
   }
-  function rita() { main.replaceChildren.apply(main, arguments); }
+  function rita() { main.replaceChildren.apply(main, [].filter.call(arguments, Boolean)); }
   function besked(t) { $("besked").textContent = t; clearTimeout(besked.t); besked.t = setTimeout(function () { $("besked").textContent = ""; }, 4000); }
   function datum(s) { return new Date(s).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }); }
   function hel(s) { return Number(s).toLocaleString("sv-SE"); }
@@ -206,11 +206,15 @@
   var ASTATUS = { mottagen: ["Nytt", "nytt"], pagar: ["Du jobbar med det", "nu"], vantar: ["Väntar på kundens ja", ""], godkand: ["Godkänt, publicera", "nytt"], klar: ["Klart", "klar"] };
   async function admin() {
     sida = "admin"; topp("Beatnivo", "Alla kunder"); window.scrollTo(0, 0);
-    var x = await Promise.all([hamta("kunder?select=*&order=namn"), hamta("arenden?select=id,kund_id,rubrik,status,andrad&status=neq.klar&order=andrad.desc&limit=200")]), kunder = x[0], oppna = x[1];
+    var x = await Promise.all([hamta("kunder?select=*&order=namn"), hamta("arenden?select=id,kund_id,rubrik,status,andrad&status=neq.klar&order=andrad.desc&limit=200"), hamta("forfragningar?select=*&klar=eq.false&order=skapad.desc&limit=50")]), kunder = x[0], oppna = x[1], nya = x[2];
     if (sida !== "admin") return;
     var hos = {}; kunder.forEach(function (k) { hos[k.id] = k; });
     var gor = oppna.filter(function (a) { return a.status !== "vantar"; });
-    rita(h("h1", {}, "Att göra"), gor.length ? h("ul", { class: "lista kort" }, gor.map(function (a) { return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(hos[a.kund_id]); } }, h("span", { class: ASTATUS[a.status][1] }, ASTATUS[a.status][0] + ", " + hos[a.kund_id].namn), h("div", {}, a.rubrik))); })) : h("p", { class: "tomt" }, "Inget att göra just nu. Här hamnar det kunderna ber om."),
+    rita(nya.length ? h("h1", {}, nya.length === 1 ? "Ny förfrågan" : nya.length + " nya förfrågningar") : null, nya.length ? h("div", {}, nya.map(function (f) {
+      return h("article", { class: "forslag" }, h("span", { class: "status nytt" }, datum(f.skapad)), h("h2", {}, f.foretag), h("p", {}, f.namn + (f.typ ? ", " + f.typ : "") + (f.budget ? ", " + f.budget : "")), h("p", { class: "fritext" }, f.behov),
+        h("div", { class: "knappar" }, h("a", { class: "knapp", href: "mailto:" + encodeURIComponent(f.epost) + "?subject=" + encodeURIComponent("Er förfrågan om hemsida") }, "Svara"), h("button", { class: "knapp knapp--linje", type: "button", on: async function () { this.disabled = true; try { await rpc("admin_forfragan_klar", { p_id: f.id, p_klar: true }); await admin(); besked("Klarmarkerad"); } catch (e) { besked(felText(e)); this.disabled = false; } } }, "Klar")),
+        h("p", { class: "hjalp" }, f.epost));
+    })) : null, h("h1", {}, "Att göra"), gor.length ? h("ul", { class: "lista kort" }, gor.map(function (a) { return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(hos[a.kund_id]); } }, h("span", { class: ASTATUS[a.status][1] }, ASTATUS[a.status][0] + ", " + hos[a.kund_id].namn), h("div", {}, a.rubrik))); })) : h("p", { class: "tomt" }, "Inget att göra just nu. Här hamnar det kunderna ber om."),
       h("h2", {}, "Kunder"), h("ul", { class: "lista kort" }, kunder.map(function (k) { var n = oppna.filter(function (a) { return a.kund_id === k.id; }).length; return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(k); } }, h("div", {}, k.namn), h("span", {}, (k.sajt || "Ingen adress än") + (k.aktiv ? "" : ", avstängd") + (n ? ", " + n + (n === 1 ? " öppet ärende" : " öppna ärenden") : "")))); })),
       h("details", { class: "mer" }, h("summary", {}, "Lägg till kund"), form([falt("namn", "Företagets namn", { maxlength: 120 }), falt("sajt", "Hemsidans adress", { placeholder: "foretaget.se", autocapitalize: "none", maxlength: 200 })], "Lägg till", async function (f) {
         if (!f.namn.value.trim()) throw new Fel("Skriv företagets namn.");

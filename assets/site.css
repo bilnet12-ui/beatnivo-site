@@ -127,3 +127,5 @@ main>.appen>.telefoner{margin-top:40px}.telefoner{list-style:none;display:flex;g
 .telefoner li{flex:0 0 min(74vw,300px);scroll-snap-align:start}.telefoner h3{margin-top:22px;font-size:1.3125rem}.telefoner p{margin-top:5px}
 .tele{border-radius:40px;background:var(--ink);padding:8px;box-shadow:0 26px 44px -22px #6b2f0a80}.tele img{border-radius:32px;width:100%}
 @media(min-width:900px){.appen__topp{grid-template-columns:1fr auto;align-items:end}.telefoner{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:space-between;margin-inline:0;padding-inline:0;overflow:visible}main>.appen>.telefoner{margin-top:56px}.telefoner li:nth-child(2){margin-top:56px}}
+.webb{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.btn:disabled{opacity:.65;cursor:default}.under a{color:inherit}main>.text2 .citat{margin-top:14px}
+.paket .ja:has(+.btn){margin-bottom:26px}.service .ja+.knappar{margin-top:26px}
