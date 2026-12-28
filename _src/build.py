@@ -103,6 +103,7 @@ def sida(url, titel, besk, kropp, data=(), krumma=None, index=True):
 {kan}
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://beatnivo.goatcounter.com; font-src 'self'; connect-src 'self' https://rozbthuxamlavjucnsgo.supabase.co; base-uri 'self'; form-action 'self' mailto:; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="google-site-verification" content="P0aM6BPxCFjYYFRwajXd-kGpp4drbxarkY2BVRKE2cg">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="Beatnivo"><meta property="og:type" content="website"><meta property="og:locale" content="sv_SE">
 <meta property="og:title" content="{titel}"><meta property="og:description" content="{besk}"><meta property="og:url" content="{BAS}{url}"><meta property="og:image" content="{BAS}/og.jpg">
