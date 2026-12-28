@@ -11,6 +11,10 @@ Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast 
 - Premium, från 7 900 kr: För dig som vill ta bokningar eller sälja direkt på hemsidan. Ingår: Allt i Företag; Webbshop med betalning eller en bokningskalender; Genomgång av hur du hanterar ordrar eller bokningar. Kostar extra: Avgifter till betal- eller bokningstjänsten; Domän, till självkostnad; Hemsideservice.
 - Hemsideservice, 79 kr per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.
 
+## Kundappen
+
+Ingår i hemsideservice för 79 kr i månaden. Kunden ser besöken på sin hemsida, godkänner ändringar innan de publiceras och ber om nya ändringar. Fungerar i mobilens webbläsare. Demo: https://beatnivo.com/app/demo/
+
 ## Sidor
 
 - [Hemsida till småföretag](https://beatnivo.com/hemsida-smaforetag/): vad som ingår och vad olika företag behöver
