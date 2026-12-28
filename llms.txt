@@ -1,15 +1,15 @@
 # Beatnivo
 
-> Beatnivo bygger hemsidor åt svenska småföretag och sköter dem efteråt. Hemsida från 2 300 kr. Löpande service för 159 kr i månaden. Kontakt: beatnivo10@gmail.com, 070-265 75 57
+> Beatnivo bygger hemsidor åt svenska småföretag och sköter dem efteråt. Hemsida från 1 900 kr. Löpande service för 129 kr i månaden. Kontakt: beatnivo10@gmail.com, 070-265 75 57
 
 Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast och godkänner innan något publiceras. Domänen registreras i kundens namn och debiteras till självkostnad.
 
 ## Priser
 
-- Start, från 2 300 kr: För dig som behöver en enkel och professionell närvaro på nätet. Ingår: En sida med tjänster, öppettider, karta och kontakt; Anpassad för mobil och dator; Hjälp med texterna; Grunderna för att synas på Google. Kostar extra: Fler undersidor; Domän, till självkostnad; Hemsideservice.
-- Företag, från 5 500 kr: För dig som behöver flera undersidor och vill berätta mer. Ingår: Allt i Start; Flera undersidor, till exempel en per tjänst; Bildgalleri med era jobb; Offertformulär. Kostar extra: Butik eller bokning; Domän, till självkostnad; Hemsideservice.
-- Premium, från 9 900 kr: För dig som vill ta bokningar eller sälja direkt på hemsidan. Ingår: Allt i Företag; Webbshop med betalning eller en bokningskalender; Genomgång av hur du hanterar ordrar eller bokningar. Kostar extra: Avgifter till betal- eller bokningstjänsten; Domän, till självkostnad; Hemsideservice.
-- Hemsideservice, 159 kr per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.
+- Start, från 1 900 kr: För dig som behöver en enkel och professionell närvaro på nätet. Ingår: En sida med tjänster, öppettider, karta och kontakt; Anpassad för mobil och dator; Hjälp med texterna; Grunderna för att synas på Google. Kostar extra: Fler undersidor; Domän, till självkostnad; Hemsideservice.
+- Företag, från 4 500 kr: För dig som behöver flera undersidor och vill berätta mer. Ingår: Allt i Start; Flera undersidor, till exempel en per tjänst; Bildgalleri med era jobb; Offertformulär. Kostar extra: Butik eller bokning; Domän, till självkostnad; Hemsideservice.
+- Premium, från 7 900 kr: För dig som vill ta bokningar eller sälja direkt på hemsidan. Ingår: Allt i Företag; Webbshop med betalning eller en bokningskalender; Genomgång av hur du hanterar ordrar eller bokningar. Kostar extra: Avgifter till betal- eller bokningstjänsten; Domän, till självkostnad; Hemsideservice.
+- Hemsideservice, 129 kr per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.
 
 ## Sidor
 
@@ -29,7 +29,7 @@ Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast 
 
 ### Vad kostar en hemsida?
 
-En enkel hemsida kostar från 2 300 kr, en företagssida med flera undersidor från 5 500 kr och en sida med butik eller bokning från 9 900 kr. Du får det exakta priset i en offert innan vi börjar.
+En enkel hemsida kostar från 1 900 kr, en företagssida med flera undersidor från 4 500 kr och en sida med butik eller bokning från 7 900 kr. Du får det exakta priset i en offert innan vi börjar.
 
 ### Vem äger min domän?
 
@@ -49,7 +49,7 @@ Med hemsideservice ser vi till att sidan ligger uppe. Vill du sköta sidan själ
 
 ### Hur fungerar ändringar?
 
-Mejla vad du vill ändra. Med hemsideservice för 159 kr i månaden får du ändra texter, bilder, priser och öppettider hur ofta du vill. Nya sidor och nya funktioner får du ett pris på först.
+Säg vad du vill ändra, så gör vi det. Med hemsideservice för 129 kr i månaden får du ändra texter, bilder, priser och öppettider hur ofta du vill. Nya sidor och nya funktioner får du ett pris på först. Vi bygger också en kundapp där du ber om och godkänner ändringar. Tills den är klar mejlar eller ringer du.
 
 ### Hur lång tid tar det?
 
@@ -63,6 +63,10 @@ Ja. Vi gör grunderna på alla sidor vi bygger: tydliga titlar, beskrivningar, r
 
 Du kan börja litet och lägga till undersidor, bokning eller butik senare. Du får ett pris innan vi gör något.
 
+### Kan jag inte bygga hemsidan själv med AI?
+
+Jo, och har du tid kan det räcka. AI ger dig ett första utkast på en stund. Sedan ska texterna stämma, bilderna vara dina egna, domänen kopplas, Google hitta sidan och någon ändra den när något är nytt. Det är den delen vi tar hand om.
+
 ### Måste jag skriva texterna själv?
 
 Nej. Berätta hur ni jobbar så skriver vi ett förslag. Du läser och godkänner innan något publiceras.
@@ -73,4 +77,4 @@ Ja. Skicka adressen så säger vi vad som går att behålla och vad som bör gö
 
 ### Hur skyddar ni min hemsida?
 
-I hemsideservice för 159 kr i månaden ingår säker anslutning, säkerhetskopior, säkerhetsuppdateringar och hjälp att få upp sidan igen om något händer. Ingen kan lova att en hemsida aldrig drabbas, men vi gör den säkrare och lättare att återställa.
+I hemsideservice för 129 kr i månaden ingår säker anslutning, säkerhetskopior, säkerhetsuppdateringar och hjälp att få upp sidan igen om något händer. Ingen kan lova att en hemsida aldrig drabbas, men vi gör den säkrare och lättare att återställa.
