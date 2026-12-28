@@ -3,7 +3,8 @@
   var BAS = "https://rozbthuxamlavjucnsgo.supabase.co", NYCKEL = "sb_publishable_aOFLUFZEYz9nuWw07qkeGA_XMjzFWKa", LAGER = "beatnivo-app";
   var MAIL = "beatnivo10@gmail.com", TEL = "070\u2011265\u00a075\u00a057";
   var $ = function (id) { return document.getElementById(id); }, main = $("main");
-  var STATUS = { mottagen: ["Mottagen", "nu"], pagar: ["Vi jobbar med den", "nu"], vantar: ["Väntar på ditt ja", "nu"], godkand: ["Godkänd, publiceras", "klar"], klar: ["Klar", "klar"] };
+  var DEMO = window.BeatnivoDemo || null; // Demosidan kör samma app med påhittade svar
+  var STATUS = { mottagen: ["Mottagen", "nu"], pagar: ["Vi jobbar med den", "nu"], vantar: ["Väntar på ditt ja", "vantar"], godkand: ["Godkänd, vi publicerar", "klar"], klar: ["Klar", "klar"] };
   var jag = null, sida = null;
 
   // Bygger element. Text läggs alltid in som text, aldrig som kod.
@@ -12,6 +13,15 @@
     for (var k in attr || {}) { if (k === "on") e.addEventListener(tag === "form" ? "submit" : "click", attr.on); else if (attr[k] === true) e.setAttribute(k, ""); else if (attr[k] !== false && attr[k] != null) e.setAttribute(k, attr[k]); }
     for (i = 2; i < arguments.length; i++) if (arguments[i] != null) e.append.apply(e, [].concat(arguments[i]));
     return e;
+  }
+  var IKON = {
+    besok: "M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 14.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.200z",
+    ring: "M5 4h4l1.8 4.600L8.5 10.200a11.5 11.5 0 0 0 5.3 5.300l1.6-2.300L20 15v4a1.5 1.5 0 0 1-1.6 1.500C10.8 20 4 13.2 3.5 5.600A1.5 1.5 0 0 1 5 4z",
+    form: "M4 5h16v14H4zM4 7l8 6 8-6", ja: "M5 12.5 10 17.5 19.5 7", pil: "M9 5l7 7-7 7", ut: "M8 16 17 7M9 7h8v8", penna: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", klocka: "M12 7v5l3.5 2M12 20.500a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z"
+  };
+  function ikon(namn) {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", IKON[namn]); s.append(p); return s;
   }
   function rita() { main.replaceChildren.apply(main, arguments); }
   function besked(t) { $("besked").textContent = t; clearTimeout(besked.t); besked.t = setTimeout(function () { $("besked").textContent = ""; }, 4000); }
@@ -40,6 +50,7 @@
     return fornyar;
   }
   async function api(vag, kropp, metod) {
+    if (DEMO) return DEMO.svar(vag, kropp, Fel);
     try {
       if (!las()) throw new Fel("Logga in igen.", 401);
       if (las().t < Date.now() + 60000) await fornya();
@@ -67,9 +78,14 @@
     return h("div", { class: "falt" }, h("label", { for: "f-" + id }, etikett), i);
   }
 
+  function topp(namn, sajt) {
+    $("namn").textContent = namn; var l = $("sajt"), ren = (sajt || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+    $("marke").textContent = namn.trim().charAt(0).toUpperCase() || "B";
+    if (/^[a-z0-9åäö.-]+\.[a-z]{2,}$/i.test(ren) && !DEMO) l.replaceChildren(h("a", { href: "https://" + ren, target: "_blank", rel: "noopener" }, ren, ikon("ut"))); else l.textContent = sajt || "Ingen adress än";
+  }
   function ram(inne) {
-    $("ut").hidden = !inne; $("nav").hidden = !(inne && jag && !jag.admin);
-    if (!inne) { $("namn").textContent = "Beatnivo"; $("sajt").textContent = "Kundapp"; }
+    $("ut").hidden = !inne || !!DEMO; $("nav").hidden = !(inne && jag && !jag.admin); document.body.classList.toggle("ute", !inne);
+    if (!inne) topp("Beatnivo", "Kundapp");
   }
   function loggaIn(info) {
     ram(false); sida = "login";
@@ -102,19 +118,34 @@
 
   // ---------- Statistik (samma för kund och Beatnivo)
   async function statistik(kund, dagar, ruta) {
-    var d = await rpc("statistik", { p_kund: kund, p_dagar: dagar }), sum = d.dagar.reduce(function (a, b) { return a + b; }, 0), max = Math.max.apply(null, d.dagar), skill = sum - d.fore;
+    var d = await rpc("statistik", { p_kund: kund, p_dagar: dagar }), n = d.dagar.length, sum = d.dagar.reduce(function (a, b) { return a + b; }, 0), max = Math.max.apply(null, d.dagar), skill = sum - d.fore;
     var val = h("div", { class: "val", role: "group", "aria-label": "Period" }, [7, 30].map(function (p) { return h("button", { type: "button", "aria-pressed": String(p === dagar), on: function () { statistik(kund, p, ruta).catch(function (e) { besked(felText(e)); }); } }, p + " dagar"); }));
-    var topp = h("div", { class: "rad" }, h("h1", {}, "Besök"), val);
-    if (!d.forsta) { ruta.replaceChildren(topp, h("p", { class: "tomt" }, "Inga besök har räknats än. Siffrorna börjar komma när räknaren är inlagd på hemsidan.")); return; }
+    if (!d.forsta) { ruta.replaceChildren(h("div", { class: "blad blad--tomt" }, h("h1", {}, "Besök"), h("p", {}, "Inga besök har räknats än. Siffrorna börjar komma när räknaren är inlagd på hemsidan."))); return; }
     var ord = dagar === 7 ? "veckan innan" : "månaden innan";
     var jmf = d.fore === 0 ? "Räknat sedan " + datum(d.forsta) : skill === 0 ? "Lika många som " + ord : hel(Math.abs(skill)) + (skill > 0 ? " fler än " : " färre än ") + ord;
-    ruta.replaceChildren(topp, h("p", { class: "tal" }, hel(sum)), h("p", { class: "jmf" }, jmf),
-      h("div", { class: "diagram", role: "img", "aria-label": "Besök per dag. Lägst " + Math.min.apply(null, d.dagar) + ", högst " + max + "." }, d.dagar.map(function (n) { var i = h("i"); i.style.height = (max ? n / max * 100 : 0) + "%"; return i; })),
-      h("p", { class: "axel" }, h("span", {}, "För " + (dagar - 1) + " dagar sedan"), h("span", {}, "I dag")),
-      h("dl", { class: "fakta" }, h("div", {}, h("dt", {}, "Tryckte på Ring"), h("dd", {}, hel(d.ring))), h("div", {}, h("dt", {}, "Fyllde i formulär"), h("dd", {}, hel(d.form)))),
-      h("h2", {}, "Sidorna de tittar på"), d.sidor.length ? h("ol", { class: "sidor" }, d.sidor.map(function (s) { return h("li", {}, h("span", {}, s[0] === "/" ? "Startsidan" : s[0]), h("b", {}, hel(s[1]))); })) : h("p", { class: "under" }, "Inga sidor visade den här perioden."));
+    var tal = h("p", { class: "tal" }, hel(sum)), under = h("p", { class: "jmf" + (d.fore && skill > 0 ? " upp" : "") }, jmf);
+    function dag(i) { var x = new Date(); x.setHours(12); x.setDate(x.getDate() - (n - 1 - i)); return x; }
+    function namnDag(i) { return i === n - 1 ? "i dag" : i === n - 2 ? "i går" : dag(i).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }); }
+    var valdDag = null, staplar = d.dagar.map(function (v, i) {
+      var stapel = h("i"), k = h("button", { type: "button", "aria-label": namnDag(i) + ": " + hel(v) + " besök", class: i === n - 1 ? "idag" : null, on: function () {
+        valdDag = valdDag === i ? null : i;
+        staplar.forEach(function (s, j) { s.classList.toggle("vald", j === valdDag); });
+        tal.textContent = hel(valdDag === null ? sum : v); under.textContent = valdDag === null ? jmf : namnDag(i); under.classList.toggle("upp", valdDag === null && !!d.fore && skill > 0);
+      } }, stapel);
+      stapel.style.height = Math.max(max ? v / max * 100 : 0, 3) + "%"; if (n === 7) k.append(h("span", {}, dag(i).toLocaleDateString("sv-SE", { weekday: "narrow" }))); return k;
+    });
+    var sidMax = d.sidor.length ? d.sidor[0][1] : 1;
+    ruta.replaceChildren(
+      h("div", { class: "blad" }, h("div", { class: "rad" }, h("h1", {}, "Besök"), val), tal, under, h("div", { class: "staplar" + (n > 7 ? " tata" : "") }, staplar), n > 7 ? h("p", { class: "axel" }, h("span", {}, datum(dag(0))), h("span", {}, "I dag")) : null),
+      h("div", { class: "rutor" }, h("div", { class: "ruta" }, ikon("ring"), h("b", {}, hel(d.ring)), h("span", {}, "tryckte på Ring")), h("div", { class: "ruta" }, ikon("form"), h("b", {}, hel(d.form)), h("span", {}, "fyllde i formulär"))),
+      h("div", { class: "kort" }, h("h2", {}, "Sidorna de tittar på"), d.sidor.length ? h("ol", { class: "sidor" }, d.sidor.map(function (s) { var m = h("i"); m.style.width = Math.max(s[1] / sidMax * 100, 2) + "%"; return h("li", {}, h("span", {}, sidnamn(s[0])), h("b", {}, hel(s[1])), m); })) : h("p", { class: "under" }, "Inga sidor visade den här perioden.")));
   }
-  function foreEfter(a) { return h("div", { class: "fe" }, a.fore ? h("p", {}, h("b", {}, "Nu"), a.fore) : null, h("p", { class: "ny" }, h("b", {}, "Förslag"), a.efter)); }
+  function sidnamn(s) {
+    if (s === "/") return "Startsidan";
+    try { s = decodeURIComponent(s); } catch (e) { /* visa som den är */ }
+    s = s.replace(/^\/|\/$|\.html?$/g, "").replace(/\//g, ", ").replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function foreEfter(a) { return h("div", { class: "fe" }, a.fore ? h("p", { class: "nu" }, h("b", {}, "Så står det nu"), a.fore) : null, h("p", { class: "ny" }, h("b", {}, "Så blir det"), a.efter)); }
 
   // ---------- Kundens vyer
   var arenden = [];
@@ -122,22 +153,37 @@
     arenden = await hamta("arenden?select=*&kund_id=eq." + jag.kund.id + "&order=andrad.desc&limit=100");
     $("antal").textContent = arenden.filter(function (a) { return a.status === "vantar"; }).length || "";
   }
+  var STEG = { mottagen: 1, pagar: 2, vantar: 3, godkand: 3, klar: 4 };
+  function andring(a) {
+    var n = STEG[a.status];
+    return h("li", { class: "andring" }, h("div", { class: "andring__topp" }, h("b", {}, a.rubrik), h("span", {}, datum(a.andrad))), h("div", { class: "spar s" + n + (a.status === "vantar" ? " vantar" : ""), "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")),
+      a.status === "vantar" ? h("button", { class: "bricka vantar", type: "button", on: function () { ga("godkann"); } }, "Väntar på ditt ja", ikon("pil")) : h("span", { class: "bricka " + STATUS[a.status][1] }, a.status === "klar" || a.status === "godkand" ? ikon("ja") : ikon("klocka"), STATUS[a.status][0]));
+  }
+  function ga(v, text) { visa(v, text).catch(function (e) { besked(felText(e)); }); }
   async function visa(v, text) {
     sida = v;
     document.querySelectorAll("[data-v]").forEach(function (b) { if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     window.scrollTo(0, 0);
-    if (v === "oversikt") { var ruta = h("section"); rita(ruta); ruta.append(h("p", { class: "under" }, "Laddar…")); await statistik(jag.kund.id, 7, ruta); return; }
+    if (v === "oversikt") {
+      var ruta = h("section", { class: "stat" }), nytt = h("div"), senast = h("div"); if (!main.querySelector(".stat")) ruta.append(h("div", { class: "blad blad--laddar" }));
+      await Promise.all([statistik(jag.kund.id, 7, ruta), hamtaArenden()]); if (sida !== v) return;
+      var v1 = arenden.filter(function (a) { return a.status === "vantar"; });
+      if (v1.length) nytt.append(h("button", { class: "puff", type: "button", on: function () { ga("godkann"); } }, h("span", { class: "puff__ikon" }, ikon("ja")), h("span", {}, h("b", {}, v1.length === 1 ? v1[0].rubrik : v1.length + " förslag"), "Väntar på ditt ja"), ikon("pil")));
+      if (arenden.length) senast.append(h("div", { class: "kort" }, h("h2", {}, "Senaste ändringarna"), h("ul", { class: "andringar" }, arenden.slice(0, 2).map(andring)), h("button", { class: "lank", type: "button", on: function () { ga("be"); } }, "Visa alla")));
+      rita(nytt, ruta, senast); return;
+    }
     await hamtaArenden(); if (sida !== v) return;
     if (v === "godkann") {
       var v2 = arenden.filter(function (a) { return a.status === "vantar"; });
-      rita.apply(null, [h("h1", {}, "Godkänn"), h("p", { class: "under" }, "Inget publiceras förrän du har sagt ja.")].concat(v2.length ? v2.map(forslag) : [h("p", { class: "tomt" }, "Inget väntar på dig just nu. Här dyker nya förslag upp.")]));
+      rita.apply(null, [h("h1", {}, "Godkänn"), h("p", { class: "under" }, "Inget publiceras förrän du har sagt ja.")].concat(v2.length ? v2.map(forslag) : [h("div", { class: "tomt" }, h("span", { class: "tomt__ikon" }, ikon("ja")), h("b", {}, "Allt är klart"), h("p", {}, "Inget väntar på dig. Nya förslag dyker upp här."), h("button", { class: "knapp knapp--linje", type: "button", on: function () { ga("be"); } }, "Be om en ändring"))]));
     } else {
-      var f = form([falt("text", "Vad vill du ändra?", { rows: 4, maxlength: 2000, placeholder: "Vi har stängt den 23 januari." }, text)], "Skicka", async function (e) {
+      var f = form([falt("text", "Vad vill du ändra?", { rows: 4, maxlength: 2000, placeholder: "Skriv som du pratar. Till exempel: Vi har stängt den 23 januari." }, text)], "Skicka till Beatnivo", async function (e) {
         var t = e.text.value.trim(); if (!t) throw new Fel("Skriv vad du vill ändra.");
-        await rpc("be_om_andring", { p_text: t }); await visa("be"); besked("Skickat till Beatnivo");
-      });
-      f.insertBefore(h("p", { class: "hjalp" }, "Skriv som du pratar. Ska vi ha bilder mejlar du dem till ", h("a", { href: "mailto:" + MAIL }, MAIL), "."), f.children[1]);
-      rita(h("h1", {}, "Be om en ändring"), f, h("h2", {}, "Dina ändringar"), arenden.length ? h("ul", { class: "lista" }, arenden.map(function (a) { return h("li", {}, h("div", {}, a.rubrik), h("span", { class: STATUS[a.status][1] }, STATUS[a.status][0]), h("span", {}, datum(a.andrad))); })) : h("p", { class: "tomt" }, "Här ser du allt du har bett om och hur långt det har kommit."));
+        await rpc("be_om_andring", { p_text: t }); await visa("be"); besked(DEMO ? "Tillagt i demon" : "Skickat till Beatnivo");
+      }), ruta2 = f.querySelector("textarea");
+      f.insertBefore(h("div", { class: "forval", role: "group", "aria-label": "Vanliga ändringar" }, [["Öppettider", "Nya öppettider: "], ["Priser", "Ändra pris på "], ["Text", "Ändra texten om "], ["Personal", "Ny i personalen: "], ["Bild", "Byt bilden på "]].map(function (x) { return h("button", { type: "button", on: function () { ruta2.value = x[1]; ruta2.focus(); } }, x[0]); })), f.children[1]);
+      f.append(h("p", { class: "hjalp" }, "Ska vi ha bilder? Mejla dem till ", h("a", { href: "mailto:" + MAIL }, MAIL), "."));
+      rita(h("h1", {}, "Be om en ändring"), h("div", { class: "kort kort--form" }, f), h("div", { class: "kort" }, h("h2", {}, "Dina ändringar"), arenden.length ? h("ul", { class: "andringar" }, arenden.map(andring)) : h("p", { class: "under" }, "Här ser du allt du har bett om och hur långt det har kommit.")));
     }
   }
   function forslag(a) {
@@ -145,7 +191,7 @@
     function knappar() {
       var fel = h("p", { class: "fel", role: "alert" });
       kort.replaceChildren(h("h2", {}, a.rubrik), foreEfter(a), fel, h("div", { class: "knappar" },
-        h("button", { class: "knapp", type: "button", on: async function () { this.disabled = true; try { await rpc("svara_forslag", { p_id: a.id, p_ja: true }); await visa("godkann"); besked("Godkänt. Vi publicerar det."); } catch (e) { fel.textContent = felText(e); this.disabled = false; } } }, "Godkänn"),
+        h("button", { class: "knapp knapp--ja", type: "button", on: async function () { this.disabled = true; try { await rpc("svara_forslag", { p_id: a.id, p_ja: true }); kort.classList.add("ok"); kort.replaceChildren(h("span", { class: "tomt__ikon" }, ikon("ja")), h("h2", {}, "Godkänt"), h("p", {}, DEMO ? "På riktigt publicerar vi det nu." : "Vi publicerar det nu.")); await new Promise(function (r) { setTimeout(r, 1500); }); if (sida === "godkann") await visa("godkann"); else await hamtaArenden(); } catch (e) { fel.textContent = felText(e); this.disabled = false; } } }, ikon("ja"), "Godkänn"),
         h("button", { class: "knapp knapp--linje", type: "button", on: andra }, "Ändra mer")));
     }
     function andra() {
@@ -159,13 +205,13 @@
   // ---------- Beatnivos vyer
   var ASTATUS = { mottagen: ["Nytt", "nytt"], pagar: ["Du jobbar med det", "nu"], vantar: ["Väntar på kundens ja", ""], godkand: ["Godkänt, publicera", "nytt"], klar: ["Klart", "klar"] };
   async function admin() {
-    sida = "admin"; $("namn").textContent = "Beatnivo"; $("sajt").textContent = "Alla kunder"; window.scrollTo(0, 0);
+    sida = "admin"; topp("Beatnivo", "Alla kunder"); window.scrollTo(0, 0);
     var x = await Promise.all([hamta("kunder?select=*&order=namn"), hamta("arenden?select=id,kund_id,rubrik,status,andrad&status=neq.klar&order=andrad.desc&limit=200")]), kunder = x[0], oppna = x[1];
     if (sida !== "admin") return;
     var hos = {}; kunder.forEach(function (k) { hos[k.id] = k; });
     var gor = oppna.filter(function (a) { return a.status !== "vantar"; });
-    rita(h("h1", {}, "Att göra"), gor.length ? h("ul", { class: "lista" }, gor.map(function (a) { return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(hos[a.kund_id]); } }, h("span", { class: ASTATUS[a.status][1] }, ASTATUS[a.status][0] + ", " + hos[a.kund_id].namn), h("div", {}, a.rubrik))); })) : h("p", { class: "tomt" }, "Inget att göra just nu. Här hamnar det kunderna ber om."),
-      h("h2", {}, "Kunder"), h("ul", { class: "lista" }, kunder.map(function (k) { var n = oppna.filter(function (a) { return a.kund_id === k.id; }).length; return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(k); } }, h("div", {}, k.namn), h("span", {}, (k.sajt || "Ingen adress än") + (k.aktiv ? "" : ", avstängd") + (n ? ", " + n + (n === 1 ? " öppet ärende" : " öppna ärenden") : "")))); })),
+    rita(h("h1", {}, "Att göra"), gor.length ? h("ul", { class: "lista kort" }, gor.map(function (a) { return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(hos[a.kund_id]); } }, h("span", { class: ASTATUS[a.status][1] }, ASTATUS[a.status][0] + ", " + hos[a.kund_id].namn), h("div", {}, a.rubrik))); })) : h("p", { class: "tomt" }, "Inget att göra just nu. Här hamnar det kunderna ber om."),
+      h("h2", {}, "Kunder"), h("ul", { class: "lista kort" }, kunder.map(function (k) { var n = oppna.filter(function (a) { return a.kund_id === k.id; }).length; return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(k); } }, h("div", {}, k.namn), h("span", {}, (k.sajt || "Ingen adress än") + (k.aktiv ? "" : ", avstängd") + (n ? ", " + n + (n === 1 ? " öppet ärende" : " öppna ärenden") : "")))); })),
       h("details", { class: "mer" }, h("summary", {}, "Lägg till kund"), form([falt("namn", "Företagets namn", { maxlength: 120 }), falt("sajt", "Hemsidans adress", { placeholder: "foretaget.se", autocapitalize: "none", maxlength: 200 })], "Lägg till", async function (f) {
         if (!f.namn.value.trim()) throw new Fel("Skriv företagets namn.");
         var id = await rpc("admin_ny_kund", { p_namn: f.namn.value, p_sajt: f.sajt.value }); await oppna1({ id: id }); besked("Kunden är tillagd");
@@ -176,7 +222,7 @@
     var denna = sida = "kund-" + k.id; window.scrollTo(0, 0);
     var x = await Promise.all([hamta("kunder?select=*&id=eq." + k.id), hamta("arenden?select=*&kund_id=eq." + k.id + "&order=andrad.desc&limit=100"), hamta("medlemmar?select=user_id&kund_id=eq." + k.id)]);
     if (sida !== denna) return; k = x[0][0];
-    $("namn").textContent = k.namn; $("sajt").textContent = k.sajt || "Ingen adress än";
+    topp(k.namn, k.sajt);
     var om = function () { return kundvy(k); }, stat = h("section");
     var ut = h("div"), kod = '<script src="https://beatnivo.com/r.js" data-sajt="' + k.nyckel + '" defer></' + "script>";
     rita(h("button", { class: "lank tillbaka", type: "button", on: function () { admin().catch(function (e) { besked(felText(e)); }); } }, "Alla kunder"),
@@ -213,6 +259,7 @@
   async function start() {
     var m = location.hash.match(/^#inbjudan=([0-9a-f]{64})$/);
     if (m) return inbjudan(m[1]);
+    if (DEMO) { jag = { admin: false, kund: DEMO.kund }; ram(true); topp(DEMO.kund.namn, DEMO.kund.sajt); return ga((location.hash.match(/^#(godkann|be)$/) || [0, "oversikt"])[1]); }
     if (!las()) return loggaIn();
     try {
       var x = await Promise.all([hamta("medlemmar?select=admin,kund_id,user_id"), hamta("kunder?select=id,namn,sajt")]), id = JSON.parse(atob(las().a.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
@@ -220,14 +267,13 @@
       if (!med || (!med.admin && !x[1].length)) { jag = null; ram(true); rita(h("h1", {}, "Kontot är inte aktivt"), h("p", { class: "under" }, "Ring " + TEL + " så hjälper vi dig.")); return; }
       jag = { admin: med.admin, kund: med.admin ? null : x[1][0] }; ram(true);
       if (jag.admin) return await admin();
-      $("namn").textContent = jag.kund.namn; $("sajt").textContent = jag.kund.sajt;
-      await Promise.all([hamtaArenden(), visa("oversikt")]);
+      topp(jag.kund.namn, jag.kund.sajt); await visa("oversikt");
     } catch (e) {
       if (e.kod === -1) return; if (!(e instanceof Fel)) console.error(e);
       rita(h("h1", {}, "Appen kunde inte laddas"), h("p", { class: "under" }, e instanceof Fel ? e.message : "Något gick fel."), h("button", { class: "knapp", type: "button", on: start }, "Försök igen"));
     }
   }
-  document.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { visa(b.dataset.v).catch(function (e) { besked(felText(e)); }); }; });
+  document.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { ga(b.dataset.v); }; });
   $("ut").onclick = function () { var s = las(); if (s) skicka("/auth/v1/logout?scope=local", {}, s.a).catch(function () {}); spara(null); jag = null; loggaIn("Du är utloggad."); };
   window.addEventListener("hashchange", start);
   start();

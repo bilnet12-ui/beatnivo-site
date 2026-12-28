@@ -8,7 +8,7 @@ MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
 MOMS = f' {D["moms"]}' if D['moms'] else ''
-NAV = [('/hemsida-smaforetag/', 'Hemsidor'), ('/webbshop-bokning/', 'Butik och bokning'), ('/hemsideservice/', 'Hemsideservice'), ('/priser/', 'Priser'), ('/jobb/', 'Våra jobb'), ('/om/', 'Om oss')]
+NAV = [('/hemsida-smaforetag/', 'Hemsidor'), ('/webbshop-bokning/', 'Butik och bokning'), ('/hemsideservice/', 'Hemsideservice'), ('/hemsideservice/#kundapp', 'Appen'), ('/priser/', 'Priser'), ('/jobb/', 'Våra jobb'), ('/om/', 'Om oss')]
 CTA = '<a class="btn" href="/kontakt/">Få en kostnadsfri offert</a>'
 
 def bild(namn, alt, w, h, sma, sizes, cls='', lazy=True):
@@ -54,8 +54,10 @@ SERVICE = f'''<div class="tva"><div><h3>Det här ingår</h3><ul class="ja"><li>S
 
 CITAT = '<figure class="citat"><blockquote>”Enkelt, billigt och väldigt snabb responstid!”</blockquote><figcaption>NexGen MediQ</figcaption></figure>'
 
-APP = '''<section class="appen grå" id="kundapp"><div><h2>Din hemsida i en egen app</h2><p>Kundappen ingår i hemsideservice, så att du slipper leta i mejlen.</p><ul class="ja"><li><b>Se statistiken:</b> hur många som besöker sidan och vad de tittar på</li><li><b>Godkänn ändringar:</b> se före och efter, och säg ja innan något publiceras</li><li><b>Be om ändringar:</b> skriv vad du vill, så ser du när det är klart</li></ul><p class="knappar"><a class="btn" href="/app/demo/">Prova demon</a></p><p class="liten">Demon har påhittade siffror. Är du redan kund? <a href="/app/">Logga in</a>. Du kan alltid ringa eller mejla oss också.</p></div>
-<div class="tele" aria-hidden="true"><div class="tele__in"><b>Besök den här veckan</b><strong>184</strong><i class="stapel s1"></i><i class="stapel s2"></i><i class="stapel s3"></i><i class="stapel s4"></i><i class="stapel s5"></i><i class="stapel s6"></i><i class="stapel s7"></i><div class="tele__kort"><b>Nya öppettider</b><span>Väntar på ditt ja</span><em>Godkänn</em></div></div></div></section>'''
+def tele(n, alt, rub, txt): return f'<li><div class="tele"><img src="/bild/app-{n}-640.webp" srcset="/bild/app-{n}-320.webp 320w, /bild/app-{n}-640.webp 640w" sizes="(min-width:900px) 300px, 70vw" width="640" height="1313" alt="{alt}" loading="lazy" decoding="async"></div><h3>{rub}</h3><p>{txt}</p></li>'
+APP = f'''<section class="appen" id="kundapp"><div class="appen__topp"><div><h2>Ha koll på hemsidan i mobilen</h2><p>Som kund får du en egen app. Den ingår i hemsideservice för {SP} i månaden.</p></div><p class="knappar"><a class="btn btn--mork" href="/app/demo/">Prova appen</a><a class="btn btn--tyst" href="/app/">Logga in</a></p></div>
+<ul class="telefoner" tabindex="0" aria-label="Bilder från appen">{tele("hem", "Appens startsida: 184 besök på sju dagar, ett stapeldiagram och två förslag som väntar", "Se vad som händer", "Hur många som besöker sidan, vad de tittar på och hur många som trycker på Ring.")}{tele("godkann", "Ett förslag på nya öppettider med knapparna Godkänn och Ändra mer", "Säg ja först", "Du ser hur det står nu och hur det blir. Inget publiceras förrän du har godkänt.")}{tele("be", "Formulär där kunden skriver vad som ska ändras", "Be om en ändring", "Skriv som du pratar. Sedan ser du när vi jobbar med det och när det är klart.")}</ul>
+<p class="liten">Bilderna visar ett påhittat företag.</p></section>'''
 FORM = f'''<form id="offert" class="form" novalidate>
 <p class="falt"><label for="f-namn">Namn</label><input id="f-namn" name="namn" type="text" autocomplete="name" required></p>
 <p class="falt"><label for="f-foretag">Företag</label><input id="f-foretag" name="foretag" type="text" autocomplete="organization" required></p>
@@ -106,7 +108,8 @@ def sida(url, titel, besk, kropp, data=(), krumma=None, index=True):
 <meta property="og:title" content="{titel}"><meta property="og:description" content="{besk}"><meta property="og:url" content="{BAS}{url}"><meta property="og:image" content="{BAS}/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/geologica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
 <script src="/assets/site.js?v={V}" defer></script><script src="/r.js?v=1" data-sajt="cf82b3cc7401" defer></script>
 <script type="application/ld+json">{ld}</script>
@@ -148,6 +151,8 @@ sida('/', 'Hemsida till småföretag utan krångel | Beatnivo', f'Vi bygger en p
 <div class="par__rad"><h3>Det tar tid att uppdatera</h3><p>Säg vad som ska ändras, så gör vi det.</p></div>
 <div class="par__rad"><h3>AI kan ju bygga en sida åt mig</h3><p>Ja, ett första utkast. Vi gör resten: rätt texter och bilder, domän, Google och ändringarna som kommer sedan.</p></div>
 <div class="par__rad"><h3>Man vet inte var man ska börja</h3><p>Berätta vad du gör. Vi föreslår vad sidan behöver.</p></div></div></section>
+{APP}
+
 
 <section class="grå"><h2>Det här hjälper vi dig med</h2>
 <div class="tjanster"><a class="kort kort--stor" href="/hemsida-smaforetag/"><h3>Hemsida för småföretag</h3><p>Kunden ser direkt vad du gör, var du finns och hur man når dig.</p><span class="fran">Från {pris["Start"]}</span></a>
@@ -165,7 +170,6 @@ sida('/', 'Hemsida till småföretag utan krångel | Beatnivo', f'Vi bygger en p
 
 <section class="band"><div class="service"><div><h2>Hemsideservice</h2><p class="pris">{SP} <small>per månad</small></p><p>Du behöver inte tänka på tekniken. Vi håller hemsidan igång och uppdaterad.</p><p><a href="/hemsideservice/">Mer om hemsideservice</a></p></div>{SERVICE}</div></section>
 
-{APP}
 
 <section class="fragor"><div><h2>Bra att veta innan du bestämmer dig</h2><p><a href="/fragor/">Alla vanliga frågor</a></p></div>{faq(FAQ[1:9])}</section>
 
@@ -186,7 +190,7 @@ sida('/webbshop-bokning/', f'Webbshop eller bokning på hemsidan från {P[2]["pr
 
 sida('/hemsideservice/', f'Hemsida med underhåll för {D["service_pris"]} i månaden | Beatnivo', f'Vi håller din hemsida igång och säker och gör ändringarna åt dig. Obegränsat med ändringar av texter, bilder, priser och öppettider för {D["service_pris"]} i månaden.', huvud(f'Hemsideservice för {SP} i månaden', 'Du behöver inte tänka på tekniken. Vi håller hemsidan igång och ändrar det du ber om.') + f'''
 <section class="grå"><h2>Vad du får</h2>{SERVICE}</section>
-{APP.replace(' grå','')}
+{APP}
 <section class="text2" id="sakerhet"><h2>Vi håller din hemsida säker</h2><div><ul class="ja"><li><b>Säker anslutning,</b> så att webbläsaren inte varnar dina besökare</li><li><b>Säkerhetskopior,</b> så att sidan går att återställa</li><li><b>Uppdateringar</b> när det kommer nya säkerhetsrättningar</li><li><b>Hjälp att få upp sidan igen</b> om något händer</li></ul><p>Ingen kan lova att en hemsida aldrig drabbas av problem. Vi gör det svårare för dem som försöker, och lättare att komma tillbaka.</p></div></section>
 <section class="text2"><h2>Så kan det låta</h2><table><thead><tr><th scope="col">Du säger</th><th scope="col">Vi gör</th></tr></thead><tbody><tr><td>”Vi har stängt mellan jul och nyår.”</td><td>Ändrar öppettiderna och lägger en rad högst upp på startsidan.</td></tr><tr><td>”Vi har anställt Amir.”</td><td>Lägger in namn, bild och telefonnummer bland er personal.</td></tr><tr><td>”Priserna höjs den första.”</td><td>Byter prislistan den dagen.</td></tr><tr><td>”Kan man boka tid på sidan?”</td><td>Föreslår en lösning och säger vad den kostar innan vi börjar.</td></tr></tbody></table></section>
 <section class="fragor"><h2>Frågor om service</h2>{faq([FAQ[5], FAQ[-1], FAQ[3], FAQ[4], FAQ[1]])}</section>''' + slut('Slipp tänka på hemsidan', 'Berätta vilken sida det gäller och vad du behöver hjälp med.'), [tjanst('Hemsideservice', '/hemsideservice/', int(''.join(c for c in D['service_pris'] if c.isdigit())), 'Drift, säkerhetskopior, säkerhetsuppdateringar och obegränsade innehållsändringar.', True)], 'Hemsideservice')
