@@ -3,7 +3,11 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
+<<<<<<< HEAD
 BAS, V, DATUM = 'https://beatnivo.com', '33', '2026-12-29'
+=======
+BAS, V, DATUM = 'https://beatnivo.com', '33', '2026-12-28'
+>>>>>>> bf68e44 (Ta bort momstexten från alla priser)
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -18,7 +22,7 @@ DATOR = lambda s, lazy=True: bild('nexgen-start', 'Startsidan för nexgenmediq.c
 MOBIL = lambda lazy=True: bild('nexgen-mobil', 'Samma startsida i en mobil', 485, 955, 260, '190px', 'mobil', lazy)
 
 FAQ = [
- ('Vad kostar en hemsida?', f'En enkel hemsida kostar från {pris["Start"]}, en företagssida med flera undersidor från {pris["Företag"]} och en sida med butik eller bokning från {pris["Premium"]}. Alla priser är inklusive moms. Du får det exakta priset i en offert innan vi börjar.'),
+ ('Vad kostar en hemsida?', f'En enkel hemsida kostar från {pris["Start"]}, en företagssida med flera undersidor från {pris["Företag"]} och en sida med butik eller bokning från {pris["Premium"]}. Du får det exakta priset i en offert innan vi börjar.'),
  ('Vem äger min domän?', 'Det gör du. Domänen registreras i ditt företags namn, och du betalar bara det den kostar. Har du redan en domän använder vi den.'),
  ('Vem äger min hemsida?', 'Vad du får äganderätt till och hur du får ut sidan om du vill flytta den skriver vi i offerten. Då vet du vad som gäller innan du tackar ja.'),
  ('Vad händer om jag avslutar samarbetet?', 'Domänen är din och följer med dig. Uppsägningstid och vad som händer med själva sidan står i offerten.'),
@@ -84,7 +88,7 @@ def slut(rubrik='Redo att ge ditt företag en professionell hemsida?', text='Ber
 ORG = {"@type": "Organization", "@id": BAS + "/#org", "name": "Beatnivo", "url": BAS + "/", "logo": BAS + "/apple-touch-icon.png", "email": MAIL, "description": "Bygger hemsidor åt företag och sköter dem efteråt.", "knowsLanguage": "sv", "knowsAbout": ["Hemsidor för företag", "Webbshop", "Bokning på hemsida", "Underhåll av hemsida"], "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": MAIL, "telephone": D["telefon_lank"], "availableLanguage": "sv"}}
 def tjanst(namn, url, belopp, besk, manad=False):
     o = {"@type": "Offer", "priceCurrency": "SEK", "url": BAS + url}
-    o["priceSpecification"] = {"@type": "UnitPriceSpecification", "priceCurrency": "SEK", "valueAddedTaxIncluded": True, **({"price": belopp, "unitCode": "MON"} if manad else {"minPrice": belopp})}
+    o["priceSpecification"] = {"@type": "UnitPriceSpecification", "priceCurrency": "SEK", **({"price": belopp, "unitCode": "MON"} if manad else {"minPrice": belopp})}
     return {"@type": "Service", "name": namn, "description": besk, "url": BAS + url, "provider": {"@id": BAS + "/#org"}, "offers": o}
 
 SIDOR = []
@@ -192,7 +196,7 @@ sida('/hemsideservice/', f'Hemsida med underhåll för {D["service_pris"]} i må
 <section class="text2"><h2>Så kan det låta</h2><table><thead><tr><th scope="col">Du säger</th><th scope="col">Vi gör</th></tr></thead><tbody><tr><td>”Vi har stängt mellan jul och nyår.”</td><td>Ändrar öppettiderna och lägger en rad högst upp på startsidan.</td></tr><tr><td>”Vi har anställt Amir.”</td><td>Lägger in namn, bild och telefonnummer bland er personal.</td></tr><tr><td>”Priserna höjs den första.”</td><td>Byter prislistan den dagen.</td></tr><tr><td>”Kan man boka tid på sidan?”</td><td>Föreslår en lösning och säger vad den kostar innan vi börjar.</td></tr></tbody></table></section>
 <section class="fragor"><h2>Frågor om service</h2>{faq([FAQ[5], FAQ[-1], FAQ[3], FAQ[4], FAQ[1]])}</section>''' + slut('Slipp tänka på hemsidan', 'Berätta vilken sida det gäller och vad du behöver hjälp med.'), [tjanst('Hemsideservice', '/hemsideservice/', int(''.join(c for c in D['service_pris'] if c.isdigit())), 'Drift, säkerhetskopior, säkerhetsuppdateringar och obegränsade innehållsändringar.', True)], 'Hemsideservice')
 
-sida('/priser/', f'Vad kostar en hemsida? Priser från {P[0]["pris"]} | Beatnivo', f'Hemsida från {P[0]["pris"]}, företagssida från {P[1]["pris"]}, butik eller bokning från {P[2]["pris"]}. Se vad som ingår och vad som kostar extra.', huvud('Vad kostar en hemsida?', 'Här ser du våra priser och vad som ingår. Alla priser är inklusive moms. Det exakta priset får du i en offert, innan vi börjar.', False) + f'''
+sida('/priser/', f'Vad kostar en hemsida? Priser från {P[0]["pris"]} | Beatnivo', f'Hemsida från {P[0]["pris"]}, företagssida från {P[1]["pris"]}, butik eller bokning från {P[2]["pris"]}. Se vad som ingår och vad som kostar extra.', huvud('Vad kostar en hemsida?', 'Här ser du våra priser och vad som ingår. Det exakta priset får du i en offert, innan vi börjar.', False) + f'''
 <section class="tatt">{paket('h2')}</section>
 <section class="grå"><h2>Hemsideservice, {SP} per månad</h2><p class="under">Frivilligt, till alla paket.</p>{SERVICE}</section>
 <section class="text2"><h2>Domän</h2><div><p>Vi hittar en ledig adress, registrerar den i ditt företags namn och kopplar den till sidan. Du betalar det den kostar, utan påslag. Årsavgiften står i offerten.</p></div></section>
@@ -278,7 +282,7 @@ ren = lambda x: html.unescape(x).replace('\xa0', ' ')
 rad = [f'# Beatnivo', '', f'> Beatnivo bygger hemsidor åt företag i Sverige och sköter dem efteråt. Hemsida från {P[0]["pris"]}. Löpande service för {D["service_pris"]} i månaden. Kontakt: {MAIL}, {D["telefon"]}', '',
  'Kunden berättar om företaget, får en kostnadsfri offert, granskar ett utkast och godkänner innan något publiceras. Domänen registreras i kundens namn och debiteras till självkostnad.', '', '## Priser', '']
 rad += [f'- {p["namn"]}, från {p["pris"]}: {p["for"]} Ingår: {"; ".join(p["ingar"])}. Kostar extra: {"; ".join(p["extra"])}.' for p in P]
-rad += [f'- Hemsideservice, {D["service_pris"]} per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.', '', 'Alla priser är inklusive moms.', '', '## Kundappen', '', f'Ingår i hemsideservice för {D["service_pris"]} i månaden. Kunden ser besöken på sin hemsida, godkänner ändringar innan de publiceras och ber om nya ändringar. Fungerar i mobilens webbläsare. Demo: {BAS}/app/demo/', '', '## Sidor', '']
+rad += [f'- Hemsideservice, {D["service_pris"]} per månad: drift, uppgraderingar, säker anslutning, säkerhetskopior, säkerhetsuppdateringar och obegränsat med ändringar av texter, bilder, priser och öppettider. Nya undersidor, nya funktioner och ny design prissätts separat.', '', '', '', '## Kundappen', '', f'Ingår i hemsideservice för {D["service_pris"]} i månaden. Kunden ser besöken på sin hemsida, godkänner ändringar innan de publiceras och ber om nya ändringar. Fungerar i mobilens webbläsare. Demo: {BAS}/app/demo/', '', '## Sidor', '']
 rad += [f'- [{n}]({BAS}{u}): {b}' for u, n, b in [('/hemsida-smaforetag/', 'Hemsida till företag', 'vad som ingår och vad olika företag behöver'), ('/webbshop-bokning/', 'Webbshop och bokning', 'sälja eller ta bokningar på hemsidan'), ('/hemsideservice/', 'Hemsideservice', 'underhåll och ändringar'), ('/priser/', 'Priser', 'paket, tillägg och domän'), ('/hemsida-hantverkare/', 'Hemsida till hantverkare', 'innehåll, bilder och offertförfrågningar'), ('/hemsida-salong/', 'Hemsida till frisör och salong', 'prislista, öppettider och bokning'), ('/hemsida-restaurang/', 'Hemsida till restaurang och café', 'meny, öppettider och karta'), ('/guide-foretagshemsida/', 'Guide: skapa företagshemsida', 'åtta steg för den som är ny'), ('/jobb/', 'Våra jobb', 'hemsidan för NexGen MediQ, medicinteknik på fyra språk'), ('/om/', 'Om Beatnivo', 'hur vi arbetar'), ('/kontakt/', 'Kontakt', 'be om en kostnadsfri offert')]]
 rad += ['', '## Vanliga frågor', ''] + [f'### {q}\n\n{ren(a)}\n' for q, a in FAQ]
 open(os.path.join(ROT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(rad))
