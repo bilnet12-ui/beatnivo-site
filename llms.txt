@@ -75,7 +75,7 @@ Du kan börja litet och lägga till undersidor, bokning eller butik senare. Du f
 
 ### Kan jag inte bygga hemsidan själv med AI?
 
-Jo, och har du tid kan det räcka. AI ger dig ett första utkast på en stund. Sedan ska texterna stämma, bilderna vara dina egna, domänen kopplas, Google hitta sidan och någon ändra den när något är nytt. Det är den delen vi tar hand om.
+AI kan ge dig ett första utkast på en stund. Sedan tar det tid att få texterna att stämma, bilderna vara dina egna, domänen kopplas, Google hitta sidan och någon ändra den när något är nytt. Det är den delen vi tar hand om.
 
 ### Måste jag skriva texterna själv?
 
