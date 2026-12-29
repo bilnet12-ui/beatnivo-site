@@ -3,7 +3,7 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '36', '2026-12-29'
+BAS, V, DATUM = 'https://beatnivo.com', '37', '2026-12-29'
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -58,7 +58,7 @@ CITAT = '<figure class="citat"><blockquote>”Enkelt, billigt och väldigt snabb
 
 def tele(n, alt, rub, txt): return f'<li><div class="tele"><img src="/bild/app-{n}-640.webp" srcset="/bild/app-{n}-320.webp 320w, /bild/app-{n}-640.webp 640w" sizes="(min-width:900px) 300px, 70vw" width="640" height="1313" alt="{alt}" loading="lazy" decoding="async"></div><h3>{rub}</h3><p>{txt}</p></li>'
 APP = f'''<section class="appen" id="kundapp"><div class="appen__topp"><div><h2>Ha koll på hemsidan i mobilen</h2><p>Som kund får du en egen app. Den ingår i hemsideservice för {SP} i månaden.</p></div><p class="knappar"><a class="btn btn--mork" href="/app/demo/">Prova appen</a><a class="btn btn--tyst" href="/app/">Logga in</a></p></div>
-<ul class="telefoner" tabindex="0" aria-label="Bilder från appen">{tele("hem", "Appens startsida: 184 besök på sju dagar, ett stapeldiagram och två förslag som väntar", "Se vad som händer", "Hur många som besöker sidan, vad de tittar på och hur många som trycker på Ring.")}{tele("godkann", "Ett förslag på nya öppettider med knapparna Godkänn och Ändra mer", "Säg ja först", "Du ser hur det står nu och hur det blir. Inget publiceras förrän du har godkänt.")}{tele("be", "Formulär där kunden skriver vad som ska ändras", "Be om en ändring", "Skriv som du pratar. Sedan ser du när vi jobbar med det och när det är klart.")}</ul>
+<ul class="telefoner" tabindex="0" aria-label="Bilder från appen">{tele("hem", "Appens startsida: 184 besök på sju dagar, ett stapeldiagram och två förslag som väntar", "Se vad som händer", "Hur många som besöker sidan, vad de tittar på och hur många som trycker på Ring.")}{tele("godkann", "Ett förslag på nya öppettider med knapparna Godkänn och Ändra mer", "Säg ja först", "Du ser hur det står nu och hur det blir. Inget publiceras förrän du har godkänt.")}{tele("be", "Formulär där kunden skriver vad som ska ändras", "Be om en ändring", "Skriv som du pratar. Sedan ser du när vi jobbar med det och när det är klart.")}{tele("chatt", "Chatten i appen med ett meddelande från kunden och ett svar, och ett fält för att skicka bilder", "Skriv till oss", "Fråga när något är oklart, och skicka bilder direkt i chatten. Svaren hamnar på samma ställe som ändringarna.")}</ul>
 <p class="liten">Bilderna visar ett påhittat företag.</p></section>'''
 FORM = f'''<form id="offert" class="form" novalidate>
 <p class="falt"><label for="f-namn">Namn</label><input id="f-namn" name="namn" type="text" autocomplete="name" required></p>
