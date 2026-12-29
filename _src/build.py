@@ -3,7 +3,7 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '35', '2026-12-29'
+BAS, V, DATUM = 'https://beatnivo.com', '36', '2026-12-29'
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -20,7 +20,7 @@ MOBIL = lambda lazy=True: bild('nexgen-mobil', 'Samma startsida i en mobil', 485
 FAQ = [
  ('Vad kostar en hemsida?', f'En enkel hemsida kostar från {pris["Start"]}, en företagssida med flera undersidor från {pris["Företag"]} och en sida med butik eller bokning från {pris["Premium"]}. Du får det exakta priset i en offert innan vi börjar.'),
  ('Vem äger min domän?', 'Det gör du. Domänen registreras i ditt företags namn, och du betalar bara det den kostar. Har du redan en domän använder vi den.'),
- ('Vem äger min hemsida?', 'Vad du får äganderätt till och hur du får ut sidan om du vill flytta den skriver vi i offerten. Då vet du vad som gäller innan du tackar ja.'),
+ ('Vem äger min hemsida?', 'Du äger texter, bilder och design som gjorts för din sida när den är betald. Hur du får ut sidan om du vill flytta den skriver vi i offerten, så vet du vad som gäller innan du tackar ja.'),
  ('Vad händer om jag avslutar samarbetet?', 'Domänen är din och följer med dig. Uppsägningstiden för hemsideservice är en månad, utan bindningstid. Vad som händer med själva sidan står i offerten.'),
  ('Ingår webbhotell?', 'Med hemsideservice ser vi till att sidan ligger uppe. Vill du sköta sidan själv berättar vi i offerten vad webbhotell kostar.'),
  ('Hur fungerar ändringar?', f'Säg vad du vill ändra, så gör vi det. Med hemsideservice för {SP} i månaden får du ändra texter, bilder, priser och öppettider hur ofta du vill. Nya sidor och nya funktioner får du ett pris på först. I kundappen ber du om ändringar och godkänner dem. Du kan också ringa eller mejla.'),
