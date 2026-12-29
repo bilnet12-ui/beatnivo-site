@@ -91,3 +91,5 @@ main>.skriv{position:sticky;bottom:62px;background:var(--tint);padding:8px 0 28p
 .stor{border:0;padding:0;background:none;max-width:100vw;max-height:100dvh;width:min(96vw,1000px)}.stor::backdrop{background:#0b1b3be6}.stor img{display:block;margin:0 auto;max-width:100%;max-height:78dvh;border-radius:12px}.stor div{display:flex;gap:10px;justify-content:center;margin-top:14px}
 @media(min-width:760px){main>.skriv{bottom:82px}}
 main:has(.tillbaka)>.skriv{bottom:0;margin-bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.skriv textarea:focus-visible{outline:0;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+@media(hover:none){.skriver nav{display:none}.skriver main{padding-bottom:0}.skriver main>.skriv{bottom:0;margin-bottom:0;padding-bottom:10px}.crios.skriver main>.skriv{padding-bottom:66px}}

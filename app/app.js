@@ -277,21 +277,25 @@
     function slapp(v) { URL.revokeObjectURL(v.url); valda = valda.filter(function (x) { return x !== v; }); }
     function hojd() { ruta.style.height = "auto"; ruta.style.height = Math.min(ruta.scrollHeight + 3, 160) + "px"; }
     ruta.addEventListener("input", hojd);
+    // Med tangentbordet uppe göms menyn, så att skrivrutan får plats
+    ruta.addEventListener("focus", function () { clearTimeout(chatt.t); document.body.classList.add("skriver"); setTimeout(function () { if (sida === denna) tillBotten(); }, 350); });
+    ruta.addEventListener("blur", function () { clearTimeout(chatt.t); chatt.t = setTimeout(function () { document.body.classList.remove("skriver"); }, 250); });
+    knapp.addEventListener("mousedown", function (e) { e.preventDefault(); }); // behåll tangentbordet
     val.addEventListener("change", async function () {
       var f = [].slice.call(val.files), plats = 10 - valda.length; val.value = ""; fel.textContent = f.length > plats ? "Högst 10 bilder åt gången." : "";
       for (var i = 0; i < Math.min(f.length, plats); i++) { try { var b = await krymp(f[i]); valda.push({ blob: b, url: URL.createObjectURL(b) }); ritaValda(); } catch (e) { fel.textContent = felText(e); } }
     });
     var f = h("form", { class: "skriv", novalidate: true, on: async function (e) {
       e.preventDefault(); var t = ruta.value.trim(); if (knapp.disabled || (!t && !valda.length)) return;
-      fel.textContent = ""; knapp.disabled = true; ruta.readOnly = true;
+      fel.textContent = ""; knapp.disabled = true; ruta.value = ""; hojd();
       try {
-        if (t) { await rpc("skicka_meddelande", { p_text: t, p_bild: null, p_kund: adm ? kund : null }); ruta.value = ""; hojd(); }
+        if (t) { await rpc("skicka_meddelande", { p_text: t, p_bild: null, p_kund: adm ? kund : null }); t = ""; }
         while (valda.length) {
           var v = valda[0]; if (!v.vag) { var ny = kund + "/" + crypto.randomUUID() + ".jpg"; await api("/storage/v1/object/chatt/" + ny, v.blob); v.vag = ny; }
           await rpc("skicka_meddelande", { p_text: "", p_bild: v.vag, p_kund: adm ? kund : null }); slapp(v); ritaValda();
         }
-      } catch (x) { fel.textContent = felText(x) || ""; if (!(x instanceof Fel)) { console.error(x); fel.textContent = "Något gick fel. Försök igen."; } }
-      knapp.disabled = false; ruta.readOnly = false; if (sida === denna) hamtaNya().catch(function () {});
+      } catch (x) { fel.textContent = felText(x) || ""; if (!(x instanceof Fel)) { console.error(x); fel.textContent = "Något gick fel. Försök igen."; } if (t) { ruta.value = t + (ruta.value ? "\n" + ruta.value : ""); hojd(); } }
+      knapp.disabled = false; if (sida === denna) hamtaNya().catch(function () {});
     } }, visade, h("div", { class: "skriv__rad" }, val, h("label", { class: "rund rund--ljus", for: "f-bild", title: "Lägg till bilder" }, ikon("bild"), h("span", { class: "sr" }, "Lägg till bilder")), ruta, knapp), fel);
     await hamtaAldre(); if (sida !== denna) return;
     if (!sist) logg.append(tom);
@@ -383,6 +387,7 @@
   }
   document.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { ga(b.dataset.v); }; });
   $("ut").onclick = function () { var s = las(); if (s) skicka("/auth/v1/logout?scope=local", {}, s.a).catch(function () {}); spara(null); jag = null; glomBilder(); loggaIn("Du är utloggad."); };
+  if (/CriOS/.test(navigator.userAgent)) document.body.classList.add("crios"); // Chrome på iPhone lägger egna knappar ovanför tangentbordet
   window.addEventListener("hashchange", start);
   start();
 })();
