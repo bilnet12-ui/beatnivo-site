@@ -3,7 +3,7 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '34', '2026-12-29'
+BAS, V, DATUM = 'https://beatnivo.com', '35', '2026-12-29'
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -21,11 +21,11 @@ FAQ = [
  ('Vad kostar en hemsida?', f'En enkel hemsida kostar från {pris["Start"]}, en företagssida med flera undersidor från {pris["Företag"]} och en sida med butik eller bokning från {pris["Premium"]}. Du får det exakta priset i en offert innan vi börjar.'),
  ('Vem äger min domän?', 'Det gör du. Domänen registreras i ditt företags namn, och du betalar bara det den kostar. Har du redan en domän använder vi den.'),
  ('Vem äger min hemsida?', 'Vad du får äganderätt till och hur du får ut sidan om du vill flytta den skriver vi i offerten. Då vet du vad som gäller innan du tackar ja.'),
- ('Vad händer om jag avslutar samarbetet?', 'Domänen är din och följer med dig. Uppsägningstid och vad som händer med själva sidan står i offerten.'),
+ ('Vad händer om jag avslutar samarbetet?', 'Domänen är din och följer med dig. Uppsägningstiden för hemsideservice är en månad, utan bindningstid. Vad som händer med själva sidan står i offerten.'),
  ('Ingår webbhotell?', 'Med hemsideservice ser vi till att sidan ligger uppe. Vill du sköta sidan själv berättar vi i offerten vad webbhotell kostar.'),
  ('Hur fungerar ändringar?', f'Säg vad du vill ändra, så gör vi det. Med hemsideservice för {SP} i månaden får du ändra texter, bilder, priser och öppettider hur ofta du vill. Nya sidor och nya funktioner får du ett pris på först. I kundappen ber du om ändringar och godkänner dem. Du kan också ringa eller mejla.'),
  (f'Varför kostar servicen bara {SP}?', 'Priset gäller drift och ändringar av det som redan finns på sidan. Nya undersidor, nya funktioner och ny design ingår inte. Dem får du ett pris på innan vi börjar.'),
- ('Hur lång tid tar det?', 'Det beror på hur stor sidan är och hur snabbt vi får bilder och uppgifter från dig. Du får en tidsplan tillsammans med offerten.'),
+ ('Hur lång tid tar det?', 'En enkel sida tar 1–2 veckor från att vi fått bilder och uppgifter från dig. Större sidor tar längre, och tidsplanen står i offerten.'),
  ('Kan jag få hjälp med SEO?', 'Ja. Vi gör grunderna på alla sidor vi bygger: tydliga titlar, beskrivningar, rubriker och snabba bilder. Ingen kan lova en viss plats på Google, och det gör inte vi heller.'),
  ('Vad händer om jag vill bygga ut hemsidan?', 'Du kan börja litet och lägga till undersidor, bokning eller butik senare. Du får ett pris innan vi gör något.'),
  ('Kan jag inte bygga hemsidan själv med AI?', 'Jo, och har du tid kan det räcka. AI ger dig ett första utkast på en stund. Sedan ska texterna stämma, bilderna vara dina egna, domänen kopplas, Google hitta sidan och någon ändra den när något är nytt. Det är den delen vi tar hand om.'),
@@ -249,6 +249,7 @@ sida('/jobb/', 'Hemsidor vi har byggt | Beatnivo', 'Se hemsidan vi byggde åt Ne
 <div class="ram">{bild("nexgen-kardiologi", "Sidan Kardiologi på nexgenmediq.com med tre produktområden", 1345, 840, 720, "(min-width:1240px) 1160px, 92vw")}</div></article>''' + slut('Vill du ha en egen sida att visa upp?'), [{"@type": "CreativeWork", "name": "Hemsida för NexGen MediQ", "url": "https://www.nexgenmediq.com/", "creator": {"@id": BAS + "/#org"}}], 'Våra jobb')
 
 sida('/om/', 'Om Beatnivo – vi bygger hemsidor åt företag', 'Beatnivo bygger hemsidor åt företag och sköter dem efteråt. Läs om hur vi arbetar.', huvud('Du driver ditt företag. Vi tar hand om din hemsida.', 'Beatnivo bygger hemsidor åt företag och sköter dem efteråt.', False) + f'''
+<section class="text2 tatt"><h2>Vem bakom</h2><div><p><strong>Otto Nettelbladt</strong>, grundare av Beatnivo i Stockholm.</p></div></section>
 <section class="text2 tatt"><h2>Därför finns vi</h2><div><p>Många företagare vet att de borde ha en bra hemsida, men har varken tid eller lust att lära sig hur man gör. Det ska inte behöva stoppa någon. Därför gör vi hela jobbet och pratar vanlig svenska under tiden.</p></div></section>
 <section class="text2 grå"><h2>Det här kan du kontrollera själv</h2><div><h3>Ett riktigt jobb</h3><p>Vi har byggt <a href="https://nexgenmediq.com" rel="noopener">nexgenmediq.com</a>, på fyra språk, och sköter sidan i dag. Gå in och titta.</p>{CITAT}<h3>Öppna priser</h3><p>Alla priser står på <a href="/priser/">prissidan</a>. Du behöver inte ringa för att få veta vad det kostar.</p><h3>Appen</h3><p>Du kan <a href="/app/demo/">prova kundappen</a> innan du bestämmer dig.</p></div></section>
 <section class="text2"><h2>Så arbetar vi</h2><div><h3>Du vet priset innan</h3><p>Allt står i offerten: vad som ingår, vad det kostar och vad som gäller.</p><h3>Du bestämmer</h3><p>Inget publiceras förrän du har sett det och sagt ja.</p><h3>Domänen är din</h3><p>Den står på ditt företag, inte på oss.</p><h3>Vi finns kvar</h3><p>Med <a href="/hemsideservice/">hemsideservice</a> säger du till när något ska ändras. Så arbetar vi med <a href="/jobb/">NexGen MediQ</a> i dag.</p></div></section>''' + slut(), [], 'Om oss')
