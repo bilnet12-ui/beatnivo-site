@@ -4,9 +4,9 @@ import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
 <<<<<<< HEAD
-BAS, V, DATUM = 'https://beatnivo.com', '33', '2026-12-29'
+BAS, V, DATUM = 'https://beatnivo.com', '34', '2026-12-29'
 =======
-BAS, V, DATUM = 'https://beatnivo.com', '33', '2026-12-28'
+BAS, V, DATUM = 'https://beatnivo.com', '34', '2026-12-28'
 >>>>>>> bf68e44 (Ta bort momstexten från alla priser)
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
