@@ -3,7 +3,7 @@
 import json, os, html
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = json.load(open(os.path.join(ROT, '_src', 'innehall.json'), encoding='utf-8'))
-BAS, V, DATUM = 'https://beatnivo.com', '32', '2026-12-28'
+BAS, V, DATUM = 'https://beatnivo.com', '33', '2026-12-29'
 MAIL = D['epost']; TEL = f'<a href="tel:{D["telefon_lank"]}">{D["telefon"]}</a>'; SP = D['service_pris'].replace(' ', '&nbsp;'); P = D['paket']
 nb = lambda s: s.replace(' ', '&nbsp;')
 pris = {p['namn']: nb(p['pris']) for p in P}
@@ -97,6 +97,7 @@ def sida(url, titel, besk, kropp, data=(), krumma=None, index=True):
     meny = ''.join(f'<a href="{u}"{" aria-current=page" if u == url else ""}>{n}</a>' for u, n in NAV)
     ld = json.dumps({"@context": "https://schema.org", "@graph": graf}, ensure_ascii=False).replace('&nbsp;', ' ').replace('<', '\\u003c')
     kan = f'<link rel="canonical" href="{BAS}{url}">' if index else '<meta name="robots" content="noindex">'
+    rak = '<script src="/r.js?v=2" data-sajt="cf82b3cc7401" defer></script>' if index else ''  # felsidan räknas inte
     ut = f'''<!doctype html>
 <html lang="sv">
 <head>
@@ -116,7 +117,7 @@ def sida(url, titel, besk, kropp, data=(), krumma=None, index=True):
 <link rel="preload" href="/assets/geologica.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
-<script src="/assets/site.js?v={V}" defer></script><script src="/r.js?v=1" data-sajt="cf82b3cc7401" defer></script>
+<script src="/assets/site.js?v={V}" defer></script>{rak}
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -258,7 +259,8 @@ sida('/kontakt/', 'Få en kostnadsfri offert på hemsida | Beatnivo', 'Berätta 
 
 sida('/integritet/', 'Integritet och kakor | Beatnivo', 'Så hanterar Beatnivo dina uppgifter när du besöker sidan eller ber om en offert.', huvud('Integritet och kakor', 'Vi samlar in så lite som möjligt. Här står vad som gäller.', False) + f'''<section class="tatt smal prosa">
 <h2 id="kakor">Kakor (cookies)</h2><p>Vi använder inga kakor och sparar inget i din webbläsare när du besöker beatnivo.com. Loggar du in i kundappen sparas din inloggning i webbläsaren, så att du slipper logga in varje gång. Den försvinner när du loggar ut. Börjar vi med kakor frågar vi dig först och skriver här vilka det gäller.</p>
-<h2 id="besok">Så räknar vi besök</h2><p>Vi räknar hur många som besöker sidan med tjänsten GoatCounter. Då ser vi vilka sidor som lästs, vilken sida besökarna kom från, vilket land de är i, språk, typ av webbläsare och skärmbredd. Det går inte att se vem du är. GoatCounter använder din IP-adress för att inte räkna samma besök två gånger. Den ligger i minnet i högst åtta timmar och sparas inte i statistiken. Uppgifterna finns på servrar i Finland och Tyskland. Läs mer i <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounters integritetspolicy</a>.</p><p>Vi har också en egen räknare, samma som våra kunder kan ha på sina hemsidor. Den sparar bara antal per dag: besök, visade sidor, tryck på telefonnumret och ifyllda formulär. Den sparar inte vem du är. Siffrorna ligger hos Supabase i Frankfurt, som kan logga tekniska uppgifter, som IP-adress, av säkerhetsskäl.</p>
+<h2 id="besok">Så räknar vi besök</h2><p>Vi räknar hur många som besöker sidan med tjänsten GoatCounter. Då ser vi vilka sidor som lästs, vilken sida besökarna kom från, vilket land de är i, språk, typ av webbläsare och skärmbredd. Det går inte att se vem du är. GoatCounter använder din IP-adress för att inte räkna samma besök två gånger. Den ligger i minnet i högst åtta timmar och sparas inte i statistiken. Uppgifterna finns på servrar i Finland och Tyskland. Läs mer i <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounters integritetspolicy</a>.</p><p>Vi har också en egen räknare, samma som våra kunder kan ha på sina hemsidor. Den sparar bara antal per dag: besök, visade sidor, tryck på telefonnumret, ifyllda formulär och vilken webbplats besökarna kom från. Är du inloggad i kundappen räknas du inte. Siffrorna ligger hos Supabase i Frankfurt, som kan logga tekniska uppgifter, som IP-adress, av säkerhetsskäl.</p>
+<h2 id="mejl">Om du har fått ett mejl från oss</h2><p>Länken till beatnivo.com i våra mejl till företag kan innehålla företagets namn. Öppnar någon den ser vi vilket företag mejlet gick till och vilken dag, men inte vem som klickade. Vi använder det bara för att veta vilka som kan vara intresserade. Vill du inte bli räknad skriver du beatnivo.com direkt i webbläsaren. Mejla oss om du vill att uppgiften tas bort eller att vi slutar höra av oss.</p>
 <h2 id="appen">Kundappen</h2><p>Har du ett konto i kundappen sparar vi din e-post, ditt lösenord i krypterad form och de ändringar du ber om eller godkänner. Vi använder det bara för att sköta din hemsida. Uppgifterna ligger hos Supabase i Frankfurt. Vill du att kontot tas bort säger du till.</p>
 <h2>När du ber om en offert</h2><p>När du skickar formuläret sparar vi det du skrivit: namn, företag, e-post, typ av hemsida, behov och eventuell budget. Uppgifterna ligger hos Supabase i Frankfurt och bara Beatnivo kan läsa dem.</p>
 <h2>Vad vi använder uppgifterna till</h2><p>Vi använder dem för att svara dig, ta fram en offert och, om du blir kund, göra jobbet. Vi säljer dem inte och använder dem inte till reklam. Mejlen hanteras i Gmail, som drivs av Google.</p><p>Vi tar bort förfrågningar som inte leder till något när vi inte längre behöver dem. Uppgifter om kunder sparas så länge lagen kräver det, till exempel för bokföring.</p>

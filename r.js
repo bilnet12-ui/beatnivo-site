@@ -3,6 +3,8 @@
   "use strict";
   var s = document.currentScript, id = s && s.dataset.sajt;
   if (!id || navigator.webdriver || !/\./.test(location.hostname) || /^[\d.]+$/.test(location.hostname)) return;
+  // Den som är inloggad i Beatnivos kundapp räknas inte på beatnivo.com
+  try { if (location.hostname === "beatnivo.com" && localStorage.getItem("beatnivo-app")) return; } catch (e) { /* privat läge */ }
   function rakna(typ) {
     try {
       fetch("https://rozbthuxamlavjucnsgo.supabase.co/rest/v1/rpc/rakna", { method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",

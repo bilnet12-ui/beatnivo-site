@@ -3,10 +3,34 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // Besöksräknare (GoatCounter): inga kakor, inget sparas i webbläsaren
-  if (location.hostname === "beatnivo.com" && !navigator.webdriver) {
+  var inne = false;
+  try { inne = !!localStorage.getItem("beatnivo-app"); } catch (e) { /* privat läge */ }
+  if (location.hostname === "beatnivo.com" && !navigator.webdriver && !inne) {
     var kan = document.querySelector('link[rel="canonical"]'), e = encodeURIComponent;
     new Image().src = "https://beatnivo.goatcounter.com/count?p=" + e(kan ? location.pathname : "/404") + "&t=" + e(document.title) +
       "&r=" + e(document.referrer) + "&s=" + e(screen.width + "," + screen.height + "," + (window.devicePixelRatio || 1)) + "&rnd=" + Math.random().toString(36).slice(2, 8);
+    if (kan) kalla();
+  }
+
+  // Egen räknare: varifrån besöket kom. Länkarna i våra mejl slutar på ?f=företaget
+  function kalla() {
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0], q = new URLSearchParams(location.search), f = q.get("f") || "", fran = "";
+    if (nav && nav.type !== "navigate") return;
+    try { fran = document.referrer && new URL(document.referrer).hostname.replace(/^www\./, ""); } catch (e) { /* okänd */ }
+    if (fran === location.hostname) return;
+    if (/^[a-z0-9-]{2,60}$/.test(f)) {
+      rakna("mejl", f); rakna("kalla", "mejl");
+      q.delete("f"); q = q.toString();
+      history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+      return;
+    }
+    var kand = [[/(^|\.)google\.[a-z.]+$/, "google"], [/(^|\.)bing\.com$/, "bing"], [/(^|\.)facebook\.com$/, "facebook"], [/(^|\.)instagram\.com$/, "instagram"], [/(^|\.)linkedin\.com$|^lnkd\.in$/, "linkedin"]].filter(function (k) { return k[0].test(fran); })[0];
+    rakna("kalla", kand ? kand[1] : fran || "direkt");
+  }
+  function rakna(typ, vad) {
+    fetch("https://rozbthuxamlavjucnsgo.supabase.co/rest/v1/rpc/rakna", { method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json", apikey: "sb_publishable_aOFLUFZEYz9nuWw07qkeGA_XMjzFWKa" },
+      body: JSON.stringify({ p_nyckel: "cf82b3cc7401", p_typ: typ, p_sida: vad }) }).catch(function () {});
   }
 
   // Mobilmeny: stäng med Escape eller klick utanför
