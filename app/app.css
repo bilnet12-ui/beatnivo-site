@@ -64,7 +64,7 @@ form>.knapp{width:100%;margin-top:16px}.fel{color:#A8141C;font-weight:600;margin
 .ute main{justify-content:center;padding-bottom:12vh}.ute main form{background:#fff;border-radius:24px;padding:22px}.ute main .hjalp{margin-top:12px}.ute main>.knapp{align-self:flex-start}
 
 #besked{position:sticky;bottom:104px;margin:0 20px;background:var(--ink);color:#fff;border-radius:14px;text-align:center;font-weight:550;z-index:2}#besked:not(:empty){padding:13px 16px}
-nav{position:sticky;bottom:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -18px #0b1b3b59;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px max(8px,env(safe-area-inset-bottom));z-index:3}
+nav{position:sticky;bottom:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -18px #0b1b3b59;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px max(8px,env(safe-area-inset-bottom));z-index:3}
 nav button{border:0;background:none;min-height:62px;font-size:.875rem;font-weight:550;color:var(--text);display:grid;justify-items:center;align-content:center;gap:3px;position:relative;border-radius:16px}
 nav svg{box-sizing:content-box;padding:4px 17px;border-radius:99px;transition:background .15s}nav [aria-current]{color:var(--blue)}nav [aria-current] svg{background:#DCE6FD}
 nav b{position:absolute;top:5px;left:calc(50% + 8px);background:#C2410C;color:#fff;min-width:21px;height:21px;border-radius:11px;font-size:.8125rem;line-height:21px;padding:0 6px}nav b:empty{display:none}
@@ -79,3 +79,15 @@ main>div>.forslag+.forslag{margin-top:12px}.mer{background:#fff;border-radius:18
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 main>div:not(:empty)+.stat{margin-top:14px}#ut,.andring__topp span{flex:none}#ut{margin-left:2px}form+div>.hjalp{margin-top:14px}
 a.knapp{text-decoration:none}main>div+h1{margin-top:32px}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.lank--rad{min-height:0;padding:0;margin:0;font-size:inherit}.enrad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.chatt{display:flex;flex-direction:column;gap:8px;flex:1}.chatt__dag{align-self:center;color:var(--text);font-size:.875rem;font-weight:550;margin:10px 0 2px}.chatt__tom{color:var(--text);margin:auto;text-align:center;max-width:32ch;padding:32px 0}
+.bubbla{align-self:flex-start;max-width:82%;background:#fff;border-radius:20px 20px 20px 6px;padding:10px 14px;display:grid;gap:4px;position:relative}.bubbla p{white-space:pre-wrap;overflow-wrap:anywhere}.bubbla time{font-size:.8125rem;color:var(--text)}
+.bubbla.min{align-self:flex-end;background:var(--blue);color:#fff;border-radius:20px 20px 6px 20px}.bubbla.min time{color:#DCE6FD;text-align:right}
+.chattbild{border:0;padding:0;margin:-4px -8px 2px;background:#0b1b3b1a;border-radius:14px;overflow:hidden;min-width:200px;min-height:150px;display:block;font-size:.9375rem}.chattbild.klar{min-height:0;min-width:0}.chattbild img{display:block;width:100%;max-height:340px;object-fit:cover}.chattbild img:not([src]){display:none}
+main>.skriv{position:sticky;bottom:62px;background:var(--tint);padding:8px 0 28px;margin-bottom:-28px;z-index:2}.skriv__rad{display:flex;gap:8px;align-items:flex-end}.skriv textarea{min-height:50px;max-height:160px;resize:none;border-radius:25px;padding:11px 18px}
+.rund{flex:none;width:50px;height:50px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;margin:0;cursor:pointer}.rund:hover{background:#1339B8}.rund:disabled{opacity:.6}.rund--ljus,.rund--ljus:hover{background:#DCE6FD;color:var(--blue)}#f-bild:focus-visible+.rund{outline:3px solid var(--blue);outline-offset:3px}
+.valda{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.valda:empty{display:none}.valda div{position:relative;flex:none}.valda img{width:76px;height:76px;object-fit:cover;border-radius:14px;display:block}.valda button{position:absolute;top:0;right:0;width:36px;height:36px;border:0;border-radius:0 14px;background:#0b1b3bcc;color:#fff;display:grid;place-items:center;padding:0}.valda svg{width:18px;height:18px}
+.stor{border:0;padding:0;background:none;max-width:100vw;max-height:100dvh;width:min(96vw,1000px)}.stor::backdrop{background:#0b1b3be6}.stor img{display:block;margin:0 auto;max-width:100%;max-height:78dvh;border-radius:12px}.stor div{display:flex;gap:10px;justify-content:center;margin-top:14px}
+@media(min-width:760px){main>.skriv{bottom:82px}}
+main:has(.tillbaka)>.skriv{bottom:0;margin-bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}

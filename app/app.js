@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var BAS = "https://rozbthuxamlavjucnsgo.supabase.co", NYCKEL = "sb_publishable_aOFLUFZEYz9nuWw07qkeGA_XMjzFWKa", LAGER = "beatnivo-app";
-  var MAIL = "beatnivo10@gmail.com", TEL = "070\u2011265\u00a075\u00a057";
+  var TEL = "070\u2011265\u00a075\u00a057";
   var $ = function (id) { return document.getElementById(id); }, main = $("main");
   var DEMO = window.BeatnivoDemo || null; // Demosidan kör samma app med påhittade svar
   var STATUS = { mottagen: ["Mottagen", "nu"], pagar: ["Vi jobbar med den", "nu"], vantar: ["Väntar på ditt ja", "vantar"], godkand: ["Godkänd, vi publicerar", "klar"], klar: ["Klar", "klar"] };
@@ -17,7 +17,8 @@
   var IKON = {
     besok: "M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6zM12 14.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.200z",
     ring: "M5 4h4l1.8 4.600L8.5 10.200a11.5 11.5 0 0 0 5.3 5.300l1.6-2.300L20 15v4a1.5 1.5 0 0 1-1.6 1.500C10.8 20 4 13.2 3.5 5.600A1.5 1.5 0 0 1 5 4z",
-    form: "M4 5h16v14H4zM4 7l8 6 8-6", ja: "M5 12.5 10 17.5 19.5 7", pil: "M9 5l7 7-7 7", ut: "M8 16 17 7M9 7h8v8", penna: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", klocka: "M12 7v5l3.5 2M12 20.500a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z"
+    form: "M4 5h16v14H4zM4 7l8 6 8-6", ja: "M5 12.5 10 17.5 19.5 7", pil: "M9 5l7 7-7 7", ut: "M8 16 17 7M9 7h8v8", penna: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", klocka: "M12 7v5l3.5 2M12 20.500a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z",
+    bild: "M4 5h16v14H4zM4 16l5-5 4 4 2.500-2.500L20 17M15.500 9.500h.01", sand: "M5 12h13M12.500 6l6 6-6 6", chatt: "M4 5h16v11H11l-4.500 4v-4H4z", kryss: "M6 6l12 12M18 6 6 18"
   };
   function ikon(namn) {
     var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -36,8 +37,11 @@
   async function skicka(vag, kropp, token, metod) {
     var r, d, hd = { apikey: NYCKEL, "Content-Type": "application/json" };
     if (token) hd.Authorization = "Bearer " + token;
-    try { r = await fetch(BAS + vag, { method: metod || "POST", headers: hd, body: metod === "GET" ? undefined : JSON.stringify(kropp || {}) }); }
+    if (kropp instanceof Blob) hd["Content-Type"] = kropp.type;
+    var las1 = metod === "GET" || metod === "FIL"; // FIL hämtar en bild
+    try { r = await fetch(BAS + vag, { method: las1 ? "GET" : "POST", headers: hd, body: las1 ? undefined : kropp instanceof Blob ? kropp : JSON.stringify(kropp || {}) }); }
     catch (e) { throw new Fel("Ingen kontakt med servern. Kolla uppkopplingen och försök igen.", 0); }
+    if (metod === "FIL" && r.ok) return r.blob();
     try { d = await r.json(); } catch (e) { d = null; }
     if (r.ok) return d;
     var egen = d && (d.fel || ((d.code === "22023" || d.code === "42501") && d.message));
@@ -57,7 +61,7 @@
       try { return await skicka(vag, kropp, las().a, metod); }
       catch (e) { if (e.kod !== 401) throw e; await fornya(); return await skicka(vag, kropp, las().a, metod); }
     } catch (e) {
-      if (e.kod === 401 || (e.kod === 400 && e.data && /refresh/.test(e.data.error_code || ""))) { spara(null); jag = null; loggaIn("Du har blivit utloggad. Logga in igen."); throw new Fel("", -1); }
+      if (e.kod === 401 || (e.kod === 400 && e.data && /refresh/.test(e.data.error_code || ""))) { spara(null); jag = null; glomBilder(); loggaIn("Du har blivit utloggad. Logga in igen."); throw new Fel("", -1); }
       throw e;
     }
   }
@@ -163,7 +167,8 @@
   async function visa(v, text) {
     sida = v;
     document.querySelectorAll("[data-v]").forEach(function (b) { if (b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); olasta();
+    if (v === "chatt") return chatt(jag.kund.id, "chatt", [h("h1", {}, "Chatt"), h("p", { class: "under" }, "Skriv till Beatnivo eller skicka bilder. Bara du och vi ser det.")]);
     if (v === "oversikt") {
       var ruta = h("section", { class: "stat" }), nytt = h("div"), senast = h("div"); if (!main.querySelector(".stat")) ruta.append(h("div", { class: "blad blad--laddar" }));
       await Promise.all([statistik(jag.kund.id, 7, ruta), hamtaArenden()]); if (sida !== v) return;
@@ -182,7 +187,7 @@
         await rpc("be_om_andring", { p_text: t }); await visa("be"); besked(DEMO ? "Tillagt i demon" : "Skickat till Beatnivo");
       }), ruta2 = f.querySelector("textarea");
       f.insertBefore(h("div", { class: "forval", role: "group", "aria-label": "Vanliga ändringar" }, [["Öppettider", "Nya öppettider: "], ["Priser", "Ändra pris på "], ["Text", "Ändra texten om "], ["Personal", "Ny i personalen: "], ["Bild", "Byt bilden på "]].map(function (x) { return h("button", { type: "button", on: function () { ruta2.value = x[1]; ruta2.focus(); } }, x[0]); })), f.children[1]);
-      f.append(h("p", { class: "hjalp" }, "Ska vi ha bilder? Mejla dem till ", h("a", { href: "mailto:" + MAIL }, MAIL), "."));
+      f.append(h("p", { class: "hjalp" }, "Ska vi ha bilder? ", h("button", { class: "lank lank--rad", type: "button", on: function () { ga("chatt"); } }, "Skicka dem i chatten"), "."));
       rita(h("h1", {}, "Be om en ändring"), h("div", { class: "kort kort--form" }, f), h("div", { class: "kort" }, h("h2", {}, "Dina ändringar"), arenden.length ? h("ul", { class: "andringar" }, arenden.map(andring)) : h("p", { class: "under" }, "Här ser du allt du har bett om och hur långt det har kommit.")));
     }
   }
@@ -202,25 +207,124 @@
     knappar(); return kort;
   }
 
+  // ---------- Chatt: ett rum per kund, samma vy för kunden och Beatnivo
+  var bilder = {};
+  function bildUrl(p) {
+    if (!bilder[p]) { bilder[p] = api("/storage/v1/object/authenticated/chatt/" + p, null, "FIL").then(function (b) { return URL.createObjectURL(b); }); bilder[p].catch(function () { delete bilder[p]; }); }
+    return bilder[p];
+  }
+  function glomBilder() { Object.keys(bilder).forEach(function (p) { bilder[p].then(URL.revokeObjectURL.bind(URL), function () {}); }); bilder = {}; }
+  // Gör bilden lagom stor. Då försvinner också platsen som mobilen kan ha sparat i den.
+  async function krymp(fil) {
+    var u = URL.createObjectURL(fil), b = new Image();
+    try { b.src = u; await b.decode(); } catch (e) { URL.revokeObjectURL(u); throw new Fel("Bilden går inte att läsa. Prova en JPG eller PNG."); }
+    var s = Math.min(1, 2000 / Math.max(b.naturalWidth, b.naturalHeight)), c = document.createElement("canvas"), x = c.getContext("2d");
+    c.width = Math.max(1, Math.round(b.naturalWidth * s)); c.height = Math.max(1, Math.round(b.naturalHeight * s));
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    var ut = await new Promise(function (r) { c.toBlob(r, "image/jpeg", 0.85); });
+    if (!ut) throw new Fel("Bilden går inte att läsa. Prova en annan."); return ut;
+  }
+  function visaStor(u) {
+    var d = h("dialog", { class: "stor", "aria-label": "Bild" }, h("img", { src: u, alt: "Bild från chatten" }), h("div", {}, h("a", { class: "knapp", href: u, download: "bild.jpg" }, "Spara"), h("button", { class: "knapp knapp--linje", type: "button", on: function () { d.close(); } }, "Stäng")));
+    d.addEventListener("close", function () { d.remove(); }); document.body.append(d); d.showModal();
+  }
+  function olasta() {
+    if (!jag || !jag.kund) return Promise.resolve();
+    var k = "kund_id=eq." + jag.kund.id;
+    return hamta("chatt_last?select=sist&beatnivo=eq.false&" + k).then(function (r) { return hamta("meddelanden?select=id&fran_kund=eq.false&id=gt." + (r.length ? r[0].sist : 0) + "&" + k + "&limit=50"); })
+      .then(function (m) { $("olasta").textContent = sida === "chatt" ? "" : m.length || ""; }).catch(function () { /* siffran är inte viktig nog för ett fel */ });
+  }
+  setInterval(function () { if (!document.hidden) olasta(); }, 60000);
+  async function chatt(kund, denna, over) {
+    var adm = !!jag.admin, SID = 50, forst = null, sist = 0, dagNu = "", valda = [], upptagen = false, klocka = null;
+    var logg = h("div", { class: "chatt", role: "log", "aria-label": "Meddelanden" }), tom = h("p", { class: "chatt__tom" }, adm ? "Inget skrivet än." : "Inget skrivet än. Hälsa gärna, eller skicka bilder som ska upp på hemsidan.");
+    var aldre = h("button", { class: "lank", type: "button", hidden: true, on: async function () { this.disabled = true; try { await hamtaAldre(); } catch (e) { besked(felText(e)); } this.disabled = false; } }, "Visa äldre");
+    var fraga = function (villkor, ordning) { return hamta("meddelanden?select=id,fran_kund,text,bild,skapad&kund_id=eq." + kund + villkor + "&order=id." + ordning + "&limit=" + SID); };
+    function bubbla(m) {
+      var min = m.fran_kund !== adm, b = h("div", { class: "bubbla" + (min ? " min" : "") }, h("span", { class: "sr" }, min ? "Du: " : adm ? "Kunden: " : "Beatnivo: "));
+      if (m.bild) {
+        var img = h("img", { alt: "Bild" }), k = h("button", { class: "chattbild", type: "button", "aria-label": "Visa bilden stor", on: function () { bildUrl(m.bild).then(visaStor, function (e) { besked(felText(e) || "Bilden kunde inte hämtas."); }); } }, img), nere = narBotten();
+        img.addEventListener("load", function () { k.classList.add("klar"); if (nere) tillBotten(); });
+        bildUrl(m.bild).then(function (u) { img.src = u; }, function () { k.classList.add("klar"); k.replaceChildren("Bilden kunde inte hämtas. Tryck för att försöka igen."); });
+        b.append(k);
+      }
+      if (m.text) b.append(h("p", {}, m.text));
+      b.append(h("time", { datetime: m.skapad }, new Date(m.skapad).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" }))); return b;
+    }
+    function dagen(s) { var i = new Date(), d = new Date(s); if (d.toDateString() === i.toDateString()) return "I dag"; i.setDate(i.getDate() - 1); return d.toDateString() === i.toDateString() ? "I går" : datum(s); }
+    function rader(l) { var ut = [], d = ""; l.forEach(function (m) { var x = dagen(m.skapad); if (x !== d) { ut.push(h("p", { class: "chatt__dag" }, x)); d = x; } ut.push(bubbla(m)); }); return ut; }
+    function narBotten() { return window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 160; }
+    function tillBotten() { window.scrollTo(0, document.documentElement.scrollHeight); }
+    async function hamtaAldre() {
+      var l = (await fraga(forst ? "&id=lt." + forst : "", "desc")).reverse(); aldre.hidden = l.length < SID; if (!l.length) return;
+      if (!forst) { sist = l[l.length - 1].id; dagNu = dagen(l[l.length - 1].skapad); }
+      var hojd = document.documentElement.scrollHeight; forst = l[0].id; logg.prepend.apply(logg, rader(l)); window.scrollBy(0, document.documentElement.scrollHeight - hojd);
+    }
+    function markera() { if (sist && !document.hidden) rpc("chatt_markera", { p_id: sist, p_kund: adm ? kund : null }).catch(function () {}); }
+    async function hamtaNya() {
+      if (upptagen) return; upptagen = true;
+      try {
+        var l = await fraga("&id=gt." + sist, "asc"); if (sida !== denna || !l.length) return;
+        var nere = narBotten(); if (!forst) forst = l[0].id; tom.remove();
+        l.forEach(function (m) { var x = dagen(m.skapad); if (x !== dagNu) { logg.append(h("p", { class: "chatt__dag" }, x)); dagNu = x; } logg.append(bubbla(m)); sist = m.id; });
+        if (nere || l.some(function (m) { return m.fran_kund !== adm; })) tillBotten(); markera();
+      } finally { upptagen = false; }
+    }
+    // Skrivrutan
+    var ruta = h("textarea", { id: "f-chatt", rows: 1, maxlength: 2000, placeholder: "Skriv ett meddelande", "aria-label": "Meddelande" }), val = h("input", { type: "file", id: "f-bild", accept: "image/*", multiple: true, class: "sr" });
+    var fel = h("p", { class: "fel", role: "alert" }), visade = h("div", { class: "valda" }), knapp = h("button", { class: "rund", type: "submit", "aria-label": "Skicka" }, ikon("sand"));
+    function ritaValda() { visade.replaceChildren.apply(visade, valda.map(function (v) { return h("div", {}, h("img", { src: v.url, alt: "Vald bild" }), h("button", { type: "button", "aria-label": "Ta bort bilden", on: function () { if (knapp.disabled) return; slapp(v); ritaValda(); ruta.focus(); } }, ikon("kryss"))); })); }
+    function slapp(v) { URL.revokeObjectURL(v.url); valda = valda.filter(function (x) { return x !== v; }); }
+    function hojd() { ruta.style.height = "auto"; ruta.style.height = Math.min(ruta.scrollHeight + 3, 160) + "px"; }
+    ruta.addEventListener("input", hojd);
+    val.addEventListener("change", async function () {
+      var f = [].slice.call(val.files), plats = 10 - valda.length; val.value = ""; fel.textContent = f.length > plats ? "Högst 10 bilder åt gången." : "";
+      for (var i = 0; i < Math.min(f.length, plats); i++) { try { var b = await krymp(f[i]); valda.push({ blob: b, url: URL.createObjectURL(b) }); ritaValda(); } catch (e) { fel.textContent = felText(e); } }
+    });
+    var f = h("form", { class: "skriv", novalidate: true, on: async function (e) {
+      e.preventDefault(); var t = ruta.value.trim(); if (knapp.disabled || (!t && !valda.length)) return;
+      fel.textContent = ""; knapp.disabled = true; ruta.readOnly = true;
+      try {
+        if (t) { await rpc("skicka_meddelande", { p_text: t, p_bild: null, p_kund: adm ? kund : null }); ruta.value = ""; hojd(); }
+        while (valda.length) {
+          var v = valda[0]; if (!v.vag) { var ny = kund + "/" + crypto.randomUUID() + ".jpg"; await api("/storage/v1/object/chatt/" + ny, v.blob); v.vag = ny; }
+          await rpc("skicka_meddelande", { p_text: "", p_bild: v.vag, p_kund: adm ? kund : null }); slapp(v); ritaValda();
+        }
+      } catch (x) { fel.textContent = felText(x) || ""; if (!(x instanceof Fel)) { console.error(x); fel.textContent = "Något gick fel. Försök igen."; } }
+      knapp.disabled = false; ruta.readOnly = false; if (sida === denna) hamtaNya().catch(function () {});
+    } }, visade, h("div", { class: "skriv__rad" }, val, h("label", { class: "rund rund--ljus", for: "f-bild", title: "Lägg till bilder" }, ikon("bild"), h("span", { class: "sr" }, "Lägg till bilder")), ruta, knapp), fel);
+    await hamtaAldre(); if (sida !== denna) return;
+    if (!sist) logg.append(tom);
+    rita.apply(null, over.concat([aldre, logg, f])); tillBotten(); markera();
+    if (!adm) $("olasta").textContent = "";
+    klocka = setInterval(function () { if (sida !== denna || !logg.isConnected) return clearInterval(klocka); if (!document.hidden) hamtaNya().catch(function () {}); }, 6000);
+  }
+
   // ---------- Beatnivos vyer
   var ASTATUS = { mottagen: ["Nytt", "nytt"], pagar: ["Du jobbar med det", "nu"], vantar: ["Väntar på kundens ja", ""], godkand: ["Godkänt, publicera", "nytt"], klar: ["Klart", "klar"] };
   async function admin() {
     sida = "admin"; topp("Beatnivo", "Alla kunder"); window.scrollTo(0, 0);
-    var x = await Promise.all([hamta("kunder?select=*&order=namn"), hamta("arenden?select=id,kund_id,rubrik,status,andrad&status=neq.klar&order=andrad.desc&limit=200"), hamta("forfragningar?select=*&klar=eq.false&order=skapad.desc&limit=50")]), kunder = x[0], oppna = x[1], nya = x[2];
+    var x = await Promise.all([hamta("kunder?select=*&order=namn"), hamta("arenden?select=id,kund_id,rubrik,status,andrad&status=neq.klar&order=andrad.desc&limit=200"), hamta("forfragningar?select=*&klar=eq.false&order=skapad.desc&limit=50"), hamta("meddelanden?select=id,kund_id,fran_kund,text,bild,skapad&order=id.desc&limit=500"), hamta("chatt_last?select=kund_id,sist&beatnivo=eq.true")]), kunder = x[0], oppna = x[1], nya = x[2];
     if (sida !== "admin") return;
     var hos = {}; kunder.forEach(function (k) { hos[k.id] = k; });
-    var gor = oppna.filter(function (a) { return a.status !== "vantar"; });
+    var gor = oppna.filter(function (a) { return a.status !== "vantar"; }), rum = {}, lasta = {};
+    x[4].forEach(function (r) { lasta[r.kund_id] = r.sist; });
+    x[3].forEach(function (m) { var r = rum[m.kund_id] = rum[m.kund_id] || { sist: m, nya: 0 }; if (m.fran_kund && m.id > (lasta[m.kund_id] || 0)) r.nya++; });
+    var iRum = kunder.slice().sort(function (a, b) { return (rum[b.id] ? rum[b.id].sist.id : 0) - (rum[a.id] ? rum[a.id].sist.id : 0); });
     rita(nya.length ? h("h1", {}, nya.length === 1 ? "Ny förfrågan" : nya.length + " nya förfrågningar") : null, nya.length ? h("div", {}, nya.map(function (f) {
       return h("article", { class: "forslag" }, h("span", { class: "status nytt" }, datum(f.skapad)), h("h2", {}, f.foretag), h("p", {}, f.namn + (f.typ ? ", " + f.typ : "") + (f.budget ? ", " + f.budget : "")), h("p", { class: "fritext" }, f.behov),
         h("div", { class: "knappar" }, h("a", { class: "knapp", href: "mailto:" + encodeURIComponent(f.epost) + "?subject=" + encodeURIComponent("Er förfrågan om hemsida") }, "Svara"), h("button", { class: "knapp knapp--linje", type: "button", on: async function () { this.disabled = true; try { await rpc("admin_forfragan_klar", { p_id: f.id, p_klar: true }); await admin(); besked("Klarmarkerad"); } catch (e) { besked(felText(e)); this.disabled = false; } } }, "Klar")),
         h("p", { class: "hjalp" }, f.epost));
     })) : null, h("h1", {}, "Att göra"), gor.length ? h("ul", { class: "lista kort" }, gor.map(function (a) { return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(hos[a.kund_id]); } }, h("span", { class: ASTATUS[a.status][1] }, ASTATUS[a.status][0] + ", " + hos[a.kund_id].namn), h("div", {}, a.rubrik))); })) : h("p", { class: "tomt" }, "Inget att göra just nu. Här hamnar det kunderna ber om."),
+      h("h2", {}, "Chatt"), h("ul", { class: "lista kort" }, iRum.map(function (k) { var r = rum[k.id], m = r && r.sist; return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppnaChatt(k); } }, r && r.nya ? h("span", { class: "nytt" }, r.nya === 1 ? "1 nytt meddelande" : r.nya + " nya meddelanden") : null, h("div", {}, k.namn), h("span", { class: "enrad" }, m ? (m.fran_kund ? "" : "Du: ") + (m.text || "Bild") : "Inget skrivet än"))); })),
       h("h2", {}, "Kunder"), h("ul", { class: "lista kort" }, kunder.map(function (k) { var n = oppna.filter(function (a) { return a.kund_id === k.id; }).length; return h("li", {}, h("button", { class: "rad-knapp", type: "button", on: function () { oppna1(k); } }, h("div", {}, k.namn), h("span", {}, (k.sajt || "Ingen adress än") + (k.aktiv ? "" : ", avstängd") + (n ? ", " + n + (n === 1 ? " öppet ärende" : " öppna ärenden") : "")))); })),
       h("details", { class: "mer" }, h("summary", {}, "Lägg till kund"), form([falt("namn", "Företagets namn", { maxlength: 120 }), falt("sajt", "Hemsidans adress", { placeholder: "foretaget.se", autocapitalize: "none", maxlength: 200 })], "Lägg till", async function (f) {
         if (!f.namn.value.trim()) throw new Fel("Skriv företagets namn.");
         var id = await rpc("admin_ny_kund", { p_namn: f.namn.value, p_sajt: f.sajt.value }); await oppna1({ id: id }); besked("Kunden är tillagd");
       })));
   }
+  function tillAdmin() { return h("button", { class: "lank tillbaka", type: "button", on: function () { admin().catch(function (e) { besked(felText(e)); }); } }, "Alla kunder"); }
+  function oppnaChatt(k) { sida = "chatt-" + k.id; topp(k.namn, k.sajt); window.scrollTo(0, 0); return chatt(k.id, sida, [tillAdmin(), h("h1", {}, "Chatt")]).catch(function (e) { besked(felText(e)); }); }
   function oppna1(k) { return kundvy(k).catch(function (e) { besked(felText(e)); }); }
   async function kundvy(k) {
     var denna = sida = "kund-" + k.id; window.scrollTo(0, 0);
@@ -229,7 +333,7 @@
     topp(k.namn, k.sajt);
     var om = function () { return kundvy(k); }, stat = h("section");
     var ut = h("div"), kod = '<script src="https://beatnivo.com/r.js" data-sajt="' + k.nyckel + '" defer></' + "script>";
-    rita(h("button", { class: "lank tillbaka", type: "button", on: function () { admin().catch(function (e) { besked(felText(e)); }); } }, "Alla kunder"),
+    rita(tillAdmin(), h("button", { class: "knapp", type: "button", on: function () { oppnaChatt(k); } }, ikon("chatt"), "Öppna chatten"),
       h("h1", {}, "Ärenden"), x[1].length ? h("div", {}, x[1].map(function (a) { return arende(a, om); })) : h("p", { class: "tomt" }, "Inga ärenden än."),
       h("details", { class: "mer" }, h("summary", {}, "Skicka ett förslag"), forslagsform(k.id, null, om)),
       h("details", { class: "mer" }, h("summary", {}, "Inloggning till kunden"), h("p", { class: "hjalp" }, x[2].length ? "Kunden har ett konto. En ny länk behövs bara om lösenordet är glömt, eller om en till person ska in." : "Skapa en länk och skicka den till kunden. Kunden väljer själv sitt lösenord."),
@@ -263,7 +367,7 @@
   async function start() {
     var m = location.hash.match(/^#inbjudan=([0-9a-f]{64})$/);
     if (m) return inbjudan(m[1]);
-    if (DEMO) { jag = { admin: false, kund: DEMO.kund }; ram(true); topp(DEMO.kund.namn, DEMO.kund.sajt); return ga((location.hash.match(/^#(godkann|be)$/) || [0, "oversikt"])[1]); }
+    if (DEMO) { jag = { admin: false, kund: DEMO.kund }; ram(true); topp(DEMO.kund.namn, DEMO.kund.sajt); return ga((location.hash.match(/^#(godkann|be|chatt)$/) || [0, "oversikt"])[1]); }
     if (!las()) return loggaIn();
     try {
       var x = await Promise.all([hamta("medlemmar?select=admin,kund_id,user_id"), hamta("kunder?select=id,namn,sajt")]), id = JSON.parse(atob(las().a.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
@@ -278,7 +382,7 @@
     }
   }
   document.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { ga(b.dataset.v); }; });
-  $("ut").onclick = function () { var s = las(); if (s) skicka("/auth/v1/logout?scope=local", {}, s.a).catch(function () {}); spara(null); jag = null; loggaIn("Du är utloggad."); };
+  $("ut").onclick = function () { var s = las(); if (s) skicka("/auth/v1/logout?scope=local", {}, s.a).catch(function () {}); spara(null); jag = null; glomBilder(); loggaIn("Du är utloggad."); };
   window.addEventListener("hashchange", start);
   start();
 })();

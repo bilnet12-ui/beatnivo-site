@@ -9,6 +9,7 @@
     { id: 3, rubrik: "Lägg upp bilderna från köket i Nacka", text: "", fore: "", efter: "", status: "pagar", andrad: d(1) },
     { id: 4, rubrik: "Byt telefonnummer till Lisa", text: "", fore: "", efter: "", status: "klar", andrad: d(6) }
   ];
+  var chatt = [["Hej! Välkommen till chatten. Här kan du skriva till oss och skicka bilder.", false, 1], ["Hej! Kan ni lägga upp köket i Nacka på sidan?", true, 1], ["Absolut. Skicka bilderna här, så gör vi det.", false, 0]].map(function (m, i) { return { id: i + 1, text: m[0], fran_kund: m[1], bild: null, skapad: d(m[2] + (3 - i) / 200) }; }), filer = {}, last = 2;
   function summa(x) { return x.reduce(function (p, q) { return p + q; }, 0); }
   window.BeatnivoDemo = {
     kund: { id: "demo", namn: "Exempelsnickaren", sajt: "Påhittat företag" },
@@ -17,6 +18,12 @@
       if (/rpc\/statistik/.test(vag)) return x.p_dagar === 7
         ? { dagar: dagar.slice(-7), fore: summa(dagar.slice(-14, -7)), ring: 12, form: 4, forsta: "2026-01-01", sidor: [["/", 88], ["/koksrenovering/", 41], ["/altaner/", 32], ["/kontakt/", 23]].map(namn) }
         : { dagar: dagar, fore: summa(dagar) - 91, ring: 43, form: 13, forsta: "2026-01-01", sidor: [["/", 291], ["/koksrenovering/", 142], ["/altaner/", 118], ["/kontakt/", 75]].map(namn) };
+      if (/rpc\/skicka_med/.test(vag)) { chatt.push({ id: chatt.length + 1, text: x.p_text, fran_kund: true, bild: x.p_bild, skapad: new Date().toISOString() }); return chatt.length; }
+      if (/rpc\/chatt_markera/.test(vag)) { last = Math.max(last, x.p_id); return null; }
+      if (/\/storage\/v1\/object\/chatt\//.test(vag)) { filer[vag.split("/chatt/")[1]] = x; return {}; }
+      if (/\/storage\//.test(vag)) return filer[vag.split("/chatt/")[1]];
+      if (/chatt_last/.test(vag)) return [{ sist: last }];
+      if (/\/meddelanden/.test(vag)) { var gt = vag.match(/id=gt\.(\d+)/), lt = vag.match(/&id=lt\.(\d+)/), l = chatt.filter(function (m) { return (!gt || m.id > +gt[1]) && (!lt || m.id < +lt[1]) && (!/fran_kund=eq\.false/.test(vag) || !m.fran_kund); }); return /id\.desc/.test(vag) ? l.slice().reverse() : l; }
       if (/rpc\/be_om/.test(vag)) { a.unshift({ id: nr++, rubrik: x.p_text.split("\n")[0].slice(0, 80), text: x.p_text, fore: "", efter: "", status: "mottagen", andrad: new Date().toISOString() }); return null; }
       if (/rpc\/svara/.test(vag)) { a.forEach(function (r) { if (r.id === x.p_id) { r.status = x.p_ja ? "godkand" : "mottagen"; r.andrad = new Date().toISOString(); } }); a.sort(function (p, q) { return p.andrad < q.andrad ? 1 : -1; }); return null; }
       if (/arenden/.test(vag)) return a.map(function (r) { return Object.assign({}, r); });
